@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=VoxNote
+GenericName=Transcriptor de clases
+Comment=Transcribe tus clases y estudia con IA local, sin internet
+Exec=/opt/voxnote/bin/VoxNote
+Icon=/opt/voxnote/lib/VoxNote.png
+Terminal=false
+Categories=Education;AudioVideo;Audio;
+Keywords=transcribir;clase;whisper;apuntes;resumen;estudiar;
+StartupNotify=true
+StartupWMClass=dev.voxnote.VoxNoteApp

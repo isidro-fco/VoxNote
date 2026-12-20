@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.voxnote"
-version = "1.0.0"
+version = "1.1.0"
 
 java {
     toolchain {
@@ -73,6 +73,7 @@ tasks.test {
     systemProperty("voxnote.it.minutes", providers.systemProperty("voxnote.it.minutes").orElse("5").get())
     systemProperty(
         "voxnote.it.download", providers.systemProperty("voxnote.it.download").orElse("false").get())
+    systemProperty("voxnote.it.mic", providers.systemProperty("voxnote.it.mic").orElse("false").get())
     systemProperty(
         "voxnote.it.fixtures", providers.systemProperty("voxnote.it.fixtures").orElse("false").get())
     timeout = if (itMedia.get().isBlank()) Duration.ofMinutes(5) else Duration.ofMinutes(40)
@@ -80,7 +81,8 @@ tasks.test {
         showStandardStreams =
             itMedia.get().isNotBlank() ||
             providers.systemProperty("voxnote.it.fixtures").isPresent ||
-            providers.systemProperty("voxnote.it.download").isPresent
+            providers.systemProperty("voxnote.it.download").isPresent ||
+            providers.systemProperty("voxnote.it.mic").isPresent
     }
     // Contract tests read the schemas from the repository root.
     systemProperty("voxnote.contracts", rootProject.file("contracts").absolutePath)
@@ -275,7 +277,11 @@ tasks.register<Exec>("jpackageInstaller") {
                     listOf(
                         "--linux-package-name", "voxnote", "--linux-shortcut",
                         "--linux-app-category", "education", "--linux-menu-group", "Education",
-                        "--linux-package-deps", "ffmpeg",
+                        // JavaFX loads GTK 3 and OpenGL from its own jars, so jpackage cannot see them.
+                        "--linux-package-deps", "ffmpeg, libgtk-3-0t64 | libgtk-3-0, libgl1",
+                        // Our VoxNote.desktop: adds StartupWMClass so the dock shows the cat icon.
+                        "--resource-dir", rootProject.file("packaging/linux").absolutePath,
+                        "--linux-rpm-license-type", "MIT",
                     )
                 }
             args(jpackageCommon(if (windows) "msi" else "deb", dest.get().asFile) + os)
