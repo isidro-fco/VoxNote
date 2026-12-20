@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.voxnote"
-version = "0.1.0-SNAPSHOT"
+version = "1.0.0"
 
 java {
     toolchain {
@@ -106,11 +106,171 @@ tasks.register<JavaExec>("exportLogos") {
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
 
+tasks.register<JavaExec>("exportIcons") {
+    group = "design"
+    description = "Writes the installer icons (cat on a chocolate tile) to packaging/icons."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass = "dev.voxnote.tools.ExportIcons"
+    args(rootProject.file("packaging/icons").absolutePath)
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    systemProperty("glass.platform", "Monocle")
+    systemProperty("monocle.platform", "Headless")
+    systemProperty("prism.order", "sw")
+}
+
 // The LLM output schemas are the contract (contracts/llm); the app ships them as resources so
 // voxnote-llm can turn them into a grammar.
 tasks.processResources {
     from(rootProject.file("contracts/llm")) {
         include("*.schema.json")
         into("dev/voxnote/contracts/llm")
+    }
+}
+
+// ---- Packaging (ROADMAP Fase 7, ADR-018) --------------------------------------------------------
+// ./gradlew :app:jpackageImage   -> build/jpackage/image/VoxNote (any OS, for testing)
+// ./gradlew :app:jpackageInstaller -> build/jpackage/installer/VoxNote-1.0.0.msi on Windows
+// Engines come from -Pvoxnote.asrDir / -Pvoxnote.llmDir (default: the CMake release build trees);
+// FFmpeg from -Pvoxnote.ffmpegDir (Windows installer: required; elsewhere the system's ffmpeg).
+val isWindows = System.getProperty("os.name").lowercase().contains("win")
+val exe = if (isWindows) ".exe" else ""
+val packagingDir = layout.buildDirectory.dir("jpackage")
+val toolHome = javaToolchains.launcherFor(java.toolchain).map { it.metadata.installationPath }
+val appVersion = version.toString()
+
+/** JDK modules for the runtime: jdeps output plus what is loaded reflectively (ADR-018). */
+val runtimeModules =
+    listOf(
+        "java.base", "java.desktop", "java.naming", "java.net.http", "java.scripting", "java.sql",
+        "java.logging", "java.management", "java.sql.rowset", "java.xml", "jdk.jfr", "jdk.unsupported",
+        "jdk.crypto.ec",
+        "jdk.localedata", "jdk.charsets", "jdk.zipfs",
+    )
+
+val stageMods by tasks.registering(Sync::class) {
+    group = "distribution"
+    description = "Copies the app jar and its runtime dependencies to build/jpackage/mods."
+    from(tasks.jar)
+    from(configurations.runtimeClasspath)
+    into(packagingDir.map { it.dir("mods") })
+}
+
+val jlinkRuntime by tasks.registering(Exec::class) {
+    group = "distribution"
+    description = "Builds a trimmed Java runtime with jlink (JavaFX and the app stay on the module path)."
+    val out = packagingDir.map { it.dir("runtime") }
+    outputs.dir(out)
+    inputs.property("modules", runtimeModules)
+    executable = toolHome.get().file("bin/jlink$exe").asFile.absolutePath
+    args(
+        "--add-modules", runtimeModules.joinToString(","),
+        "--include-locales=es,en",
+        "--strip-debug", "--no-header-files", "--no-man-pages", "--compress=zip-6",
+        "--output", out.get().asFile.absolutePath,
+    )
+    doFirst { out.get().asFile.deleteRecursively() }
+}
+
+val asrDir =
+    providers.gradleProperty("voxnote.asrDir")
+        .orElse(rootProject.file("engines/build/${if (isWindows) "windows" else "linux"}-cpu-release/asr").absolutePath)
+val llmDir =
+    providers.gradleProperty("voxnote.llmDir")
+        .orElse(rootProject.file("engines/build/${if (isWindows) "windows" else "linux"}-llm-cpu-release/llm").absolutePath)
+val ffmpegDir = providers.gradleProperty("voxnote.ffmpegDir")
+
+val stageContent by tasks.registering(Sync::class) {
+    group = "distribution"
+    description = "Stages engines/, ffmpeg/ and legal/ that ship inside the app folder."
+    into(packagingDir.map { it.dir("content") })
+    into("engines") {
+        from(asrDir) { include("voxnote-asr$exe", "*.dll") }
+        from(llmDir) { include("voxnote-llm$exe", "*.dll") }
+    }
+    if (ffmpegDir.isPresent) {
+        into("ffmpeg") { from(ffmpegDir) { include("ffmpeg$exe", "*.dll", "LICENSE*", "*.txt") } }
+    }
+    into("legal") {
+        from(rootProject.file("LICENSE"))
+        from(rootProject.file("THIRD_PARTY_NOTICES.md"))
+    }
+    val asr = asrDir.map { File(it, "voxnote-asr$exe") }
+    val llm = llmDir.map { File(it, "voxnote-llm$exe") }
+    doFirst {
+        listOf(asr.get(), llm.get()).forEach {
+            check(it.isFile) { "Falta el motor ${it.absolutePath}: compílalo o pasa -Pvoxnote.asrDir / -Pvoxnote.llmDir" }
+        }
+    }
+}
+
+/** Arguments shared by the app image and the installer. */
+fun jpackageCommon(type: String, dest: File): List<String> {
+    val content = packagingDir.get().dir("content").asFile
+    // ffmpeg/ only exists when -Pvoxnote.ffmpegDir was given.
+    val dirs = if (ffmpegDir.isPresent) listOf("engines", "ffmpeg", "legal") else listOf("engines", "legal")
+    val appContent = dirs.map { File(content, it) }
+    val icon = rootProject.file(if (isWindows) "packaging/icons/voxnote.ico" else "packaging/icons/voxnote.png")
+    val javaOptions =
+        listOf("-Dvoxnote.home=\$APPDIR/..", "-Xmx512m", "-XX:+UseSerialGC", "--enable-native-access=javafx.graphics,javafx.media,org.xerial.sqlitejdbc")
+    return listOf(
+        "--type", type,
+        "--dest", dest.absolutePath,
+        "--name", "VoxNote",
+        "--app-version", appVersion,
+        "--vendor", "VoxNote",
+        "--copyright", "Software libre",
+        "--description", "Transcribe tus clases y estudia con IA local, sin internet",
+        "--icon", icon.absolutePath,
+        "--runtime-image", packagingDir.get().dir("runtime").asFile.absolutePath,
+        "--module-path", packagingDir.get().dir("mods").asFile.absolutePath,
+        "--module", "dev.voxnote.app/dev.voxnote.VoxNoteApp",
+        "--app-content", appContent.joinToString(",") { it.absolutePath },
+    ) + javaOptions.flatMap { listOf("--java-options", it) }
+}
+
+tasks.register<Exec>("jpackageImage") {
+    group = "distribution"
+    description = "Builds the runnable app folder build/jpackage/image/VoxNote with jpackage."
+    dependsOn(stageMods, jlinkRuntime, stageContent)
+    val dest = packagingDir.map { it.dir("image") }
+    outputs.dir(dest)
+    executable = toolHome.get().file("bin/jpackage$exe").asFile.absolutePath
+    args(jpackageCommon("app-image", dest.get().asFile))
+    doFirst { dest.get().asFile.deleteRecursively() }
+}
+
+tasks.register<Exec>("jpackageInstaller") {
+    group = "distribution"
+    description = "Builds the installer: MSI on Windows (WiX), DEB on Linux."
+    dependsOn(stageMods, jlinkRuntime, stageContent)
+    val dest = packagingDir.map { it.dir("installer") }
+    outputs.dir(dest)
+    executable = toolHome.get().file("bin/jpackage$exe").asFile.absolutePath
+    val license = rootProject.file("LICENSE").absolutePath
+    val windows = isWindows
+    val hasFfmpeg = ffmpegDir.isPresent
+    run {
+            val os =
+                if (windows) {
+                    listOf(
+                        "--win-dir-chooser", "--win-menu", "--win-menu-group", "VoxNote",
+                        "--win-shortcut", "--win-shortcut-prompt",
+                        // Never change it: Windows uses it to upgrade an installed VoxNote in place.
+                        "--win-upgrade-uuid", "6f0c8a52-6d1e-4c4b-9a39-3f1c3a7b2e15",
+                        "--license-file", license,
+                        "--about-url", "https://github.com/isidro-fco/VoxNote",
+                    )
+                } else {
+                    listOf(
+                        "--linux-package-name", "voxnote", "--linux-shortcut",
+                        "--linux-app-category", "education", "--linux-menu-group", "Education",
+                        "--linux-package-deps", "ffmpeg",
+                    )
+                }
+            args(jpackageCommon(if (windows) "msi" else "deb", dest.get().asFile) + os)
+    }
+    doFirst {
+        check(!windows || hasFfmpeg) { "El MSI necesita FFmpeg: pasa -Pvoxnote.ffmpegDir=<carpeta con ffmpeg.exe>" }
+        dest.get().asFile.deleteRecursively()
     }
 }
