@@ -24,6 +24,8 @@ Thumbs.db
 *.onnx
 *.safetensors
 models/
+# ...except the app's model catalog (URLs and SHA-256, no weights)
+!app/src/main/resources/dev/voxnote/models/
 *.env
 .env*
 .claude/settings.local.json
