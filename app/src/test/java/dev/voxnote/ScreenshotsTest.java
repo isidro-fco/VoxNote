@@ -33,17 +33,16 @@ class ScreenshotsTest {
   @ValueSource(ints = {560, 700, 900, 1100, 1300, 1600})
   void mainWindow(int width) throws Exception {
     Path file =
-        Fx.call(
-            () -> {
-              try {
-                Scene scene = VoxNoteApp.createMainScene(AppContext.create(), width, 800);
-                scene.getRoot().applyCss();
-                scene.getRoot().layout();
-                return write(scene.snapshot(null), "main-" + width + ".png");
-              } catch (IOException e) {
-                throw new UncheckedIOException(e);
-              }
-            });
+        Fx.call(() -> {
+          try {
+            Scene scene = VoxNoteApp.createMainScene(AppContext.create(), width, 800);
+            scene.getRoot().applyCss();
+            scene.getRoot().layout();
+            return write(scene.snapshot(null), "main-" + width + ".png");
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
     assertThat(file).exists();
   }
 
