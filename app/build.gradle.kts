@@ -78,3 +78,12 @@ spotless {
         endWithNewline()
     }
 }
+
+tasks.register<JavaExec>("exportLogos") {
+    group = "design"
+    description = "Writes the cat logo SVGs to docs/design/logo (ROADMAP §10.1)."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass = "dev.voxnote.tools.ExportLogos"
+    args(rootProject.file("docs/design/logo").absolutePath)
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}

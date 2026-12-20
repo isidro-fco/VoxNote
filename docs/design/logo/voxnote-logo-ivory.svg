@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <title>VoxNote</title>
+  <path d="M14 0 H50 Q64 0 64 14 V50 Q64 64 50 64 H14 Q0 64 0 50 V14 Q0 0 14 0 Z" fill="#FFFAF3"/>
+  <path d="M13 26 L17 7 L29 17 Z" fill="#E8A774"/>
+  <path d="M51 26 L47 7 L35 17 Z" fill="#E8A774"/>
+  <path d="M17 20 L19 12 L25 17 Z" fill="#D99A93"/>
+  <path d="M47 20 L45 12 L39 17 Z" fill="#D99A93"/>
+  <path d="M13.00 34.00 a19.00 17.00 0 1 0 38.00 0 a19.00 17.00 0 1 0 -38.00 0 Z" fill="#E8A774"/>
+  <path d="M30.4 17.2 L32 25 L33.6 17.2 Z" fill="#C9773F"/>
+  <path d="M25.2 18.8 L27.9 24.6 L28.8 18.1 Z" fill="#C9773F"/>
+  <path d="M38.8 18.8 L36.1 24.6 L35.2 18.1 Z" fill="#C9773F"/>
+  <path d="M13.4 32.6 L20.5 34 L13.7 35.8 Z" fill="#C9773F"/>
+  <path d="M50.6 32.6 L43.5 34 L50.3 35.8 Z" fill="#C9773F"/>
+  <path d="M23.20 40.20 a5.20 4.20 0 1 0 10.40 0 a5.20 4.20 0 1 0 -10.40 0 Z" fill="#F8EEE2"/>
+  <path d="M30.40 40.20 a5.20 4.20 0 1 0 10.40 0 a5.20 4.20 0 1 0 -10.40 0 Z" fill="#F8EEE2"/>
+  <path d="M20.6 30.2 Q24.8 26.4 28.6 29.6 Q24.8 32.4 20.6 30.2 Z" fill="#B5C4A1"/>
+  <path d="M43.4 30.2 Q39.2 26.4 35.4 29.6 Q39.2 32.4 43.4 30.2 Z" fill="#B5C4A1"/>
+  <path d="M24.10 29.70 a1.00 1.90 0 1 0 2.00 0 a1.00 1.90 0 1 0 -2.00 0 Z" fill="#2E1F16"/>
+  <path d="M37.90 29.70 a1.00 1.90 0 1 0 2.00 0 a1.00 1.90 0 1 0 -2.00 0 Z" fill="#2E1F16"/>
+  <path d="M20.2 26.2 L27.6 27.6" fill="none" stroke="#43281A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43.8 26.2 L36.4 27.6" fill="none" stroke="#43281A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29.4 35.4 L34.6 35.4 L32 38.6 Z" fill="#D99A93"/>
+  <path d="M32 38.6 L32 40.2 M32 40.2 Q30.2 42.2 28.4 40.9" fill="none" stroke="#43281A" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 40.2 Q33.8 42.2 35.6 40.9" fill="none" stroke="#43281A" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.6 34.2 Q8.2 38 10.6 41.8" fill="none" stroke="#A9541F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6.8 31.6 Q2.8 38 6.8 44.4" fill="none" stroke="#A9541F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53.4 34.2 Q55.8 38 53.4 41.8" fill="none" stroke="#A9541F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M57.2 31.6 Q61.2 38 57.2 44.4" fill="none" stroke="#A9541F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

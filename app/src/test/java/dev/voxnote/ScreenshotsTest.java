@@ -3,15 +3,12 @@ package dev.voxnote;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.voxnote.testing.Fx;
-import java.awt.image.BufferedImage;
+import dev.voxnote.testing.Png;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import javafx.scene.Scene;
-import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
-import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -47,18 +44,6 @@ class ScreenshotsTest {
   }
 
   private static Path write(WritableImage image, String name) throws IOException {
-    int w = (int) image.getWidth();
-    int h = (int) image.getHeight();
-    BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-    PixelReader reader = image.getPixelReader();
-    for (int y = 0; y < h; y++) {
-      for (int x = 0; x < w; x++) {
-        out.setRGB(x, y, reader.getArgb(x, y));
-      }
-    }
-    Files.createDirectories(OUT);
-    Path file = OUT.resolve(name);
-    ImageIO.write(out, "png", file.toFile());
-    return file;
+    return Png.write(image, OUT.resolve(name));
   }
 }
