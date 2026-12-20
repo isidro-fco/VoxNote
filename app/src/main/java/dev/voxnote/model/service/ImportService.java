@@ -138,8 +138,30 @@ public final class ImportService implements JobRunner {
       events.onFailed(lessonId, e.getMessage());
       throw e;
     }
+    if (lesson.fromLink()) {
+      dropDownload(lesson);
+    }
     setStatus(lessonId, LessonStatus.QUEUED);
     queue.submit(lessonId, JobKind.TRANSCRIBE);
+  }
+
+  /**
+   * A downloaded file is only needed to make the audio: once the playback copy exists it is deleted
+   * to save space (a link can be downloaded again).
+   */
+  private void dropDownload(Lesson lesson) {
+    if (lesson.sourcePath() == null || lesson.sourcePath().isBlank()) {
+      return;
+    }
+    Path source = Path.of(lesson.sourcePath()).toAbsolutePath().normalize();
+    Path dir = paths.media(lesson.id()).toAbsolutePath().normalize();
+    if (source.startsWith(dir) && source.getFileName().toString().startsWith("download.")) {
+      try {
+        Files.deleteIfExists(source);
+      } catch (IOException e) {
+        LOG.warn("Could not delete the download of lesson {}", lesson.id(), e);
+      }
+    }
   }
 
   /** Writes the waveform peaks; a failure only costs the drawing, so it is not fatal. */

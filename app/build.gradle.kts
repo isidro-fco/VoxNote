@@ -74,6 +74,9 @@ tasks.test {
     systemProperty(
         "voxnote.it.download", providers.systemProperty("voxnote.it.download").orElse("false").get())
     systemProperty("voxnote.it.mic", providers.systemProperty("voxnote.it.mic").orElse("false").get())
+    // Opt-in download with the real yt-dlp (YtDlpRealIT, uses the network).
+    systemProperty("voxnote.it.link", providers.systemProperty("voxnote.it.link").orElse("").get())
+    systemProperty("voxnote.ytdlp", providers.systemProperty("voxnote.ytdlp").orElse("").get())
     systemProperty(
         "voxnote.it.fixtures", providers.systemProperty("voxnote.it.fixtures").orElse("false").get())
     timeout = if (itMedia.get().isBlank()) Duration.ofMinutes(5) else Duration.ofMinutes(40)
@@ -82,7 +85,8 @@ tasks.test {
             itMedia.get().isNotBlank() ||
             providers.systemProperty("voxnote.it.fixtures").isPresent ||
             providers.systemProperty("voxnote.it.download").isPresent ||
-            providers.systemProperty("voxnote.it.mic").isPresent
+            providers.systemProperty("voxnote.it.mic").isPresent ||
+            providers.systemProperty("voxnote.it.link").isPresent
     }
     // Contract tests read the schemas from the repository root.
     systemProperty("voxnote.contracts", rootProject.file("contracts").absolutePath)

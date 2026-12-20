@@ -114,6 +114,9 @@ public final class TranscriptionService implements JobRunner {
       throw new IllegalStateException("La clase ya está en proceso");
     }
     JobKind kind = lesson.audioPath().isEmpty() ? JobKind.PREPARE_AUDIO : JobKind.TRANSCRIBE;
+    if (kind == JobKind.PREPARE_AUDIO && LinkImportService.needsDownload(lesson)) {
+      kind = JobKind.DOWNLOAD; // a link that failed before its audio arrived (ADR-020)
+    }
     lessons.updateStatus(lessonId, LessonStatus.QUEUED);
     lessons.findById(lessonId).ifPresent(events::onLessonChanged);
     return queue.submit(lessonId, kind);
