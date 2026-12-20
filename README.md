@@ -8,7 +8,12 @@ Aplicación de escritorio, de código abierto y **100 % local**, que transcribe 
 
 ## Descargar
 
-**Windows 10/11 (64 bits):** descarga `VoxNote-1.0.0.msi` desde [Releases](https://github.com/isidro-fco/VoxNote/releases). Trae todo lo necesario (Java, motores y FFmpeg). Los modelos se descargan desde la app la primera vez.
+Desde [Releases](https://github.com/isidro-fco/VoxNote/releases):
+
+- **Windows 10/11 (64 bits):** `VoxNote-1.1.0.msi`. Trae todo lo necesario (Java, motores y FFmpeg).
+- **Ubuntu 24.04 y derivadas** (Zorin OS 18, Linux Mint 22, Pop!_OS 24.04): `voxnote_1.1.0_amd64.deb`. Se instala con `sudo apt install ./voxnote_1.1.0_amd64.deb`, que también instala FFmpeg.
+
+Los modelos se descargan desde la app la primera vez.
 
 ¿Cómo se usa? Lee el **[Manual de usuario](docs/manual/README.md)**.
 
@@ -28,7 +33,7 @@ Aplicación de escritorio, de código abierto y **100 % local**, que transcribe 
 
 ## Estado
 
-**v1.0.0 para Windows** (ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md)).
+**v1.1.0 para Windows y Ubuntu** (ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md)).
 
 | Fase | Qué trae | Estado |
 |---|---|---|
@@ -40,7 +45,7 @@ Aplicación de escritorio, de código abierto y **100 % local**, que transcribe 
 | 5 | Grabación en vivo | Hecha, sin la ruta NPU (OpenVINO) |
 | 6 | v1 completa: exportar, búsqueda, marcadores, primer arranque | Hecha |
 | 7 | Instalador MSI y lanzamiento v1.0 | Hecha; falta la prueba en Windows 11 limpio |
-| 8 | v1.1 para Ubuntu (`.deb`) | Pendiente (ya hay un `.deb` de prueba) |
+| 8 | v1.1 para Ubuntu: `.deb`, rutas XDG y carpeta de datos movible | Hecha; falta instalar el `.deb` en el equipo real |
 
 ## Compilar
 

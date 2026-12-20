@@ -1,4 +1,4 @@
-# Manual de VoxNote 1.0
+# Manual de VoxNote 1.1
 
 VoxNote convierte tus clases en texto, resúmenes y tarjetas de repaso. Todo se procesa en tu computadora: tus audios, tus notas y la IA nunca salen de tu equipo. Solo se usa internet para descargar los modelos, una vez y con tu permiso.
 
@@ -21,12 +21,14 @@ VoxNote convierte tus clases en texto, resúmenes y tarjetas de repaso. Todo se 
 
 ## 1. Instalar
 
-**Requisitos:** Windows 10 u 11 de 64 bits, 8 GB de memoria (16 GB recomendados para el resumen con IA) y unos 4 GB libres para los modelos.
+**Requisitos:** Windows 10 u 11 de 64 bits, o Ubuntu 24.04 o una derivada (Zorin OS 18, Linux Mint 22, Pop!_OS 24.04); 8 GB de memoria (16 GB recomendados para el resumen con IA) y unos 4 GB libres para los modelos.
 
-1. Descarga `VoxNote-1.0.0.msi` de la página de [versiones](https://github.com/isidro-fco/VoxNote/releases).
+### Windows
+
+1. Descarga `VoxNote-1.1.0.msi` de la página de [versiones](https://github.com/isidro-fco/VoxNote/releases).
 2. Opcional: revisa que el archivo esté completo comparando su huella con la del archivo `.sha256` publicado junto a él. En PowerShell:
    ```powershell
-   Get-FileHash .\VoxNote-1.0.0.msi -Algorithm SHA256
+   Get-FileHash .\VoxNote-1.1.0.msi -Algorithm SHA256
    ```
 3. Abre el `.msi` y sigue los pasos. Puedes elegir la carpeta y si quieres un acceso directo en el escritorio. VoxNote queda en el menú Inicio, en la carpeta **VoxNote**.
 
@@ -35,6 +37,21 @@ VoxNote convierte tus clases en texto, resúmenes y tarjetas de repaso. Todo se 
 El instalador trae todo lo necesario: Java, los motores de transcripción y de IA, y FFmpeg. No hace falta instalar nada más.
 
 **Desinstalar:** Configuración de Windows → Aplicaciones → VoxNote → Desinstalar. Tus clases y modelos **no** se borran (ver [Tus datos](#11-tus-datos)).
+
+### Ubuntu y derivadas
+
+1. Descarga `voxnote_1.1.0_amd64.deb` y su `.sha256` de [versiones](https://github.com/isidro-fco/VoxNote/releases).
+2. En una terminal, dentro de la carpeta de descargas:
+   ```bash
+   sha256sum -c voxnote_1.1.0_amd64.deb.sha256
+   sudo apt install ./voxnote_1.1.0_amd64.deb
+   ```
+   `apt` también instala FFmpeg si no lo tienes.
+3. Abre VoxNote desde el menú de aplicaciones, en **Educación**.
+
+Para usar la tarjeta gráfica hace falta su driver Vulkan (Intel y AMD lo traen con Mesa; con NVIDIA, el driver propietario). Si no hay, VoxNote usa el procesador.
+
+**Desinstalar:** `sudo apt remove voxnote`. Tus clases y modelos se quedan en `~/.local/share/voxnote`.
 
 ## 2. Primer arranque
 
@@ -148,16 +165,15 @@ La lista completa está en Configuración → Atajos.
 
 ## 11. Tus datos
 
-Todo se guarda en `%LOCALAPPDATA%\VoxNote` (en Linux, `~/.local/share/voxnote`):
+| Qué | Windows | Linux |
+|---|---|---|
+| Clases, audio y modelos (`voxnote.db`, `media/`, `models/`) | `%LOCALAPPDATA%\VoxNote` | `~/.local/share/voxnote` |
+| Archivos temporales | `%LOCALAPPDATA%\VoxNote\tmp` | `~/.cache/voxnote` |
+| Registros de la última semana, útiles si reportas un error | `%LOCALAPPDATA%\VoxNote\logs` | `~/.local/state/voxnote/logs` |
 
-| Carpeta | Contenido |
-|---|---|
-| `voxnote.db` | Clases, transcripciones, notas, marcadores y resúmenes |
-| `media/` | El audio de cada clase |
-| `models/` | Los modelos descargados |
-| `logs/` | Registros de la última semana, útiles si reportas un error |
+**Cambiar de lugar tus datos** (por ejemplo, a otro disco con más espacio): Configuración → Tus datos → **Cambiar carpeta…** y elige la carpeta. Si ya tiene archivos, VoxNote crea una carpeta `voxnote` dentro. Cierra VoxNote y ábrelo de nuevo: al arrancar mueve todo, te avisa dónde quedó y borra la carpeta vieja. Si algo falla, tus datos se quedan donde estaban. Mientras no reinicies puedes **Cancelar cambio**.
 
-Desinstalar VoxNote **no** borra esta carpeta. Para empezar de cero, bórrala a mano. Para respaldar tus clases, copia la carpeta completa con VoxNote cerrado.
+Desinstalar VoxNote **no** borra tus datos. Para empezar de cero, borra la carpeta a mano. Para respaldar tus clases, copia la carpeta de datos completa con VoxNote cerrado.
 
 ## 12. Problemas frecuentes
 
@@ -167,7 +183,7 @@ Desinstalar VoxNote **no** borra esta carpeta. Para empezar de cero, bórrala a 
 | «No hay espacio suficiente en el disco» | Libera espacio; el mensaje dice cuánto hace falta |
 | «No se encontró el motor…» | Vuelve a instalar VoxNote; un antivirus pudo haber borrado un archivo |
 | La transcripción va lenta | Usa el nivel Balanceada o Rápida y actualiza el driver de tu tarjeta gráfica |
-| El micrófono no graba | Revisa en Windows → Privacidad → Micrófono que las apps de escritorio tengan permiso |
+| El micrófono no graba | Windows: revisa en Privacidad → Micrófono que las apps de escritorio tengan permiso. Linux: elige el micrófono en Configuración → Sonido → Entrada |
 | Un archivo no se importa | El mensaje dice el formato detectado; prueba convertirlo a MP3 o MP4 |
 
-Si encuentras un error, abre un *issue* en <https://github.com/isidro-fco/VoxNote/issues> y adjunta el archivo más reciente de `logs/` (no contiene tu audio ni tus transcripciones).
+Si encuentras un error, abre un *issue* en <https://github.com/isidro-fco/VoxNote/issues> y adjunta el archivo más reciente de la carpeta de registros (no contiene tu audio ni tus transcripciones).

@@ -2,6 +2,26 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones con [SemVer](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-20
+
+Llega Linux: paquete `.deb` para Ubuntu 24.04 y derivadas (Zorin OS 18, Linux Mint 22, Pop!_OS 24.04).
+
+### Agregado
+
+- **Paquete `.deb`** en `/opt/voxnote`, con acceso en el menú (Educación) y el ícono del gato agrupado en el dock. Instala FFmpeg de Ubuntu como dependencia.
+- **Motores para Linux** con Vulkan; sin tarjeta gráfica compatible usan el procesador.
+- **Cambiar la carpeta de datos** desde Configuración → Tus datos, por ejemplo a otro disco. El cambio se hace al volver a abrir VoxNote, sin perder nada si algo falla.
+
+### Cambiado
+
+- **Rutas XDG en Linux:** los datos siguen en `~/.local/share/voxnote`; los archivos temporales pasan a `~/.cache/voxnote` y los registros a `~/.local/state/voxnote/logs`.
+- «Abrir carpeta» usa el administrador de archivos del escritorio (`xdg-open`), también en Wayland.
+
+### Limitaciones conocidas
+
+- La NPU sigue sin soporte (tampoco en Windows).
+- El `.deb` necesita Ubuntu 24.04 o una derivada; para otras distribuciones no hay paquete todavía.
+
 ## [1.0.0] - 2026-12-20
 
 Primera versión para Windows 10/11 de 64 bits.
