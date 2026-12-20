@@ -49,6 +49,11 @@
         "memory_mb": {
           "type": "integer",
           "minimum": 0
+        },
+        "index": {
+          "description": "Index of the device among those of its type (e.g. the second GPU is 1). Pass it back as options.gpu_index.",
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false

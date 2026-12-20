@@ -7,6 +7,7 @@ Esta carpeta es la **fuente de verdad** de todo lo que cruza un límite entre pr
 | `ipc/common.schema.json` | Definiciones compartidas: `v`, `id`, dispositivos, códigos de error |
 | `ipc/commands/*.schema.json` | Un esquema por comando Java → motor (`hello`, `probe`, `ping`, `load_model`, `transcribe`, `live_chunk`, `generate`, `cancel`, `unload`, `shutdown`) |
 | `ipc/events/*.schema.json` | Un esquema por evento motor → Java (`ready`, `devices`, `pong`, `model_loaded`, `progress`, `segment`, `token`, `done`, `canceled`, `unloaded`, `error`) |
+| `models/catalog.schema.json` | Catálogo de modelos `models.json` (§8.4): URL fijada, SHA-256, tamaño, licencia (solo MIT o Apache-2.0) y dispositivos. El catálogo vive en `app/src/main/resources/dev/voxnote/models/models.json` |
 | `llm/*.schema.json` | Salidas del LLM: `extract` (por bloque), `summary` (resumen final) y `quiz` (repaso). Se convierten en gramática de llama.cpp |
 | `examples/` | Mensajes y salidas de ejemplo; las pruebas verifican que todos sean válidos |
 
@@ -17,6 +18,7 @@ Esta carpeta es la **fuente de verdad** de todo lo que cruza un límite entre pr
 - Si una línea no se puede leer, el motor responde `error` con `id: "-"` y `code: "INTERNAL"`.
 - El audio nunca viaja por el canal: se pasa la ruta del WAV.
 - `ping`/`pong` no estaban en la tabla de §7.2; se agregaron para el ping de vida de §7.5.
+- `deviceInfo.index` y `load_model.options.gpu_index` (opcionales) eligen la tarjeta gráfica cuando hay más de una (Fase 3).
 
 ## Cambios
 

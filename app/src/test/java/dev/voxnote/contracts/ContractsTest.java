@@ -88,6 +88,53 @@ class ContractsTest {
     assertThat(validate("llm/summary.schema.json", summary)).isNotEmpty();
   }
 
+  @Test
+  void bundledModelCatalogIsValidAndConsistent() throws IOException {
+    JsonNode catalog;
+    try (var in = ContractsTest.class.getResourceAsStream("/dev/voxnote/models/models.json")) {
+      assertThat(in).as("models.json in the app resources").isNotNull();
+      catalog = JSON.readTree(in);
+    }
+    assertThat(validate("models/catalog.schema.json", catalog)).isEmpty();
+
+    Set<String> ids = new HashSet<>();
+    Set<String> tiers = new HashSet<>();
+    int defaultAsr = 0;
+    for (JsonNode m : catalog.get("models")) {
+      assertThat(ids.add(m.get("id").asText())).as("unique id %s", m.get("id")).isTrue();
+      assertThat(m.get("url").asText()).endsWith("/" + m.get("file").asText());
+      if ("asr".equals(m.get("kind").asText())) {
+        tiers.add(m.get("tier").asText());
+        defaultAsr += m.path("default").asBoolean() ? 1 : 0;
+      }
+    }
+    assertThat(tiers).containsExactlyInAnyOrder("fast", "balanced", "max");
+    assertThat(defaultAsr).as("exactly one recommended speech model").isEqualTo(1);
+  }
+
+  @Test
+  void catalogRejectsUnknownLicensesAndPlainHttp() throws IOException {
+    ObjectNode entry =
+        (ObjectNode)
+            JSON.readTree(
+                """
+                {"id":"x-model","kind":"vad","name":"X","file":"x.bin",
+                 "url":"https://example.org/x.bin","sha256":"%s","size_bytes":1,
+                 "license":"MIT","license_url":"https://example.org/l","devices":["CPU"]}
+                """
+                    .formatted("a".repeat(64)));
+    ObjectNode catalog = JSON.createObjectNode().put("catalog_version", 1);
+    catalog.putArray("models").add(entry);
+    assertThat(validate("models/catalog.schema.json", catalog)).isEmpty();
+
+    entry.put("license", "CC-BY-NC-4.0");
+    assertThat(validate("models/catalog.schema.json", catalog)).isNotEmpty();
+    entry.put("license", "MIT").put("url", "http://example.org/x.bin");
+    assertThat(validate("models/catalog.schema.json", catalog)).isNotEmpty();
+    entry.put("url", "https://example.org/x.bin").put("kind", "asr");
+    assertThat(validate("models/catalog.schema.json", catalog)).as("asr needs a tier").isNotEmpty();
+  }
+
   private static String schemaFor(JsonNode message) {
     if (message.has("cmd")) {
       return "ipc/commands/" + message.get("cmd").asText() + ".schema.json";
