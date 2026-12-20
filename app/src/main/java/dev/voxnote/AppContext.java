@@ -97,7 +97,7 @@ public final class AppContext implements AutoCloseable {
             home);
     queue.register(JobKind.PREPARE_AUDIO, imports).register(JobKind.TRANSCRIBE, transcription);
 
-    controllers.put(MainController.class, MainController::new);
+    controllers.put(MainController.class, () -> new MainController(home));
     controllers.put(
         HomeController.class, () -> new HomeController(home, subjects, imports, transcription));
   }

@@ -159,3 +159,9 @@
   -fx-font-weight: bold;
   -fx-text-fill: -vx-muted;
 }
+
+/* Subjects in the sidebar */
+.subject-list { -fx-spacing: 2px; }
+.subject-item { -fx-alignment: center-left; -fx-padding: 6px 12px; -fx-background-radius: 10px; }
+.subject-item:hover { -fx-background-color: -vx-chocolate-2; }
+.subject-item-name { -fx-text-fill: -vx-sand; -fx-font-size: 13px; }

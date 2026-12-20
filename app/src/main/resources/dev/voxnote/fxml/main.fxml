@@ -64,7 +64,7 @@
         </ToggleButton>
 
         <Label styleClass="sidebar-section, hide-compact" text="MATERIAS"/>
-        <Label styleClass="sidebar-section, hide-compact" text="Aún no hay materias"/>
+        <VBox fx:id="subjectList" styleClass="subject-list, hide-compact"/>
 
         <Region VBox.vgrow="ALWAYS"/>
 

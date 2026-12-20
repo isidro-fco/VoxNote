@@ -1,9 +1,12 @@
 package dev.voxnote.controller;
 
+import dev.voxnote.model.domain.Subject;
+import dev.voxnote.model.state.HomeState;
 import dev.voxnote.view.layout.Breakpoint;
 import dev.voxnote.view.layout.Responsive;
 import java.util.Locale;
 import javafx.beans.binding.Bindings;
+import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -14,6 +17,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -45,12 +49,21 @@ public final class MainController {
   @FXML private Button menuButton;
   @FXML private Label breakpointLabel;
   @FXML private ToggleGroup navGroup;
+  @FXML private VBox subjectList;
+
+  private final HomeState home;
 
   private SidebarMode mode;
   private boolean overlayOpen;
 
+  public MainController(HomeState home) {
+    this.home = home;
+  }
+
   @FXML
   private void initialize() {
+    home.subjects().addListener((ListChangeListener<Subject>) c -> renderSubjects());
+    renderSubjects();
     // Keep one navigation item selected at all times.
     navGroup
         .selectedToggleProperty()
@@ -159,5 +172,29 @@ public final class MainController {
       node.setVisible(shown);
       node.setManaged(shown);
     }
+  }
+
+  private void renderSubjects() {
+    if (home.subjects().isEmpty()) {
+      Label empty = new Label("Aún no hay materias");
+      empty.getStyleClass().add("sidebar-section");
+      subjectList.getChildren().setAll(empty);
+      return;
+    }
+    subjectList
+        .getChildren()
+        .setAll(
+            home.subjects().stream()
+                .map(s -> {
+                  Region dot = new Region();
+                  dot.getStyleClass().add("subject-dot");
+                  dot.setStyle("-fx-background-color: " + s.color() + ";");
+                  Label name = new Label(s.name());
+                  name.getStyleClass().add("subject-item-name");
+                  HBox row = new HBox(10, dot, name);
+                  row.getStyleClass().add("subject-item");
+                  return row;
+                })
+                .toList());
   }
 }
