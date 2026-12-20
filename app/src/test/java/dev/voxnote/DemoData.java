@@ -20,9 +20,73 @@ final class DemoData {
   /** Empty database. */
   static AppContext empty() {
     try {
-      return AppContext.inMemory(Files.createTempDirectory("voxnote-ui"), new FakeAudioPlayer());
+      return AppContext.inMemory(
+          Files.createTempDirectory("voxnote-ui"),
+          new FakeAudioPlayer(),
+          (url, from) -> {
+            throw new dev.voxnote.model.catalog.ModelException("Sin red en las pruebas");
+          },
+          DemoData::devices);
     } catch (java.io.IOException e) {
       throw new java.io.UncheckedIOException(e);
+    }
+  }
+
+  /** The reference machine (ROADMAP §3.1), as the engine's probe would report it. */
+  static java.util.List<dev.voxnote.model.domain.ComputeDevice> devices() {
+    return java.util.List.of(
+        new dev.voxnote.model.domain.ComputeDevice(
+            dev.voxnote.model.domain.Device.CPU, "Intel(R) Core(TM) Ultra 5 225H", null, null),
+        new dev.voxnote.model.domain.ComputeDevice(
+            dev.voxnote.model.domain.Device.VULKAN, "Intel(R) Arc(TM) 130T GPU", 8192L, 0));
+  }
+
+  /**
+   * Fakes installed models without their weights: a file of the right size (sparse) plus the
+   * verified marker is what the model manager checks. Rápida and the VAD are installed and in use;
+   * Balanceada is paused at about 42 %.
+   */
+  static void installModels(AppContext ctx) {
+    var catalog = dev.voxnote.model.catalog.ModelCatalog.bundled();
+    try {
+      for (var m : catalog.all()) {
+        Path folder =
+            ctx.paths().root().resolve("models").resolve(m.kind().folder()).resolve(m.id());
+        Files.createDirectories(folder);
+        boolean installed =
+            m.kind() == dev.voxnote.model.domain.ModelKind.VAD
+                || m.tier() == dev.voxnote.model.domain.PrecisionTier.FAST;
+        boolean paused = m.tier() == dev.voxnote.model.domain.PrecisionTier.BALANCED;
+        if (installed) {
+          sparse(folder.resolve(m.file()), m.sizeBytes());
+          Files.writeString(folder.resolve(".verified"), m.sha256() + "\n");
+        } else if (paused) {
+          sparse(folder.resolve(m.file() + ".part"), (long) (m.sizeBytes() * 0.42));
+        }
+      }
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    ctx.models().selectTier(dev.voxnote.model.domain.PrecisionTier.FAST);
+  }
+
+  /** Fakes one more installed level (see {@link #installModels}). */
+  static void installTier(AppContext ctx, dev.voxnote.model.domain.PrecisionTier tier) {
+    var m = dev.voxnote.model.catalog.ModelCatalog.bundled().asr(tier).orElseThrow();
+    Path folder = ctx.paths().root().resolve("models").resolve(m.kind().folder()).resolve(m.id());
+    try {
+      Files.createDirectories(folder);
+      Files.deleteIfExists(folder.resolve(m.file() + ".part"));
+      sparse(folder.resolve(m.file()), m.sizeBytes());
+      Files.writeString(folder.resolve(".verified"), m.sha256() + "\n");
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
+
+  private static void sparse(Path file, long size) throws java.io.IOException {
+    try (var raf = new java.io.RandomAccessFile(file.toFile(), "rw")) {
+      raf.setLength(size);
     }
   }
 

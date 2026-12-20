@@ -37,6 +37,8 @@ public final class Navigator {
   private Parent lessonView;
   private LessonController lesson;
   private Parent soonView;
+  private Parent settingsView;
+  private SettingsController settings;
 
   public Navigator(Callback<Class<?>, Object> controllerFactory) {
     this.controllerFactory = controllerFactory;
@@ -79,11 +81,20 @@ public final class Navigator {
     lesson.show(lessonId);
   }
 
-  /** Screens still to be designed (ROADMAP §10.5) show a short notice. */
+  /** Opens a screen; those still to be designed (ROADMAP §10.5) show a short notice. */
   public void open(Screen screen) {
     switch (screen) {
       case HOME -> goHome();
       case LESSON -> throw new IllegalArgumentException("Use openLesson(id)");
+      case SETTINGS -> {
+        if (settingsView == null) {
+          FXMLLoader loader = loader("settings.fxml");
+          settingsView = load(loader);
+          settings = loader.getController();
+        }
+        show(screen, settingsView);
+        settings.onShown();
+      }
       default -> {
         if (soonView == null) {
           soonView = load(loader("soon.fxml"));

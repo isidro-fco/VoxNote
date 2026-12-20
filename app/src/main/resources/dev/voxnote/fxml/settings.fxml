@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.control.TierCard?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+
+<!-- Configuración (ROADMAP §8.3, §8.4, §9.1): precision levels tied to the model catalog,
+     device and threads. -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="dev.voxnote.controller.SettingsController"
+            fx:id="settingsScroll" styleClass="content-scroll" fitToWidth="true"
+            hbarPolicy="NEVER">
+  <BsContainer fluid="true" styleClass="home, settings" spacing="20">
+    <VBox spacing="4">
+      <Label styleClass="home-title" text="Configuración"/>
+      <Label styleClass="home-subtitle" wrapText="true"
+             text="Todo se procesa en tu computadora. Cada modelo se descarga una sola vez y después funciona sin internet."/>
+    </VBox>
+
+    <Label styleClass="eyebrow" text="PRECISIÓN DE LA TRANSCRIPCIÓN"/>
+    <BsRow fx:id="tierRow" gutter="20">
+      <BsCol xs="12" md="4">
+        <TierCard fx:id="fastCard" VBox.vgrow="ALWAYS"/>
+      </BsCol>
+      <BsCol xs="12" md="4">
+        <TierCard fx:id="balancedCard" VBox.vgrow="ALWAYS"/>
+      </BsCol>
+      <BsCol xs="12" md="4">
+        <TierCard fx:id="maxCard" VBox.vgrow="ALWAYS"/>
+      </BsCol>
+    </BsRow>
+
+    <BsRow gutter="20">
+      <BsCol xs="12">
+        <HBox styleClass="panel, offline-panel">
+          <Icon glyph="FOLDER" size="20"/>
+          <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label styleClass="card-title" text="¿Sin internet?"/>
+            <Label fx:id="offlineText" styleClass="card-text" wrapText="true"
+                   text="Si ya tienes el archivo de un modelo (por ejemplo, en una USB), instálalo desde aquí. VoxNote lo reconoce por su huella SHA-256."/>
+            <Label fx:id="vadLabel" styleClass="tier-details" wrapText="true"/>
+            <Button fx:id="installFileButton" styleClass="btn, btn-default, btn-sm"
+                    text="Instalar desde archivo…" onAction="#onInstallFromFile"
+                    minWidth="-Infinity">
+              <VBox.margin><Insets top="8"/></VBox.margin>
+            </Button>
+          </VBox>
+        </HBox>
+      </BsCol>
+    </BsRow>
+
+    <Label styleClass="eyebrow" text="DISPOSITIVO"/>
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="6">
+        <VBox styleClass="panel, settings-panel">
+          <Label styleClass="card-title" text="Dónde se transcribe"/>
+          <fx:define><ToggleGroup fx:id="deviceGroup"/></fx:define>
+          <RadioButton fx:id="deviceAuto" toggleGroup="$deviceGroup" wrapText="true"
+                       text="Automático (recomendado): la tarjeta gráfica si está disponible; si no, el procesador"/>
+          <RadioButton fx:id="deviceGpu" toggleGroup="$deviceGroup" wrapText="true"
+                       text="Tarjeta gráfica (si falla, se avisa y se usa el procesador)"/>
+          <RadioButton fx:id="deviceCpu" toggleGroup="$deviceGroup" wrapText="true"
+                       text="Solo el procesador"/>
+          <HBox styleClass="settings-line">
+            <Label styleClass="settings-label" text="Hilos del procesador" HBox.hgrow="ALWAYS"
+                   maxWidth="Infinity"/>
+            <ChoiceBox fx:id="threadsChoice"/>
+          </HBox>
+        </VBox>
+      </BsCol>
+      <BsCol xs="12" lg="6">
+        <VBox styleClass="panel, settings-panel">
+          <HBox styleClass="settings-line">
+            <Label styleClass="card-title" text="Detectado en tu equipo" HBox.hgrow="ALWAYS"
+                   maxWidth="Infinity"/>
+            <Button fx:id="probeButton" styleClass="btn, btn-default, btn-sm" text="Volver a detectar"
+                    onAction="#onProbe"/>
+          </HBox>
+          <VBox fx:id="deviceList" styleClass="device-list"/>
+        </VBox>
+      </BsCol>
+    </BsRow>
+  </BsContainer>
+</ScrollPane>

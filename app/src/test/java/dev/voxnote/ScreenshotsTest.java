@@ -59,6 +59,25 @@ class ScreenshotsTest {
     assertThat(file).exists();
   }
 
+  @ParameterizedTest
+  @ValueSource(ints = {560, 700, 900, 1100, 1300, 1600})
+  void settingsScreen(int width) throws Exception {
+    SettingsScreenTest.Open o = Fx.call(() -> SettingsScreenTest.open(width));
+    dev.voxnote.testing.Wait.until(
+        java.time.Duration.ofSeconds(10), () -> o.ctx().modelsState().devices().size() == 2);
+    Path file =
+        Fx.call(() -> {
+          try {
+            o.layout();
+            o.layout();
+            return write(o.scene().snapshot(null), "settings-" + width + ".png");
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+    assertThat(file).exists();
+  }
+
   private static Path write(WritableImage image, String name) throws IOException {
     return Png.write(image, OUT.resolve(name));
   }

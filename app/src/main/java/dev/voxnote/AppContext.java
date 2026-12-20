@@ -4,10 +4,14 @@ import dev.voxnote.controller.HomeController;
 import dev.voxnote.controller.LessonController;
 import dev.voxnote.controller.MainController;
 import dev.voxnote.controller.Navigator;
+import dev.voxnote.controller.SettingsController;
 import dev.voxnote.model.AppPaths;
+import dev.voxnote.model.catalog.Downloader;
 import dev.voxnote.model.catalog.HttpDownloader;
 import dev.voxnote.model.catalog.ModelCatalog;
+import dev.voxnote.model.catalog.ModelException;
 import dev.voxnote.model.catalog.ModelManager;
+import dev.voxnote.model.domain.ComputeDevice;
 import dev.voxnote.model.domain.JobKind;
 import dev.voxnote.model.engine.AsrClient;
 import dev.voxnote.model.engine.EngineLocator;
@@ -45,12 +49,14 @@ import dev.voxnote.model.state.FxDispatcher;
 import dev.voxnote.model.state.HomeState;
 import dev.voxnote.model.state.LessonState;
 import dev.voxnote.model.state.ModelsState;
+import dev.voxnote.view.dialog.ConfirmDialog;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -84,6 +90,7 @@ public final class AppContext implements AutoCloseable {
   private final LessonState lessonState;
   private final PlaybackService playback;
   private final Navigator navigator;
+  private final AppPaths paths;
   private final ModelsState modelsState;
   private final ModelService models;
   private final ExecutorService modelWork =
@@ -92,9 +99,19 @@ public final class AppContext implements AutoCloseable {
   private final ExecutorService probeWork =
       Executors.newSingleThreadExecutor(
           Thread.ofPlatform().daemon().name("voxnote-probe").factory());
+
+  /** Replaced by UI tests, where no dialog can be shown. */
+  private SettingsController.Confirmer confirmer = ConfirmDialog::ask;
+
   private boolean started;
 
-  private AppContext(AppPaths paths, Database db, AudioPlayer player) {
+  private AppContext(
+      AppPaths paths,
+      Database db,
+      AudioPlayer player,
+      Downloader downloader,
+      Supplier<List<ComputeDevice>> probe) {
+    this.paths = paths;
     this.db = db;
     SqliteSubjectRepository subjectRepo = new SqliteSubjectRepository(db);
     lessons = new SqliteLessonRepository(db);
@@ -130,10 +147,10 @@ public final class AppContext implements AutoCloseable {
     modelsState = new ModelsState(FxDispatcher.fx());
     models =
         new ModelService(
-            new ModelManager(paths, ModelCatalog.bundled(), new HttpDownloader("VoxNote")),
+            new ModelManager(paths, ModelCatalog.bundled(), downloader),
             new SqliteSettingRepository(db),
             modelsState,
-            asrClient::probe,
+            probe != null ? probe : asrClient::probe,
             modelWork,
             probeWork,
             app::toast);
@@ -175,6 +192,14 @@ public final class AppContext implements AutoCloseable {
         HomeController.class,
         () -> new HomeController(home, subjects, imports, transcription, navigator));
     controllers.put(
+        SettingsController.class,
+        () ->
+            new SettingsController(
+                modelsState,
+                models,
+                app,
+                (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok)));
+    controllers.put(
         LessonController.class,
         () -> new LessonController(lessonState, lessonService, playback, app, navigator));
   }
@@ -184,12 +209,32 @@ public final class AppContext implements AutoCloseable {
     AppPaths paths = AppPaths.detect();
     LOG.info("Data folder: {}", paths.root());
     return new AppContext(
-        paths, Database.open(paths.database(), Clock.systemUTC()), new FxAudioPlayer());
+        paths,
+        Database.open(paths.database(), Clock.systemUTC()),
+        new FxAudioPlayer(),
+        new HttpDownloader("VoxNote"),
+        null);
   }
 
   /** A context with an empty in-memory database, for UI tests. */
   public static AppContext inMemory(Path dataDir, AudioPlayer player) {
-    return new AppContext(new AppPaths(dataDir), Database.inMemory(Clock.systemUTC()), player);
+    return inMemory(
+        dataDir,
+        player,
+        (url, from) -> {
+          throw new ModelException("Sin red en las pruebas");
+        },
+        List::of);
+  }
+
+  /** Like {@link #inMemory(Path, AudioPlayer)} with a fake download server and device probe. */
+  public static AppContext inMemory(
+      Path dataDir,
+      AudioPlayer player,
+      Downloader downloader,
+      Supplier<List<ComputeDevice>> probe) {
+    return new AppContext(
+        new AppPaths(dataDir), Database.inMemory(Clock.systemUTC()), player, downloader, probe);
   }
 
   /** Loads the screens' data and starts background work, resuming unfinished jobs. */
@@ -248,8 +293,20 @@ public final class AppContext implements AutoCloseable {
     return app;
   }
 
+  AppPaths paths() {
+    return paths;
+  }
+
   ModelsState modelsState() {
     return modelsState;
+  }
+
+  ModelService models() {
+    return models;
+  }
+
+  void setConfirmer(SettingsController.Confirmer confirmer) {
+    this.confirmer = confirmer;
   }
 
   @Override
