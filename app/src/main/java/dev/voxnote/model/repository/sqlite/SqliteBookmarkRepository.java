@@ -74,6 +74,29 @@ public final class SqliteBookmarkRepository implements BookmarkRepository {
     db.write(c -> Jdbc.update(c, "DELETE FROM bookmark WHERE id = ?", id));
   }
 
+  @Override
+  public List<dev.voxnote.model.domain.BookmarkEntry> findAllWithContext() {
+    return db.read(c ->
+        Jdbc.query(
+            c,
+            "SELECT b.id, b.lesson_id, b.segment_id, b.at_ms, b.tag, b.created_at,"
+                + " l.title, l.subject_id, su.name, su.color,"
+                + " COALESCE((SELECT s.text FROM segment s WHERE s.id = b.segment_id),"
+                + "  (SELECT s.text FROM segment s WHERE s.lesson_id = b.lesson_id"
+                + "   AND s.start_ms <= b.at_ms ORDER BY s.start_ms DESC LIMIT 1), '') AS text"
+                + " FROM bookmark b JOIN lesson l ON l.id = b.lesson_id"
+                + " JOIN subject su ON su.id = l.subject_id"
+                + " ORDER BY su.name COLLATE NOCASE, l.created_at DESC, l.id DESC, b.at_ms, b.id",
+            rs ->
+                new dev.voxnote.model.domain.BookmarkEntry(
+                    map(rs),
+                    rs.getString("title"),
+                    rs.getLong("subject_id"),
+                    rs.getString("name"),
+                    rs.getString("color"),
+                    rs.getString("text"))));
+  }
+
   private Bookmark map(ResultSet rs) throws SQLException {
     return new Bookmark(
         rs.getLong("id"),

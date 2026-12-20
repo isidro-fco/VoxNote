@@ -20,6 +20,12 @@ public interface BookmarkRepository {
    */
   java.util.LinkedHashMap<Long, Integer> countExamMarksByLesson();
 
+  /**
+   * Every bookmark with its class, subject and paragraph (the one it points at, else the one
+   * playing at its minute), by subject name, then newest class first, then minute.
+   */
+  List<dev.voxnote.model.domain.BookmarkEntry> findAllWithContext();
+
   void updateTag(long id, BookmarkTag tag);
 
   void delete(long id);

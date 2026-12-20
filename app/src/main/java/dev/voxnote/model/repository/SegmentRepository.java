@@ -25,4 +25,10 @@ public interface SegmentRepository {
    * insensitive; every word must appear, and the last one may be the start of a word.
    */
   List<Long> searchInLesson(long lessonId, String query);
+
+  /**
+   * Paragraphs and notes of every lesson that match a search, best matches first, at most {@code
+   * limit} (ROADMAP §9.7). Same matching rules as {@link #searchInLesson}.
+   */
+  List<dev.voxnote.model.domain.SearchHit> searchAll(String query, int limit);
 }

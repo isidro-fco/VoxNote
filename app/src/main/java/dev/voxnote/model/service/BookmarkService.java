@@ -56,4 +56,11 @@ public final class BookmarkService {
         .filter(b -> b.segmentId() != null && b.segmentId() == segment.id())
         .findFirst();
   }
+
+  /** Every bookmark with its class and paragraph; only "Viene en el examen" when asked. */
+  public List<dev.voxnote.model.domain.BookmarkEntry> all(boolean examOnly) {
+    return bookmarks.findAllWithContext().stream()
+        .filter(e -> !examOnly || e.bookmark().tag() == BookmarkTag.EXAM)
+        .toList();
+  }
 }

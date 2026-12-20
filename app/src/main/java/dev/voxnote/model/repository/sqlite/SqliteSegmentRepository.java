@@ -1,5 +1,6 @@
 package dev.voxnote.model.repository.sqlite;
 
+import dev.voxnote.model.domain.SearchHit;
 import dev.voxnote.model.domain.Segment;
 import dev.voxnote.model.repository.SegmentRepository;
 import java.sql.ResultSet;
@@ -75,6 +76,49 @@ public final class SqliteSegmentRepository implements SegmentRepository {
             rs -> rs.getLong(1),
             match,
             lessonId));
+  }
+
+  @Override
+  public List<SearchHit> searchAll(String query, int limit) {
+    String match = Fts.matchExpression(query);
+    if (match.isEmpty()) {
+      return List.of();
+    }
+    String marks = "'" + SearchHit.MARK_START + "', '" + SearchHit.MARK_END + "', '…', 14";
+    return db.read(c ->
+        Jdbc.query(
+            c,
+            "SELECT h.kind, h.id, h.lesson_id, h.at_ms, h.snip, l.title, l.subject_id, su.name,"
+                + " su.color FROM ("
+                + " SELECT 'SEGMENT' AS kind, s.id, s.lesson_id, s.start_ms AS at_ms,"
+                + "  snippet(segment_fts, 0, "
+                + marks
+                + ") AS snip, bm25(segment_fts) AS score"
+                + "  FROM segment_fts JOIN segment s ON s.id = segment_fts.rowid"
+                + "  WHERE segment_fts MATCH ?"
+                + " UNION ALL"
+                + " SELECT 'NOTE', n.id, n.lesson_id, n.at_ms,"
+                + "  snippet(note_fts, 0, "
+                + marks
+                + "), bm25(note_fts)"
+                + "  FROM note_fts JOIN note n ON n.id = note_fts.rowid"
+                + "  WHERE note_fts MATCH ?"
+                + ") h JOIN lesson l ON l.id = h.lesson_id JOIN subject su ON su.id = l.subject_id"
+                + " ORDER BY h.score, l.created_at DESC, h.at_ms LIMIT ?",
+            rs ->
+                new SearchHit(
+                    SearchHit.Kind.valueOf(rs.getString("kind")),
+                    rs.getLong("id"),
+                    rs.getLong("lesson_id"),
+                    rs.getString("title"),
+                    rs.getLong("subject_id"),
+                    rs.getString("name"),
+                    rs.getString("color"),
+                    rs.getLong("at_ms"),
+                    rs.getString("snip")),
+            match,
+            match,
+            limit));
   }
 
   private Segment map(ResultSet rs) throws SQLException {
