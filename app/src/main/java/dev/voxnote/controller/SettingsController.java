@@ -57,6 +57,7 @@ public final class SettingsController {
   @FXML private TierCard fastCard;
   @FXML private TierCard balancedCard;
   @FXML private TierCard maxCard;
+  @FXML private TierCard llmCard;
   @FXML private Label vadLabel;
   @FXML private Button installFileButton;
   @FXML private ToggleGroup deviceGroup;
@@ -85,6 +86,12 @@ public final class SettingsController {
       card.setOnPrimary(e -> onPrimary(tier));
       card.setOnSecondary(e -> onSecondary(tier));
     }
+    llmCard.setTitle("Resumen y repaso");
+    llmCard.setDescription(
+        "Genera los puntos clave, los términos y las preguntas de repaso de cada clase, sin"
+            + " salir de tu equipo.");
+    llmCard.setOnPrimary(e -> onLlmPrimary());
+    llmCard.setOnSecondary(e -> onLlmSecondary());
     state.entries().addListener((MapChangeListener<String, Entry>) c -> render());
     state.tierProperty().addListener((obs, was, is) -> render());
 
@@ -161,6 +168,20 @@ public final class SettingsController {
       service.catalog().asr(tier).ifPresent(m -> renderCard(card(tier), tier, m));
     }
     service
+        .llmModel()
+        .ifPresentOrElse(
+            m ->
+                renderModel(
+                    llmCard,
+                    m,
+                    true,
+                    "Instalado · las clases nuevas se resumen solas al terminar de transcribirse",
+                    null),
+            () -> {
+              llmCard.setVisible(false);
+              llmCard.setManaged(false);
+            });
+    service
         .catalog()
         .vad()
         .ifPresent(v -> {
@@ -181,8 +202,32 @@ public final class SettingsController {
   private void renderCard(TierCard card, PrecisionTier tier, ModelInfo m) {
     Entry e = state.entries().getOrDefault(m.id(), new Entry(m, Phase.NOT_INSTALLED, 0, ""));
     boolean inUse = e.installed() && state.tierProperty().get() == tier;
-    card.setSelected(inUse);
-    card.setDetails(m.name() + " · " + size(m.sizeBytes()) + " · Licencia " + m.license());
+    renderModel(
+        card,
+        m,
+        inUse,
+        inUse ? "Instalado · tus clases se transcriben con este nivel" : "Instalado",
+        inUse ? null : "Usar este nivel");
+  }
+
+  /**
+   * One model's card by download phase.
+   *
+   * @param useLabel primary action once installed, or null for none
+   */
+  private void renderModel(
+      TierCard card, ModelInfo m, boolean inUse, String installedText, String useLabel) {
+    Entry e = state.entries().getOrDefault(m.id(), new Entry(m, Phase.NOT_INSTALLED, 0, ""));
+    card.setSelected(inUse && e.installed());
+    card.setDetails(
+        m.name()
+            + " · "
+            + size(m.sizeBytes())
+            + " · Licencia "
+            + m.license()
+            + (m.ramMb() > 0
+                ? " · usa unos " + size(m.ramMb() * 1024L * 1024L) + " de memoria"
+                : ""));
     switch (e.phase()) {
       case NOT_INSTALLED -> {
         card.setStatus("No instalado", false);
@@ -223,11 +268,10 @@ public final class SettingsController {
         card.setSecondary(null);
       }
       case INSTALLED -> {
-        card.setStatus(
-            inUse ? "Instalado · tus clases se transcriben con este nivel" : "Instalado", false);
+        card.setStatus(installedText, false);
         card.setProgress(-1);
-        card.setPrimary(inUse ? null : "Usar este nivel", true);
-        card.setSecondary(inUse ? null : "Quitar");
+        card.setPrimary(useLabel, true);
+        card.setSecondary(useLabel == null && card != llmCard ? null : "Quitar");
       }
       case FAILED -> {
         card.setStatus(e.error(), true);
@@ -283,6 +327,70 @@ public final class SettingsController {
           try {
             service.remove(tier);
             app.toast("Se quitó el nivel " + tier.label() + ".");
+          } catch (IOException ex) {
+            app.toast("No se pudo quitar: " + ex.getMessage());
+          }
+        }
+      }
+      default -> {}
+    }
+  }
+
+  // --- study AI model ---
+
+  private Phase llmPhase() {
+    return service
+        .llmModel()
+        .map(m -> state.entries().get(m.id()))
+        .map(Entry::phase)
+        .orElse(Phase.NOT_INSTALLED);
+  }
+
+  private void onLlmPrimary() {
+    switch (llmPhase()) {
+      case NOT_INSTALLED, FAILED, PAUSED -> {
+        ModelInfo m = service.llmModel().orElseThrow();
+        if (confirmer.ask(
+            window(),
+            "Descargar modelo",
+            "¿Descargar el modelo de resumen y repaso?",
+            "Se descargará:\n• "
+                + m.name()
+                + " — "
+                + size(m.sizeBytes())
+                + ", licencia "
+                + m.license()
+                + "\n\nDesde "
+                + m.url().getHost()
+                + ". Puedes pausar y reanudar la descarga. Después los resúmenes se generan sin"
+                + " internet, en tu equipo.",
+            "Descargar")) {
+          service.downloadLlm();
+        }
+      }
+      case QUEUED, DOWNLOADING -> service.pauseLlm();
+      default -> {}
+    }
+  }
+
+  private void onLlmSecondary() {
+    switch (llmPhase()) {
+      case QUEUED, DOWNLOADING, PAUSED -> service.cancelLlm();
+      case INSTALLED -> {
+        ModelInfo m = service.llmModel().orElseThrow();
+        if (confirmer.ask(
+            window(),
+            "Quitar modelo",
+            "¿Quitar el modelo de resumen y repaso?",
+            "Se borra "
+                + m.name()
+                + " ("
+                + size(m.sizeBytes())
+                + ") de tu equipo. Los resúmenes que ya tienes se conservan.",
+            "Quitar")) {
+          try {
+            service.removeLlm();
+            app.toast("Se quitó el modelo de resumen y repaso.");
           } catch (IOException ex) {
             app.toast("No se pudo quitar: " + ex.getMessage());
           }

@@ -84,6 +84,24 @@ final class DemoData {
     }
   }
 
+  /** Fakes the study AI model as installed (see {@link #installModels}). */
+  static void installLlm(AppContext ctx) {
+    var m =
+        dev.voxnote.model.catalog.ModelCatalog.bundled().all().stream()
+            .filter(x -> x.kind() == dev.voxnote.model.domain.ModelKind.LLM)
+            .findFirst()
+            .orElseThrow();
+    Path folder = ctx.paths().root().resolve("models").resolve(m.kind().folder()).resolve(m.id());
+    try {
+      Files.createDirectories(folder);
+      sparse(folder.resolve(m.file()), m.sizeBytes());
+      Files.writeString(folder.resolve(".verified"), m.sha256() + "\n");
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    ctx.models().refresh();
+  }
+
   private static void sparse(Path file, long size) throws java.io.IOException {
     try (var raf = new java.io.RandomAccessFile(file.toFile(), "rw")) {
       raf.setLength(size);

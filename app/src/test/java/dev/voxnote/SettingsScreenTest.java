@@ -181,4 +181,50 @@ class SettingsScreenTest {
       assertThat(fast.statusText()).isEqualTo("No instalado");
     });
   }
+
+  @Test
+  void theStudyModelDownloadsAfterConfirmingAndCanBeRemoved() throws Exception {
+    Open o = Fx.call(() -> open(1300));
+    Fx.run(() -> {
+      TierCard llm = o.card("llmCard");
+      assertThat(llm.isVisible()).isTrue();
+      assertThat(llm.statusText()).isEqualTo("No instalado");
+      assertThat(((Label) llm.lookup(".tier-details")).getText())
+          .contains("Qwen3 4B Instruct", "2.3 GB", "Apache-2.0", "3.1 GB de memoria");
+      llm.primaryButton().fire();
+      assertThat(o.asked().getLast())
+          .contains("¿Descargar el modelo de resumen y repaso?", "2.3 GB", "huggingface.co");
+    });
+    // No network in tests: the download fails and offers to retry.
+    Wait.until(
+        Duration.ofSeconds(10),
+        () ->
+            o.ctx().modelsState().entries().values().stream()
+                .anyMatch(e -> e.info().id().startsWith("qwen") && e.phase() == Phase.FAILED));
+    Fx.run(() -> {
+      assertThat(o.card("llmCard").primaryButton().getText()).isEqualTo("Reintentar");
+      assertThat(o.card("llmCard").statusText()).contains("Sin red");
+    });
+
+    DemoData.installLlm(o.ctx());
+    Wait.until(
+        Duration.ofSeconds(10),
+        () ->
+            o.ctx().modelsState().entries().values().stream()
+                .anyMatch(e -> e.info().id().startsWith("qwen") && e.installed()));
+    Fx.run(() -> {
+      TierCard llm = o.card("llmCard");
+      assertThat(llm.statusText()).startsWith("Instalado");
+      assertThat(llm.secondaryButton().getText()).isEqualTo("Quitar");
+      assertThat(o.ctx().studyState().statusProperty().get())
+          .isNotEqualTo(dev.voxnote.model.state.StudyState.Status.UNAVAILABLE);
+      llm.secondaryButton().fire();
+      assertThat(o.asked().getLast()).contains("Los resúmenes que ya tienes se conservan");
+    });
+    Wait.until(
+        Duration.ofSeconds(10),
+        () ->
+            o.ctx().modelsState().entries().values().stream()
+                .anyMatch(e -> e.info().id().startsWith("qwen") && !e.installed()));
+  }
 }

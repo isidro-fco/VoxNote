@@ -60,6 +60,13 @@
       </BsCol>
     </BsRow>
 
+    <Label styleClass="eyebrow" text="RESUMEN Y REPASO (IA)"/>
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="8">
+        <TierCard fx:id="llmCard"/>
+      </BsCol>
+    </BsRow>
+
     <Label styleClass="eyebrow" text="DISPOSITIVO"/>
     <BsRow gutter="20">
       <BsCol xs="12" lg="6">
