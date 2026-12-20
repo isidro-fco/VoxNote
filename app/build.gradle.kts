@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.jackson.databind)
     implementation(libs.sqlite.jdbc)
     implementation(libs.slf4j.api)
+    implementation(libs.pdfbox)
     runtimeOnly(libs.logback.classic)
 
     testImplementation(platform(libs.junit.bom))

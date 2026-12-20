@@ -17,6 +17,7 @@ VoxNote se distribuye bajo la licencia MIT (ver `LICENSE`). Incluye o usa los si
 | whisper.cpp | v1.9.6 (submódulo) | MIT | Motor de transcripción |
 | llama.cpp | b13537 (submódulo) | MIT | Motor de resúmenes |
 | nlohmann/json | 3.12.0 | MIT | JSON en los motores |
+| Apache PDFBox (con FontBox, PDFBox-IO y Commons Logging) | 3.0.8 | Apache-2.0 | Exportar «PDF de apuntes» |
 
 ## Se agregarán en fases posteriores
 
@@ -24,8 +25,6 @@ VoxNote se distribuye bajo la licencia MIT (ver `LICENSE`). Incluye o usa los si
 |---|---|---|
 | FFmpeg (compilación sin componentes GPL, binario aparte) | LGPL-2.1+ | 1 |
 | OpenVINO / OpenVINO GenAI (componente opcional) | Apache-2.0 | 5 |
-| Apache PDFBox | Apache-2.0 | 6 |
-| docx4j | Apache-2.0 | 6 |
 
 ## Solo para desarrollo y pruebas (no se distribuyen)
 
