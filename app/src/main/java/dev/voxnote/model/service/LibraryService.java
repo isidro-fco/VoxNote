@@ -3,9 +3,11 @@ package dev.voxnote.model.service;
 import dev.voxnote.model.domain.Lesson;
 import dev.voxnote.model.domain.Segment;
 import dev.voxnote.model.domain.Subject;
+import dev.voxnote.model.repository.BookmarkRepository;
 import dev.voxnote.model.repository.LessonRepository;
 import dev.voxnote.model.repository.SegmentRepository;
 import dev.voxnote.model.repository.SubjectRepository;
+import dev.voxnote.model.state.ExamReminder;
 import dev.voxnote.model.state.LessonCard;
 import java.util.List;
 import java.util.Map;
@@ -18,12 +20,37 @@ public final class LibraryService {
   private final SubjectRepository subjects;
   private final LessonRepository lessons;
   private final SegmentRepository segments;
+  private final BookmarkRepository bookmarks;
 
   public LibraryService(
-      SubjectRepository subjects, LessonRepository lessons, SegmentRepository segments) {
+      SubjectRepository subjects,
+      LessonRepository lessons,
+      SegmentRepository segments,
+      BookmarkRepository bookmarks) {
     this.subjects = subjects;
     this.lessons = lessons;
     this.segments = segments;
+    this.bookmarks = bookmarks;
+  }
+
+  /** Lessons with exam marks, the most recently marked first (the notice in Inicio). */
+  public List<ExamReminder> examReminders() {
+    Map<Long, String> subjectNames =
+        subjects.findAll().stream().collect(Collectors.toMap(Subject::id, Subject::name));
+    List<ExamReminder> out = new java.util.ArrayList<>();
+    bookmarks
+        .countExamMarksByLesson()
+        .forEach((lessonId, marks) ->
+            lessons
+                .findById(lessonId)
+                .ifPresent(l ->
+                    out.add(
+                        new ExamReminder(
+                            l.id(),
+                            l.title(),
+                            subjectNames.getOrDefault(l.subjectId(), ""),
+                            marks))));
+    return out;
   }
 
   public List<LessonCard> recent(int limit) {

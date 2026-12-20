@@ -32,6 +32,8 @@ public final class HomeState implements LessonEvents {
   private final Supplier<List<Subject>> subjectsLoader;
   private final LongFunction<List<Segment>> segmentsLoader;
   private final Supplier<Map<Long, Integer>> countsLoader;
+  private Supplier<List<ExamReminder>> examLoader = List::of;
+  private final ObservableList<ExamReminder> exams = FXCollections.observableArrayList();
 
   private final ObservableList<LessonCard> recent = FXCollections.observableArrayList();
   private final ObservableList<Subject> subjects = FXCollections.observableArrayList();
@@ -59,13 +61,20 @@ public final class HomeState implements LessonEvents {
     this.segmentsLoader = segmentsLoader;
   }
 
+  /** Where the exam notice reads from (lessons with "Viene en el examen" marks). */
+  public void setExamLoader(Supplier<List<ExamReminder>> loader) {
+    this.examLoader = loader;
+  }
+
   /** Reloads lessons and subjects (call on startup and after changes made from the UI). */
   public void reload() {
     List<LessonCard> cards = recentLoader.get();
     List<Subject> subs = subjectsLoader.get();
     Map<Long, Integer> counts = countsLoader.get();
+    List<ExamReminder> examList = examLoader.get();
     fx.execute(() -> {
       recent.setAll(cards);
+      exams.setAll(examList);
       lessonCounts.keySet().retainAll(counts.keySet());
       lessonCounts.putAll(counts);
       subjects.setAll(subs);
@@ -162,6 +171,11 @@ public final class HomeState implements LessonEvents {
 
   public ObservableList<LessonCard> recent() {
     return FXCollections.unmodifiableObservableList(recent);
+  }
+
+  /** Lessons with exam marks, the most recently marked first. */
+  public ObservableList<ExamReminder> exams() {
+    return exams;
   }
 
   public ObservableList<Subject> subjects() {

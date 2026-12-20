@@ -28,6 +28,17 @@
     <Label fx:id="messageLabel" styleClass="alert, alert-info, home-message" wrapText="true"
            maxWidth="Infinity" visible="false" managed="false"/>
 
+    <HBox fx:id="examNotice" styleClass="alert, alert-warning, exam-notice" visible="false"
+          managed="false">
+      <Icon glyph="BOOKMARK" size="20"/>
+      <VBox spacing="2" HBox.hgrow="ALWAYS">
+        <Label styleClass="card-title" text="Viene en el examen"/>
+        <Label fx:id="examText" wrapText="true"/>
+      </VBox>
+      <Button fx:id="examButton" styleClass="btn, btn-primary, btn-sm" text="Repasar ahora"
+              onAction="#onReviewExam"/>
+    </HBox>
+
     <BsRow fx:id="heroRow" gutter="20">
       <BsCol fx:id="importCol" xs="12" lg="8">
         <VBox fx:id="dropZone" styleClass="drop-zone" VBox.vgrow="ALWAYS">

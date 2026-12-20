@@ -129,7 +129,8 @@ public final class AppContext implements AutoCloseable {
     segments = new SqliteSegmentRepository(db);
     queue = new JobQueue(new SqliteJobRepository(db));
 
-    LibraryService library = new LibraryService(subjectRepo, lessons, segments);
+    bookmarks = new SqliteBookmarkRepository(db);
+    LibraryService library = new LibraryService(subjectRepo, lessons, segments, bookmarks);
     home =
         new HomeState(
             FxDispatcher.fx(),
@@ -137,6 +138,7 @@ public final class AppContext implements AutoCloseable {
             library::subjects,
             library::transcript,
             library::lessonCounts);
+    home.setExamLoader(library::examReminders);
     app = new AppState(FxDispatcher.fx());
     lessonState = new LessonState(FxDispatcher.fx());
     LessonEvents events = LessonEvents.all(home, lessonState);
@@ -215,7 +217,6 @@ public final class AppContext implements AutoCloseable {
             (javafx.collections.MapChangeListener<String, ModelsState.Entry>)
                 c -> studyState.setAvailable(models.llmInstalled()));
 
-    bookmarks = new SqliteBookmarkRepository(db);
     notes = new SqliteNoteRepository(db);
     playback = new PlaybackService(player, lessons, lessonState, Duration.ofMillis(200));
     LessonService lessonService =

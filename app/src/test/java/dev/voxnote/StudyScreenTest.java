@@ -166,4 +166,48 @@ class StudyScreenTest {
       assertThat(shown(o, "#summaryAction")).isTrue();
     });
   }
+
+  @Test
+  void theExamNoticeInHomeOpensTheReview() throws Exception {
+    Fx.run(() -> {
+      AppContext ctx = DemoData.filled();
+      javafx.scene.Scene scene;
+      try {
+        scene = VoxNoteApp.createMainScene(ctx, 1300, 800);
+      } catch (java.io.IOException e) {
+        throw new java.io.UncheckedIOException(e);
+      }
+      scene.getRoot().applyCss();
+      scene.getRoot().layout();
+      Node notice = scene.lookup("#examNotice");
+      assertThat(notice.isVisible()).isTrue();
+      assertThat(((Label) scene.lookup("#examText")).getText())
+          .isEqualTo("Marcaste 1 párrafo en «Límites y continuidad» (Cálculo diferencial).");
+
+      ((Button) scene.lookup("#examButton")).fire();
+      assertThat(ctx.navigator().getCurrent()).isEqualTo(Navigator.Screen.LESSON);
+      assertThat(ctx.lessonState().tabProperty().get()).isEqualTo(StudyTab.REVIEW);
+      assertThat(ctx.studyState().reviewingProperty().get()).isTrue();
+
+      // Removing the mark in the lesson hides the notice when going back home.
+      long id = DemoData.readyLesson(ctx);
+      ctx.bookmarks().findByLesson(id).stream()
+          .filter(b -> b.tag() == dev.voxnote.model.domain.BookmarkTag.EXAM)
+          .forEach(b -> ctx.bookmarks().delete(b.id()));
+      ctx.navigator().goHome();
+      assertThat(notice.isVisible()).isFalse();
+    });
+  }
+
+  @Test
+  void examMessageCountsMarksAndOtherLessons() {
+    var a = new dev.voxnote.model.state.ExamReminder(1, "Clase 12", "Bases de datos", 3);
+    var b = new dev.voxnote.model.state.ExamReminder(2, "Tiro", "", 1);
+    assertThat(dev.voxnote.controller.HomeControllerAccess.examMessage(java.util.List.of(a)))
+        .isEqualTo("Marcaste 3 párrafos en «Clase 12» (Bases de datos).");
+    assertThat(dev.voxnote.controller.HomeControllerAccess.examMessage(java.util.List.of(b, a)))
+        .isEqualTo("Marcaste 1 párrafo en «Tiro». Otra clase también tiene marcas de examen.");
+    assertThat(dev.voxnote.controller.HomeControllerAccess.examMessage(java.util.List.of(a, b, b)))
+        .endsWith("Otras 2 clases también tienen marcas de examen.");
+  }
 }

@@ -407,6 +407,11 @@ public final class LessonController {
     setShown(reviewKnown, revealed);
   }
 
+  /** Starts the review as if "Repasar clase" was pressed (from the exam notice in Inicio). */
+  void startReview() {
+    onReview();
+  }
+
   /** "Repasar clase": opens the Repaso tab and starts a round with every card. */
   @FXML
   private void onReview() {

@@ -6,6 +6,7 @@ import dev.voxnote.model.media.FfmpegService;
 import dev.voxnote.model.service.ImportService;
 import dev.voxnote.model.service.SubjectService;
 import dev.voxnote.model.service.TranscriptionService;
+import dev.voxnote.model.state.ExamReminder;
 import dev.voxnote.model.state.HomeState;
 import dev.voxnote.model.state.LessonCard;
 import dev.voxnote.view.control.SegmentCell;
@@ -48,6 +49,8 @@ public final class HomeController {
 
   @FXML private VBox dropZone;
   @FXML private Label messageLabel;
+  @FXML private HBox examNotice;
+  @FXML private Label examText;
   @FXML private BsRow transcriptRow;
   @FXML private Label shownTitle;
   @FXML private Label shownStatus;
@@ -75,6 +78,13 @@ public final class HomeController {
 
   @FXML
   private void initialize() {
+    // Exam notice (ROADMAP §10.5)
+    examNotice.visibleProperty().bind(Bindings.isNotEmpty(state.exams()));
+    examNotice.managedProperty().bind(examNotice.visibleProperty());
+    examText
+        .textProperty()
+        .bind(Bindings.createStringBinding(() -> examMessage(state.exams()), state.exams()));
+
     // Transcript panel
     transcriptRow.visibleProperty().bind(state.shownLessonIdProperty().greaterThan(0));
     transcriptRow.managedProperty().bind(transcriptRow.visibleProperty());
@@ -207,6 +217,44 @@ public final class HomeController {
   }
 
   /** Queues files for a subject (created if new). Package-private for tests. */
+  static String examMessage(List<ExamReminder> exams) {
+    if (exams.isEmpty()) {
+      return "";
+    }
+    ExamReminder first = exams.getFirst();
+    StringBuilder text =
+        new StringBuilder(
+            first.marks() == 1
+                ? "Marcaste 1 párrafo en «"
+                : "Marcaste " + first.marks() + " párrafos en «");
+    text.append(first.title()).append('»');
+    if (!first.subjectName().isEmpty()) {
+      text.append(" (").append(first.subjectName()).append(')');
+    }
+    int others = exams.size() - 1;
+    if (others == 1) {
+      text.append(". Otra clase también tiene marcas de examen.");
+    } else if (others > 1) {
+      text.append(". Otras ").append(others).append(" clases también tienen marcas de examen.");
+    } else {
+      text.append('.');
+    }
+    return text.toString();
+  }
+
+  /** "Repasar ahora": opens the most recently marked lesson and starts its review. */
+  @FXML
+  private void onReviewExam() {
+    if (!state.exams().isEmpty()) {
+      navigator.openLessonForReview(state.exams().getFirst().lessonId());
+    }
+  }
+
+  /** Called by the navigator each time Inicio is shown again. */
+  void onShown() {
+    state.reload();
+  }
+
   void doImport(List<Path> files, ImportDialog.Choice choice) {
     Subject subject;
     try {

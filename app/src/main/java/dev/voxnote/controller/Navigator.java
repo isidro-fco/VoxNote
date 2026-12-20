@@ -63,8 +63,16 @@ public final class Navigator {
       FXMLLoader loader = loader("home.fxml");
       homeView = load(loader);
       home = loader.getController();
+    } else {
+      home.onShown(); // marks made in a lesson update the exam notice
     }
     show(Screen.HOME, homeView);
+  }
+
+  /** Opens a lesson and starts "Repasar clase" (the exam notice in Inicio). */
+  public void openLessonForReview(long lessonId) {
+    openLesson(lessonId);
+    lesson.startReview();
   }
 
   /** Opens the lesson screen at the lesson's last position. */

@@ -52,6 +52,19 @@ public final class SqliteBookmarkRepository implements BookmarkRepository {
   }
 
   @Override
+  public java.util.LinkedHashMap<Long, Integer> countExamMarksByLesson() {
+    java.util.LinkedHashMap<Long, Integer> out = new java.util.LinkedHashMap<>();
+    db.read(c ->
+            Jdbc.query(
+                c,
+                "SELECT lesson_id, COUNT(*) AS marks FROM bookmark WHERE tag = 'EXAM'"
+                    + " GROUP BY lesson_id ORDER BY MAX(created_at) DESC, MAX(id) DESC",
+                rs -> new long[] {rs.getLong("lesson_id"), rs.getLong("marks")}))
+        .forEach(r -> out.put(r[0], (int) r[1]));
+    return out;
+  }
+
+  @Override
   public void updateTag(long id, BookmarkTag tag) {
     db.write(c -> Jdbc.update(c, "UPDATE bookmark SET tag = ? WHERE id = ?", tag, id));
   }

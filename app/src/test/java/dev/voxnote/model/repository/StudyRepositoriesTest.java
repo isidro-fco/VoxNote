@@ -125,4 +125,14 @@ class StudyRepositoriesTest {
   void lessonsAreCountedPerSubject() {
     assertThat(lessons.countBySubject().values()).containsExactlyInAnyOrder(2, 1);
   }
+
+  @Test
+  void countsExamMarksPerLessonMostRecentFirst() {
+    bookmarks.insert(lesson, stored.get(0).id(), 0, BookmarkTag.EXAM);
+    bookmarks.insert(lesson, stored.get(1).id(), 9000, BookmarkTag.EXAM);
+    bookmarks.insert(lesson, stored.get(2).id(), 20000, BookmarkTag.MARK);
+    bookmarks.insert(other, stored.get(3).id(), 0, BookmarkTag.EXAM);
+    assertThat(bookmarks.countExamMarksByLesson())
+        .containsExactly(java.util.Map.entry(other, 1), java.util.Map.entry(lesson, 2));
+  }
 }

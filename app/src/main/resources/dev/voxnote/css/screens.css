@@ -272,3 +272,10 @@
   -fx-background-color: -vx-peach;
   -fx-background-radius: 10px;
 }
+
+/* ---- Aviso de examen en Inicio (Fase 4) ---- */
+.exam-notice { -fx-spacing: 12px; -fx-alignment: center-left; }
+.exam-notice .btn-primary { -fx-min-width: 124px; }
+/* .alert-warning tints every child; the button keeps its own colours. */
+.exam-notice .btn-primary,
+.exam-notice .btn-primary .text { -fx-text-fill: -vx-ivory; -fx-fill: -vx-ivory; }
