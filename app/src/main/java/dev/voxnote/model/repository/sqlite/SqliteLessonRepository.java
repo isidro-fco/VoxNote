@@ -16,7 +16,7 @@ public final class SqliteLessonRepository implements LessonRepository {
   private static final String COLUMNS =
       "id, subject_id, title, source_path, audio_path, peaks_path, duration_ms, language,"
           + " detected_language, model_id, device, status, last_position_ms, recorded_at,"
-          + " created_at";
+          + " created_at, source_url, translate_to";
 
   private final Database db;
 
@@ -32,13 +32,16 @@ public final class SqliteLessonRepository implements LessonRepository {
             Jdbc.insert(
                 c,
                 "INSERT INTO lesson(subject_id, title, source_path, audio_path, duration_ms,"
-                    + " language, status, created_at) VALUES (?, ?, ?, '', 0, ?, ?, ?)",
+                    + " language, status, created_at, source_url, translate_to)"
+                    + " VALUES (?, ?, ?, '', 0, ?, ?, ?, ?, ?)",
                 lesson.subjectId(),
                 lesson.title(),
                 lesson.sourcePath(),
                 lesson.language(),
                 LessonStatus.QUEUED,
-                now));
+                now,
+                lesson.sourceUrl(),
+                lesson.translateTo()));
     return findById(id).orElseThrow();
   }
 
@@ -71,6 +74,13 @@ public final class SqliteLessonRepository implements LessonRepository {
   @Override
   public void updateStatus(long id, LessonStatus status) {
     db.write(c -> Jdbc.update(c, "UPDATE lesson SET status = ? WHERE id = ?", status, id));
+  }
+
+  @Override
+  public void updateSource(long id, String sourcePath, String title) {
+    db.write(c ->
+        Jdbc.update(
+            c, "UPDATE lesson SET source_path = ?, title = ? WHERE id = ?", sourcePath, title, id));
   }
 
   @Override
@@ -137,6 +147,8 @@ public final class SqliteLessonRepository implements LessonRepository {
         LessonStatus.valueOf(rs.getString("status")),
         rs.getLong("last_position_ms"),
         Jdbc.instant(rs, "recorded_at"),
-        Jdbc.instant(rs, "created_at"));
+        Jdbc.instant(rs, "created_at"),
+        rs.getString("source_url"),
+        rs.getString("translate_to"));
   }
 }

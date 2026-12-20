@@ -7,6 +7,8 @@ import java.util.Objects;
  * A recorded class. {@code audioPath} is empty until the audio has been prepared.
  *
  * @param durationMs 0 until the audio has been prepared
+ * @param sourceUrl the link it was downloaded from, or null (ADR-020)
+ * @param translateTo language to translate the transcript to when it ends (es), or null
  */
 public record Lesson(
     long id,
@@ -23,7 +25,9 @@ public record Lesson(
     LessonStatus status,
     long lastPositionMs,
     Instant recordedAt,
-    Instant createdAt) {
+    Instant createdAt,
+    String sourceUrl,
+    String translateTo) {
 
   public Lesson {
     Objects.requireNonNull(title, "title");
@@ -48,6 +52,13 @@ public record Lesson(
         newStatus,
         lastPositionMs,
         recordedAt,
-        createdAt);
+        createdAt,
+        sourceUrl,
+        translateTo);
+  }
+
+  /** Whether the lesson came from a link. */
+  public boolean fromLink() {
+    return sourceUrl != null && !sourceUrl.isBlank();
   }
 }

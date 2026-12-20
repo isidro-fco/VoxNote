@@ -15,7 +15,8 @@ import java.util.Locale;
 public final class MigrationRunner {
 
   /** Every migration, in order. Version N is the N-th entry. */
-  static final List<String> MIGRATIONS = List.of("V001__init.sql");
+  static final List<String> MIGRATIONS =
+      List.of("V001__init.sql", "V002__enlaces_y_traduccion.sql");
 
   private MigrationRunner() {}
 

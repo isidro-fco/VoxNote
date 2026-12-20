@@ -49,7 +49,9 @@ class ExportersTest {
             LessonStatus.READY,
             0,
             WHEN,
-            WHEN);
+            WHEN,
+            null,
+            null);
     List<Segment> segments = new java.util.ArrayList<>();
     segments.add(new Segment(1, 7, 0, 0, 4_200, "Bueno, hoy vamos a ver normalización.", false));
     segments.add(

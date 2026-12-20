@@ -55,10 +55,12 @@ class MigrationV001Test {
             "quiz_item",
             "schema_version",
             "segment",
+            "segment_translation",
             "setting",
             "subject",
-            "summary");
-    assertThat(strings("SELECT version FROM schema_version")).containsExactly("1");
+            "summary",
+            "translation");
+    assertThat(strings("SELECT version FROM schema_version")).containsExactly("2");
   }
 
   @Test

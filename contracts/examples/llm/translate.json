@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "n": 1, "text": "Hoy vamos a hablar de la normalización de bases de datos." },
+    { "n": 2, "text": "La primera forma normal pide que cada columna guarde un solo valor." }
+  ]
+}

@@ -9,8 +9,27 @@ import java.util.Optional;
 /** Persistence of lessons. */
 public interface LessonRepository {
 
-  /** Data needed to create a lesson. {@code language} null means "detect". */
-  record NewLesson(long subjectId, String title, String sourcePath, String language) {}
+  /**
+   * Data needed to create a lesson. {@code language} null means "detect".
+   *
+   * @param sourceUrl the link it comes from, or null (ADR-020)
+   * @param translateTo language to translate the transcript to when it ends, or null
+   */
+  record NewLesson(
+      long subjectId,
+      String title,
+      String sourcePath,
+      String language,
+      String sourceUrl,
+      String translateTo) {
+
+    public NewLesson(long subjectId, String title, String sourcePath, String language) {
+      this(subjectId, title, sourcePath, language, null, null);
+    }
+  }
+
+  /** Sets the original file once a linked lesson has been downloaded, and its title. */
+  void updateSource(long id, String sourcePath, String title);
 
   Lesson create(NewLesson lesson);
 

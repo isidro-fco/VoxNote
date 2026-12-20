@@ -158,7 +158,7 @@ class SqliteRepositoriesTest {
       new SqliteSubjectRepository(first).create("Inglés", "#34D399");
     }
     try (Database second = Database.open(file, clock)) {
-      assertThat(MigrationRunner.currentVersion(second)).isEqualTo(1);
+      assertThat(MigrationRunner.currentVersion(second)).isEqualTo(2);
       assertThat(new SqliteSubjectRepository(second).findAll()).hasSize(1);
     }
   }

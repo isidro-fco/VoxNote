@@ -62,6 +62,8 @@ class ContractsTest {
   void llmExamplesAreValid() throws IOException {
     assertThat(validate("llm/summary.schema.json", read("examples/llm/summary.json"))).isEmpty();
     assertThat(validate("llm/quiz.schema.json", read("examples/llm/quiz.json"))).isEmpty();
+    assertThat(validate("llm/translate.schema.json", read("examples/llm/translate.json")))
+        .isEmpty();
   }
 
   @Test
