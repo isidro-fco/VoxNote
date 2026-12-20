@@ -80,7 +80,7 @@ public final class AsrClient {
     for (int i = 0; i < preference.size(); i++) {
       Device device = preference.get(i);
       ObjectNode cmd = EngineClient.command("load_model");
-      cmd.put("model_path", model.toString());
+      cmd.put("model_path", model.toAbsolutePath().toString());
       cmd.put("device", device.name());
       cmd.putObject("options").put("threads", threads);
       try {
@@ -111,7 +111,7 @@ public final class AsrClient {
     EngineClient client = loadedOn;
     ObjectNode cmd = EngineClient.command("transcribe");
     String id = cmd.path("id").asText();
-    cmd.put("wav_path", wav.toString());
+    cmd.put("wav_path", wav.toAbsolutePath().toString()); // the engine runs in its own folder
     if (options.language() == null) {
       cmd.putNull("language");
     } else {
@@ -119,7 +119,7 @@ public final class AsrClient {
     }
     cmd.put("vad", options.vad());
     if (options.vadModel() != null) {
-      cmd.put("vad_model_path", options.vadModel().toString());
+      cmd.put("vad_model_path", options.vadModel().toAbsolutePath().toString());
     }
     cmd.put("beam_size", options.beamSize());
 
