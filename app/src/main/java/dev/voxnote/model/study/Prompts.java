@@ -15,6 +15,7 @@ public final class Prompts {
   public static final String EXTRACT = "extract.v1";
   public static final String SUMMARY = "summary.v1";
   public static final String QUIZ = "quiz.v1";
+  public static final String TRANSLATE = "translate.v1";
 
   /** Stored in summary.prompt_version. */
   public static final String VERSION = EXTRACT + "+" + SUMMARY + "+" + QUIZ;

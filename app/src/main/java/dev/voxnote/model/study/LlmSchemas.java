@@ -35,6 +35,10 @@ public final class LlmSchemas {
     return inlined("quiz.schema.json");
   }
 
+  public static JsonNode translate() {
+    return inlined("translate.schema.json");
+  }
+
   static synchronized JsonNode raw(String file) {
     return RAW.computeIfAbsent(
         file,

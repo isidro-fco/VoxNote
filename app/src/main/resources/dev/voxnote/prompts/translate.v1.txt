@@ -1,0 +1,12 @@
+Eres un traductor profesional. Abajo hay párrafos numerados de la transcripción automática de una clase en {{source}}. La transcripción puede tener errores de reconocimiento de voz: corrígelos por contexto, sin inventar información.
+
+Traduce cada párrafo al español de México, natural y claro, como lo diría un profesor. Reglas:
+- Devuelve exactamente un elemento por párrafo, con el mismo número "n" que tiene la línea [n].
+- No juntes ni dividas párrafos, no resumas y no agregues comentarios.
+- Conserva nombres propios, fórmulas, código y números tal como están.
+- Si un párrafo ya está en español, devuélvelo corregido.
+
+Clase "{{title}}":
+{{paragraphs}}
+
+Responde solo con el JSON.
