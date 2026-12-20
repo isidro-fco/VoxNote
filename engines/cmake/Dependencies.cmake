@@ -32,15 +32,17 @@ endif()
 
 # whisper.cpp and llama.cpp each bundle their own ggml, so they are only ever linked into
 # separate executables (ADR-003).
-if(VOXNOTE_WITH_WHISPER)
+if(VOXNOTE_BUILD_ASR)
   set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+  set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
   add_subdirectory(${VOXNOTE_THIRD_PARTY}/whisper.cpp ${CMAKE_BINARY_DIR}/whisper.cpp EXCLUDE_FROM_ALL)
 endif()
 
 if(VOXNOTE_WITH_LLAMA)
-  if(VOXNOTE_WITH_WHISPER)
-    message(FATAL_ERROR "Configure voxnote-asr and voxnote-llm in separate build trees (ADR-003)")
+  if(VOXNOTE_BUILD_ASR)
+    message(FATAL_ERROR "llama.cpp and whisper.cpp each bring ggml: configure voxnote-llm in its own build tree with -DVOXNOTE_BUILD_ASR=OFF (ADR-003)")
   endif()
   set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)

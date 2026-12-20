@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <istream>
+#include <mutex>
 #include <ostream>
 
 #include "voxnote/version.hpp"
@@ -81,8 +82,12 @@ ParseResult parse_command(std::string_view line) {
 }
 
 void write_event(std::ostream& out, const json& event) {
+  // Worker threads emit too: one lock keeps every event on its own line.
+  static std::mutex mutex;
   // dump() never emits raw newlines, so each event stays on one line.
-  out << event.dump(-1, ' ', /*ensure_ascii=*/false, json::error_handler_t::replace) << '\n';
+  std::string line = event.dump(-1, ' ', /*ensure_ascii=*/false, json::error_handler_t::replace);
+  std::lock_guard<std::mutex> lock(mutex);
+  out << line << '\n';
   out.flush();
 }
 
