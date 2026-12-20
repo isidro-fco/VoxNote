@@ -40,6 +40,7 @@ Reglas para todos los agentes (sesión principal y subagentes de `.claude/agents
 | Submódulos | `git submodule update --init --depth 1` |
 | Prueba de punta a punta con el motor real (opcional) | `./gradlew :app:test --tests '*RealPipelineIT' -Dvoxnote.it.media=/ruta/clase.mp4` |
 | Reproducción real con MediaPlayer (opcional) | `./gradlew :app:test --tests '*FxAudioPlayerIT' -Dvoxnote.it.media=/ruta/clase.mp4` |
+| Descarga real de un modelo con pausa y reanudación (opcional, usa red) | `./gradlew :app:test --tests '*ModelDownloadIT' -Dvoxnote.it.download=true` |
 | WER con fixtures (opcional) | `python3 tools/fixtures/fetch.py && ./gradlew :app:test --tests '*FixturesWerIT' -Dvoxnote.it.fixtures=true` → `app/build/reports/wer.md` |
 
 Para transcribir, la app busca `voxnote-asr` en `engines/build/<preset>/asr/` (o en `-Dvoxnote.engines=<carpeta>`). Los modelos vienen del catálogo `app/src/main/resources/dev/voxnote/models/models.json` (contrato `contracts/models/catalog.schema.json`) y se instalan en `models/<kind>/<id>/<archivo>` dentro de la carpeta de datos (`~/.local/share/voxnote` en Linux, `%LOCALAPPDATA%\VoxNote` en Windows), desde Configuración (descarga con SHA-256 o "Instalar desde archivo"). Un archivo copiado a mano en su carpeta se verifica con su SHA-256 antes del primer uso. Para agregar un modelo al catálogo: URL fijada a una revisión, SHA-256, tamaño y licencia MIT o Apache-2.0 (ADR-009).
