@@ -64,7 +64,13 @@ tasks.test {
         "--add-exports=javafx.graphics/com.sun.glass.ui.delegate=ALL-UNNAMED",
         "--add-opens=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
     )
-    timeout = Duration.ofMinutes(5)
+    // Opt-in check with the real engine (RealPipelineIT); it gets a longer timeout.
+    val itMedia = providers.systemProperty("voxnote.it.media").orElse("")
+    val itModels = providers.systemProperty("voxnote.it.models").orElse("")
+    systemProperty("voxnote.it.media", itMedia.get())
+    systemProperty("voxnote.it.models", itModels.get())
+    timeout = if (itMedia.get().isBlank()) Duration.ofMinutes(5) else Duration.ofMinutes(40)
+    testLogging { if (itMedia.get().isNotBlank()) showStandardStreams = true }
     // Contract tests read the schemas from the repository root.
     systemProperty("voxnote.contracts", rootProject.file("contracts").absolutePath)
     inputs.dir(rootProject.file("contracts")).withPropertyName("contracts")
