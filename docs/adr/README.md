@@ -18,3 +18,4 @@ Cada ADR documenta contexto, decisión, alternativas y consecuencias. Cambiar un
 | [012](012-sin-blanco-puro-paleta-del-gato.md) | Sin blanco puro en la interfaz; paleta del gato como tokens CSS | Aceptada |
 | [013](013-bootstrap-obligatorio.md) | Bootstrap obligatorio: BootstrapFX + cuadrícula propia de 12 columnas | Aceptada |
 | [014](014-ajustes-asr-fase-3.md) | Ajustes de transcripción tras el benchmark de la Fase 3: beam 1, VAD activado, hilos min(6, P + E/2) | Aceptada (provisional) |
+| [015](015-ia-de-estudio-fase-4.md) | IA de estudio: Qwen3-4B-Instruct Q4_K_M, resumen por bloques de 10 min, un reintento a temperatura 0 y minutos ajustados a párrafos reales | Aceptada (provisional) |

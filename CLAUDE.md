@@ -37,13 +37,15 @@ Reglas para todos los agentes (sesión principal y subagentes de `.claude/agents
 | Capturas en los 6 anchos | `./gradlew :app:test --tests dev.voxnote.ScreenshotsTest` → `app/build/screens/` |
 | Motores (Linux) | `cd engines && cmake --preset linux-cpu-debug && cmake --build --preset linux-cpu-debug && ctest --preset linux-cpu-debug` |
 | Motores (Windows) | `cd engines && cmake --preset windows-cpu-release && cmake --build --preset windows-cpu-release` |
+| Motor de IA de estudio (Linux; árbol propio, ADR-003) | `cd engines && cmake --preset linux-llm-cpu-release && cmake --build --preset linux-llm-cpu-release && ctest --preset linux-llm-cpu-release` |
 | Submódulos | `git submodule update --init --depth 1` |
 | Prueba de punta a punta con el motor real (opcional) | `./gradlew :app:test --tests '*RealPipelineIT' -Dvoxnote.it.media=/ruta/clase.mp4` |
 | Reproducción real con MediaPlayer (opcional) | `./gradlew :app:test --tests '*FxAudioPlayerIT' -Dvoxnote.it.media=/ruta/clase.mp4` |
 | Descarga real de un modelo con pausa y reanudación (opcional, usa red) | `./gradlew :app:test --tests '*ModelDownloadIT' -Dvoxnote.it.download=true` |
+| Resumen y repaso con los motores reales (opcional, ~10 min en un i3) | `./gradlew :app:test --tests '*StudyAiRealIT' -Dvoxnote.it.media=/ruta/clase.mp4 [-Dvoxnote.it.context=6144]` → `app/build/reports/study.md` |
 | WER con fixtures (opcional) | `python3 tools/fixtures/fetch.py && ./gradlew :app:test --tests '*FixturesWerIT' -Dvoxnote.it.fixtures=true` → `app/build/reports/wer.md` |
 
-Para transcribir, la app busca `voxnote-asr` en `engines/build/<preset>/asr/` (o en `-Dvoxnote.engines=<carpeta>`). Los modelos vienen del catálogo `app/src/main/resources/dev/voxnote/models/models.json` (contrato `contracts/models/catalog.schema.json`) y se instalan en `models/<kind>/<id>/<archivo>` dentro de la carpeta de datos (`~/.local/share/voxnote` en Linux, `%LOCALAPPDATA%\VoxNote` en Windows), desde Configuración (descarga con SHA-256 o "Instalar desde archivo"). Un archivo copiado a mano en su carpeta se verifica con su SHA-256 antes del primer uso. Para agregar un modelo al catálogo: URL fijada a una revisión, SHA-256, tamaño y licencia MIT o Apache-2.0 (ADR-009).
+Para transcribir, la app busca `voxnote-asr` en `engines/build/<preset>/asr/` y, para el resumen y repaso, `voxnote-llm` en `engines/build/<preset-llm>/llm/` (o ambos en `-Dvoxnote.engines=<carpeta>`). Los prompts del LLM viven en `app/src/main/resources/dev/voxnote/prompts/` con versión en el nombre (`summary.v1.txt`): si cambias uno, crea `v2` y sube `Prompts.VERSION`; la versión se guarda con cada resumen. Los esquemas de salida se copian de `contracts/llm/` al construir la app. Los modelos vienen del catálogo `app/src/main/resources/dev/voxnote/models/models.json` (contrato `contracts/models/catalog.schema.json`) y se instalan en `models/<kind>/<id>/<archivo>` dentro de la carpeta de datos (`~/.local/share/voxnote` en Linux, `%LOCALAPPDATA%\VoxNote` en Windows), desde Configuración (descarga con SHA-256 o "Instalar desde archivo"). Un archivo copiado a mano en su carpeta se verifica con su SHA-256 antes del primer uso. Para agregar un modelo al catálogo: URL fijada a una revisión, SHA-256, tamaño y licencia MIT o Apache-2.0 (ADR-009).
 
 El JDK 25 se descarga solo (toolchain de Gradle) si no está instalado.
 
