@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+<?import dev.voxnote.view.control.CatLogo?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+<?import dev.voxnote.view.layout.BsVisibility?>
+
+<StackPane fx:id="appRoot" styleClass="app-root"
+           xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="dev.voxnote.controller.MainController">
+
+  <fx:define>
+    <ToggleGroup fx:id="navGroup"/>
+  </fx:define>
+
+  <BorderPane fx:id="shell">
+    <left>
+      <VBox fx:id="sidebar" styleClass="sidebar">
+        <HBox styleClass="brand">
+          <CatLogo variant="ON_CHOCOLATE" size="34" withBackground="false"/>
+          <TextFlow styleClass="hide-compact">
+            <Text styleClass="brand-vox" text="Vox"/>
+            <Text styleClass="brand-note" text="Note"/>
+          </TextFlow>
+        </HBox>
+
+        <Button fx:id="newTranscriptionButton" styleClass="btn, new-transcription"
+                text="Nueva transcripción" accessibleText="Nueva transcripción">
+          <graphic><Icon glyph="PLUS" size="16"/></graphic>
+          <tooltip><Tooltip text="Nueva transcripción (Ctrl+O)"/></tooltip>
+        </Button>
+
+        <Label styleClass="sidebar-section, hide-compact" text="MENÚ"/>
+        <ToggleButton fx:id="navHome" styleClass="nav-item" text="Inicio" toggleGroup="$navGroup"
+                      selected="true" accessibleText="Inicio">
+          <graphic><Icon glyph="HOME" size="18"/></graphic>
+          <tooltip><Tooltip text="Inicio"/></tooltip>
+        </ToggleButton>
+        <ToggleButton fx:id="navBookmarks" styleClass="nav-item" text="Marcadores"
+                      toggleGroup="$navGroup" accessibleText="Marcadores">
+          <graphic><Icon glyph="BOOKMARK" size="18"/></graphic>
+          <tooltip><Tooltip text="Marcadores"/></tooltip>
+        </ToggleButton>
+        <ToggleButton fx:id="navSearch" styleClass="nav-item" text="Buscar" toggleGroup="$navGroup"
+                      accessibleText="Buscar">
+          <graphic><Icon glyph="SEARCH" size="18"/></graphic>
+          <tooltip><Tooltip text="Buscar en todas las clases (Ctrl+Shift+F)"/></tooltip>
+        </ToggleButton>
+        <ToggleButton fx:id="navSettings" styleClass="nav-item" text="Configuración"
+                      toggleGroup="$navGroup" accessibleText="Configuración">
+          <graphic><Icon glyph="SETTINGS" size="18"/></graphic>
+          <tooltip><Tooltip text="Configuración"/></tooltip>
+        </ToggleButton>
+
+        <Label styleClass="sidebar-section, hide-compact" text="MATERIAS"/>
+        <Label styleClass="sidebar-section, hide-compact" text="Aún no hay materias"/>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <HBox styleClass="local-badge">
+          <Icon glyph="LOCK" size="16"/>
+          <Label styleClass="local-badge-text, hide-compact"
+                 text="100% local · nada sale de tu equipo"/>
+        </HBox>
+      </VBox>
+    </left>
+
+    <center>
+      <BorderPane>
+        <top>
+          <HBox styleClass="topbar">
+            <Button fx:id="menuButton" styleClass="btn, btn-default, menu-button-icon"
+                    onAction="#onToggleMenu" accessibleText="Abrir menú"
+                    BsVisibility.hideAbove="SM">
+              <graphic><Icon glyph="MENU" size="20"/></graphic>
+            </Button>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="breakpointLabel" styleClass="dev-breakpoint"/>
+          </HBox>
+        </top>
+        <center>
+          <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+            <BsContainer fluid="true" styleClass="home" spacing="20">
+              <VBox spacing="4">
+                <Label styleClass="home-title" text="¡Hola!"/>
+                <Label styleClass="home-subtitle"
+                       text="Todo se procesa en tu computadora. Esta es la base de VoxNote: redimensiona la ventana para ver cómo se reacomoda la cuadrícula."/>
+              </VBox>
+
+              <BsRow fx:id="heroRow" gutter="20">
+                <BsCol fx:id="importCol" xs="12" lg="8">
+                  <VBox styleClass="drop-zone" VBox.vgrow="ALWAYS">
+                    <Icon glyph="FOLDER" size="32"/>
+                    <Label styleClass="card-title" text="Arrastra aquí tus clases"/>
+                    <Label styleClass="card-text"
+                           text="Audio o video: MP3, WAV, M4A, MP4, MKV y más. También puedes elegirlas."/>
+                    <Button styleClass="btn, btn-primary" text="Elegir archivos"/>
+                  </VBox>
+                </BsCol>
+                <BsCol fx:id="recordCol" xs="12" lg="4">
+                  <VBox styleClass="record-card" VBox.vgrow="ALWAYS">
+                    <Label styleClass="eyebrow" text="EN VIVO"/>
+                    <Label styleClass="card-title" text="Grabar clase en vivo"/>
+                    <Label styleClass="card-text"
+                           text="El texto aparece mientras el profesor habla."/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Button styleClass="btn, btn-danger, record-button" text="Grabar">
+                      <graphic><Icon glyph="MIC" size="16"/></graphic>
+                    </Button>
+                  </VBox>
+                </BsCol>
+              </BsRow>
+
+              <Label styleClass="eyebrow" text="SIGUE DONDE TE QUEDASTE"/>
+
+              <BsRow fx:id="resumeRow" gutter="20">
+                <BsCol xs="12" md="6" lg="4" xxl="3">
+                  <VBox styleClass="panel, resume-card">
+                    <Label styleClass="lbl, lbl-primary" text="Bases de datos"/>
+                    <Label styleClass="card-title" text="Clase de ejemplo 1"/>
+                    <Label styleClass="timestamp" text="Ibas en 12:30"/>
+                  </VBox>
+                </BsCol>
+                <BsCol xs="12" md="6" lg="4" xxl="3">
+                  <VBox styleClass="panel, resume-card">
+                    <Label styleClass="lbl, lbl-success" text="Cálculo"/>
+                    <Label styleClass="card-title" text="Clase de ejemplo 2"/>
+                    <Label styleClass="timestamp" text="Ibas en 04:10"/>
+                  </VBox>
+                </BsCol>
+                <BsCol xs="12" md="6" lg="4" xxl="3">
+                  <VBox styleClass="panel, resume-card">
+                    <Label styleClass="lbl, lbl-warning" text="Física"/>
+                    <Label styleClass="card-title" text="Clase de ejemplo 3"/>
+                    <Label styleClass="timestamp" text="Ibas en 31:02"/>
+                  </VBox>
+                </BsCol>
+                <BsCol xs="12" md="6" lg="4" xxl="3" hideBelow="XXL">
+                  <VBox styleClass="panel, resume-card">
+                    <Label styleClass="lbl, lbl-info" text="Inglés"/>
+                    <Label styleClass="card-title" text="Clase de ejemplo 4"/>
+                    <Label styleClass="timestamp" text="Ibas en 08:45"/>
+                  </VBox>
+                </BsCol>
+              </BsRow>
+            </BsContainer>
+          </ScrollPane>
+        </center>
+      </BorderPane>
+    </center>
+  </BorderPane>
+
+  <Region fx:id="scrim" styleClass="scrim" visible="false" onMouseClicked="#onScrimClicked"/>
+  <StackPane fx:id="overlayHost" alignment="TOP_LEFT" pickOnBounds="false"/>
+</StackPane>
