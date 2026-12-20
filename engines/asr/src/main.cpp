@@ -1,4 +1,4 @@
-// voxnote-asr: speech-to-text engine (whisper.cpp; OpenVINO GenAI for the NPU in Phase 5).
+// voxnote-asr: speech-to-text engine (whisper.cpp; NPU via OpenVINO pending, ADR-016).
 // ROADMAP §8.1. Protocol: contracts/ipc.
 #include <algorithm>
 #include <atomic>
@@ -154,7 +154,7 @@ class AsrEngine {
 #endif
     } else if (device == "NPU") {
       emit(make_error(c.id, ErrorCode::DeviceUnavailable,
-                      "La NPU llega en la Fase 5 (OpenVINO)", true));
+                      "Esta versión de voxnote-asr no incluye la NPU (OpenVINO)", true));
       return true;
     }
     threads_ = opts.value("threads", default_threads());
