@@ -141,6 +141,8 @@ public final class ModelManager {
       hashInto(part, digest, (d, t) -> {}); // resume: the hash covers the whole file
     }
     if (have < m.sizeBytes()) {
+      dev.voxnote.model.DiskSpace.require(
+          folderOf(m), m.sizeBytes() - have, "descargar " + m.name());
       Downloader.Response r = downloader.open(m.url(), have);
       boolean append;
       if (r.status() == 206 && have > 0) {

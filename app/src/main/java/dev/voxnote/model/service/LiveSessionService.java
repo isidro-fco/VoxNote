@@ -159,6 +159,12 @@ public final class LiveSessionService {
       throw new IllegalStateException("Ya hay una grabación en curso.");
     }
     AsrSettings settings = liveSettings.get(); // throws when no speech model is installed
+    try {
+      // Raw audio is 115 MB an hour; room for a long class plus its AAC copy.
+      dev.voxnote.model.DiskSpace.require(paths.root(), 300_000_000L, "grabar la clase");
+    } catch (java.io.IOException e) {
+      throw new IllegalStateException(e.getMessage(), e);
+    }
     PcmSource source;
     try {
       source = sources.open();

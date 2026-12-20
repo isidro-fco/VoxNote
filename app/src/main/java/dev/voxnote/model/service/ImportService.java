@@ -71,6 +71,14 @@ public final class ImportService implements JobRunner {
         skipped.add(file.getFileName() + ": formato no soportado");
         continue;
       }
+      try {
+        // The 16 kHz WAV and the AAC copy: about the original's size, never less than 100 MB.
+        dev.voxnote.model.DiskSpace.require(
+            paths.root(), Math.max(Files.size(file), 100_000_000L), "importar la clase");
+      } catch (java.io.IOException e) {
+        skipped.add(file.getFileName() + ": " + e.getMessage());
+        continue;
+      }
       Lesson lesson =
           lessons.create(
               new LessonRepository.NewLesson(
