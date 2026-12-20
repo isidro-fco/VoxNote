@@ -92,6 +92,18 @@ public final class TranscriptionService implements JobRunner {
     this.afterTranscription = hook;
   }
 
+  private final java.util.Map<Long, AsrSettings> overrides =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  /**
+   * Queues a new transcription of a lesson with other settings than the chosen level, e.g. Máxima
+   * to polish a live recording (ROADMAP §9.4). The old segments are replaced when it runs.
+   */
+  public Job startWith(long lessonId, AsrSettings settings) {
+    overrides.put(lessonId, settings);
+    return start(lessonId);
+  }
+
   /** Queues a (re)transcription of a lesson whose audio is ready, e.g. "Continuar". */
   public Job start(long lessonId) {
     Lesson lesson =
@@ -123,7 +135,8 @@ public final class TranscriptionService implements JobRunner {
     if (lesson == null) {
       return;
     }
-    AsrSettings s = settings.get();
+    AsrSettings override = overrides.remove(lessonId);
+    AsrSettings s = override != null ? override : settings.get();
     Path wav = imports.wavFor(lessonId);
     try {
       setStatus(lessonId, LessonStatus.TRANSCRIBING);

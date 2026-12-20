@@ -7,6 +7,7 @@ module dev.voxnote.app {
   requires com.fasterxml.jackson.databind;
   requires java.net.http;
   requires java.sql;
+  requires java.desktop; // javax.sound.sampled: the microphone (MicCapture)
   requires org.xerial.sqlitejdbc;
   requires org.slf4j;
 

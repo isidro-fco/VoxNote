@@ -250,6 +250,33 @@ public final class ModelService {
     List<PrecisionTier> order = new ArrayList<>();
     order.add(wanted);
     FALLBACK_ORDER.stream().filter(t -> t != wanted).forEach(order::add);
+    return settingsFor(wanted, order);
+  }
+
+  /**
+   * What live recording uses (ROADMAP §9.4): the chosen level, except Máxima, which is too slow to
+   * keep the text within a few seconds on the processor or the graphics card; then Balanceada.
+   */
+  public AsrSettings liveAsrSettings() {
+    PrecisionTier wanted = tier() == PrecisionTier.MAX ? PrecisionTier.BALANCED : tier();
+    List<PrecisionTier> order = new ArrayList<>(List.of(wanted));
+    for (PrecisionTier t : List.of(PrecisionTier.BALANCED, PrecisionTier.FAST, PrecisionTier.MAX)) {
+      if (!order.contains(t)) {
+        order.add(t);
+      }
+    }
+    return settingsFor(wanted, order);
+  }
+
+  /** Máxima, to polish a live recording once it ends; empty when it is not installed. */
+  public Optional<AsrSettings> polishSettings() {
+    if (catalog.asr(PrecisionTier.MAX).filter(this::ensureVerified).isEmpty()) {
+      return Optional.empty();
+    }
+    return Optional.of(settingsFor(PrecisionTier.MAX, List.of(PrecisionTier.MAX)));
+  }
+
+  private AsrSettings settingsFor(PrecisionTier wanted, List<PrecisionTier> order) {
     for (PrecisionTier t : order) {
       Optional<ModelInfo> m = catalog.asr(t).filter(this::ensureVerified);
       if (m.isPresent()) {

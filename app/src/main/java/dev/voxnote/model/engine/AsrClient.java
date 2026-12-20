@@ -173,6 +173,47 @@ public final class AsrClient {
     return new Transcription(result, cancel);
   }
 
+  /** A transcribed live phrase segment, already placed in the recording. */
+  public record LiveSegment(long startMs, long endMs, String text, boolean partial) {}
+
+  /**
+   * Transcribes one live phrase (command {@code live_chunk}, ROADMAP §9.4).
+   *
+   * @param offsetMs where the phrase starts in the recording
+   * @param complete false for a partial update of a phrase still in progress
+   */
+  public synchronized CompletableFuture<List<LiveSegment>> liveChunk(
+      Path wav, long offsetMs, boolean complete, String language) {
+    if (loaded == null || loadedOn != supervisor.client()) {
+      throw new EngineException(
+          EngineException.Code.MODEL_NOT_FOUND, "Primero carga un modelo", false);
+    }
+    ObjectNode cmd = EngineClient.command("live_chunk");
+    cmd.put("wav_path", wav.toAbsolutePath().toString());
+    cmd.put("offset_ms", offsetMs);
+    cmd.put("final", complete);
+    if (language == null) {
+      cmd.putNull("language");
+    } else {
+      cmd.put("language", language);
+    }
+    List<LiveSegment> out = new java.util.concurrent.CopyOnWriteArrayList<>();
+    return loadedOn
+        .send(
+            cmd,
+            e -> {
+              if ("segment".equals(e.event())) {
+                out.add(
+                    new LiveSegment(
+                        e.longValue("start_ms"),
+                        e.longValue("end_ms"),
+                        e.text("text"),
+                        e.body().path("partial").asBoolean(false)));
+              }
+            })
+        .thenApply(e -> List.copyOf(out));
+  }
+
   /** The devices the engine can use (command {@code probe}); starts the engine if needed. */
   public List<ComputeDevice> probe() {
     EngineEvent e = await(supervisor.client().send(EngineClient.command("probe")));

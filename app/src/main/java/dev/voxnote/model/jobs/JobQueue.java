@@ -43,6 +43,9 @@ public final class JobQueue implements AutoCloseable {
   private long runningId = 0;
   private Context runningContext;
 
+  private final Object holdLock = new Object();
+  private boolean held;
+
   public JobQueue(JobRepository jobs) {
     this.jobs = jobs;
   }
@@ -140,6 +143,42 @@ public final class JobQueue implements AutoCloseable {
     return List.copyOf(queue);
   }
 
+  /**
+   * Holds the queue: the running job finishes, but no other starts until {@link #release}. Live
+   * recording has priority over the queue (ROADMAP §11.2).
+   */
+  public void hold() {
+    synchronized (holdLock) {
+      held = true;
+    }
+  }
+
+  public void release() {
+    synchronized (holdLock) {
+      held = false;
+      holdLock.notifyAll();
+    }
+  }
+
+  public boolean isHeld() {
+    synchronized (holdLock) {
+      return held;
+    }
+  }
+
+  private boolean waitWhileHeld() {
+    synchronized (holdLock) {
+      while (held && !shuttingDown) {
+        try {
+          holdLock.wait(500);
+        } catch (InterruptedException e) {
+          return false;
+        }
+      }
+      return true;
+    }
+  }
+
   private void workLoop() {
     while (true) {
       long id;
@@ -149,6 +188,9 @@ public final class JobQueue implements AutoCloseable {
         return;
       }
       if (id == STOP) {
+        return;
+      }
+      if (!waitWhileHeld()) {
         return;
       }
       Job job = jobs.findById(id).orElse(null);
