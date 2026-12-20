@@ -14,7 +14,7 @@ std::vector<json> run(const std::string& input) {
   std::istringstream in(input);
   std::ostringstream out;
   auto handlers = voxnote::base_handlers("asr", {voxnote::DeviceType::Cpu}, [] {
-    return std::vector<voxnote::DeviceInfo>{{voxnote::DeviceType::Cpu, "Test CPU", 16384}};
+    return std::vector<voxnote::DeviceInfo>{{voxnote::DeviceType::Cpu, "Test CPU", 16384, std::nullopt}};
   });
   REQUIRE(voxnote::run_loop(in, out, handlers) == 0);
   std::vector<json> events;

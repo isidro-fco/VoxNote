@@ -43,6 +43,9 @@ json to_json(const DeviceInfo& device) {
   if (device.memory_mb) {
     j["memory_mb"] = *device.memory_mb;
   }
+  if (device.index) {
+    j["index"] = *device.index;
+  }
   return j;
 }
 

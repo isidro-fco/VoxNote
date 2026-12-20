@@ -1,5 +1,6 @@
-add_library(voxnote_asr_core STATIC src/segment_normalizer.cpp)
+add_library(voxnote_asr_core STATIC src/segment_normalizer.cpp src/hardware.cpp)
 target_include_directories(voxnote_asr_core PUBLIC src)
+target_link_libraries(voxnote_asr_core PUBLIC voxnote_common ggml)
 
 add_executable(voxnote-asr src/main.cpp)
 target_link_libraries(voxnote-asr PRIVATE voxnote_common voxnote_asr_core whisper)

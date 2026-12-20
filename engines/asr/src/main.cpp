@@ -7,10 +7,12 @@
 #include <iostream>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include "hardware.hpp"
 #include "segment_normalizer.hpp"
 #include "voxnote/cli.hpp"
 #include "voxnote/wav.hpp"
@@ -27,10 +29,7 @@ std::vector<DeviceType> compiled_backends() {
   return backends;
 }
 
-int default_threads() {
-  unsigned hw = std::thread::hardware_concurrency();
-  return static_cast<int>(std::clamp(hw == 0 ? 4u : hw, 1u, 6u));
-}
+int default_threads() { return recommended_threads(detect_cores()); }
 
 /// State shared with whisper's callbacks during one transcription.
 struct Run {
@@ -89,10 +88,7 @@ class AsrEngine {
   AsrEngine& operator=(const AsrEngine&) = delete;
 
   std::map<std::string, Handler> handlers() {
-    auto probe = [] {
-      std::vector<DeviceInfo> devices{{DeviceType::Cpu, cpu_name(), std::nullopt}};
-      return devices;
-    };
+    auto probe = [] { return detect_devices(); };
     auto h = base_handlers("asr", compiled_backends(), probe);
     h["load_model"] = [this](const Command& c, const Emit& emit) { return load_model(c, emit); };
     h["transcribe"] = [this](const Command& c, const Emit& emit) { return transcribe(c, emit); };
@@ -126,9 +122,25 @@ class AsrEngine {
       return true;
     }
     whisper_context_params params = whisper_context_default_params();
+    params.use_gpu = false;
+    std::string device_name = cpu_name();
+    json opts = c.body.value("options", json::object());
+    if (!opts.is_object()) opts = json::object();
     if (device == "VULKAN") {
 #if defined(VOXNOTE_VULKAN)
+      const int index = opts.value("gpu_index", 0);
+      std::optional<DeviceInfo> gpu;
+      for (const DeviceInfo& d : detect_devices()) {
+        if (d.type == DeviceType::Vulkan && d.index == index) gpu = d;
+      }
+      if (!gpu) {
+        emit(make_error(c.id, ErrorCode::DeviceUnavailable,
+                        "No se encontró una tarjeta gráfica compatible con Vulkan", true));
+        return true;
+      }
       params.use_gpu = true;
+      params.gpu_device = index;
+      device_name = gpu->name;
 #else
       emit(make_error(c.id, ErrorCode::DeviceUnavailable,
                       "Este voxnote-asr no se compiló con Vulkan", true));
@@ -138,24 +150,25 @@ class AsrEngine {
       emit(make_error(c.id, ErrorCode::DeviceUnavailable,
                       "La NPU llega en la Fase 5 (OpenVINO)", true));
       return true;
-    } else {
-      params.use_gpu = false;
     }
-    threads_ = default_threads();
-    if (auto opts = c.body.find("options"); opts != c.body.end() && opts->is_object()) {
-      threads_ = opts->value("threads", threads_);
-    }
+    threads_ = opts.value("threads", default_threads());
     unload_model();
     const auto start = std::chrono::steady_clock::now();
     ctx_ = whisper_init_from_file_with_params(path.c_str(), params);
     if (ctx_ == nullptr) {
-      emit(make_error(c.id, ErrorCode::Internal, "whisper.cpp no pudo cargar " + path, false));
+      // On a GPU this is usually missing memory or a driver problem: let Java fall back.
+      if (params.use_gpu) {
+        emit(make_error(c.id, ErrorCode::DeviceUnavailable,
+                        "La tarjeta gráfica no pudo cargar el modelo", true));
+      } else {
+        emit(make_error(c.id, ErrorCode::Internal, "whisper.cpp no pudo cargar " + path, false));
+      }
       return true;
     }
     device_ = device;
     json e = make_event(c.id, "model_loaded");
     e["device"] = device;
-    e["device_name"] = device == "CPU" ? cpu_name() : device;
+    e["device_name"] = device_name;
     e["ms"] = std::chrono::duration_cast<std::chrono::milliseconds>(
                   std::chrono::steady_clock::now() - start)
                   .count();

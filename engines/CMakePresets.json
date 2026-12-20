@@ -58,6 +58,8 @@
   "testPresets": [
     { "name": "windows-cpu-release", "configurePreset": "windows-cpu-release", "output": { "outputOnFailure": true } },
     { "name": "linux-cpu-debug", "configurePreset": "linux-cpu-debug", "output": { "outputOnFailure": true } },
-    { "name": "linux-cpu-release", "configurePreset": "linux-cpu-release", "output": { "outputOnFailure": true } }
+    { "name": "linux-cpu-release", "configurePreset": "linux-cpu-release", "output": { "outputOnFailure": true } },
+    { "name": "windows-vulkan-release", "configurePreset": "windows-vulkan-release", "output": { "outputOnFailure": true } },
+    { "name": "linux-vulkan-release", "configurePreset": "linux-vulkan-release", "output": { "outputOnFailure": true } }
   ]
 }

@@ -39,6 +39,7 @@ struct DeviceInfo {
   DeviceType type;
   std::string name;
   std::optional<long long> memory_mb;
+  std::optional<int> index;  // position among the devices of its type (GPUs: options.gpu_index)
 };
 
 json to_json(const DeviceInfo& device);

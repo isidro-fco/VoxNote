@@ -6,7 +6,7 @@
 
 int main(int argc, char** argv) {
   using namespace voxnote;
-  auto probe = [] { return std::vector<DeviceInfo>{{DeviceType::Cpu, cpu_name(), std::nullopt}}; };
+  auto probe = [] { return std::vector<DeviceInfo>{{DeviceType::Cpu, cpu_name(), std::nullopt, std::nullopt}}; };
   auto handlers = base_handlers("llm", {DeviceType::Cpu}, probe);
   return engine_main(argc, argv, "voxnote-llm", "VoxNote study AI engine", handlers);
 }
