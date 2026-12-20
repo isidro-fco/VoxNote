@@ -27,7 +27,9 @@ public final class Navigator {
     BOOKMARKS,
     SEARCH,
     SETTINGS,
-    LIVE
+    LIVE,
+    ONBOARDING,
+    SUBJECT
   }
 
   private final Callback<Class<?>, Object> controllerFactory;
@@ -40,6 +42,14 @@ public final class Navigator {
   private Parent soonView;
   private Parent settingsView;
   private Parent liveView;
+  private Parent searchView;
+  private SearchController search;
+  private Parent subjectView;
+  private SubjectController subject;
+  private Parent onboardingView;
+  private OnboardingController onboarding;
+  private Parent bookmarksView;
+  private BookmarksController bookmarks;
   private SettingsController settings;
 
   public Navigator(Callback<Class<?>, Object> controllerFactory) {
@@ -71,6 +81,11 @@ public final class Navigator {
     show(Screen.HOME, homeView);
   }
 
+  /** The lesson screen's controller once loaded; for tests in this package. */
+  LessonController lessonController() {
+    return lesson;
+  }
+
   /** Opens the live recording screen (ROADMAP §9.4). */
   public void openLive() {
     if (liveView == null) {
@@ -83,6 +98,61 @@ public final class Navigator {
   public void openLessonForReview(long lessonId) {
     openLesson(lessonId);
     lesson.startReview();
+  }
+
+  /** Opens a lesson at a minute: a search result or a bookmark (ROADMAP §9.7). */
+  public void openLessonAt(long lessonId, long atMs) {
+    openLesson(lessonId);
+    lesson.jumpTo(atMs);
+  }
+
+  /** Opens the global search with a query already typed (Ctrl+Shift+F, Inicio's search box). */
+  public void openSearch(String query) {
+    if (searchView == null) {
+      FXMLLoader loader = loader("search.fxml");
+      searchView = load(loader);
+      search = loader.getController();
+    }
+    show(Screen.SEARCH, searchView);
+    search.onShown(query);
+  }
+
+  /** Materia: the classes of one subject (ROADMAP §10.5). */
+  public void openSubject(long subjectId) {
+    if (subjectView == null) {
+      FXMLLoader loader = loader("subject.fxml");
+      subjectView = load(loader);
+      subject = loader.getController();
+    }
+    subject.show(subjectId); // first, so the sidebar highlights the right subject
+    show(Screen.SUBJECT, subjectView);
+  }
+
+  /** The subject open in Materia, or 0. */
+  public long currentSubjectId() {
+    return current.get() == Screen.SUBJECT && subject != null ? subject.subjectId() : 0;
+  }
+
+  /** Primer arranque (ROADMAP §9.1). */
+  public void openOnboarding() {
+    if (onboardingView == null) {
+      FXMLLoader loader = loader("onboarding.fxml");
+      onboardingView = load(loader);
+      onboarding = loader.getController();
+    }
+    show(Screen.ONBOARDING, onboardingView);
+    onboarding.onShown();
+  }
+
+  /** Opens Marcadores (ROADMAP §10.5). */
+  public void openBookmarks() {
+    if (bookmarksView == null) {
+      FXMLLoader loader = loader("bookmarks.fxml");
+      bookmarksView = load(loader);
+      bookmarks = loader.getController();
+    }
+    show(Screen.BOOKMARKS, bookmarksView);
+    bookmarks.onShown();
   }
 
   /** Opens the lesson screen at the lesson's last position. */
@@ -105,6 +175,10 @@ public final class Navigator {
       case HOME -> goHome();
       case LESSON -> throw new IllegalArgumentException("Use openLesson(id)");
       case LIVE -> openLive();
+      case SEARCH -> openSearch("");
+      case BOOKMARKS -> openBookmarks();
+      case ONBOARDING -> openOnboarding();
+      case SUBJECT -> throw new IllegalArgumentException("Use openSubject(id)");
       case SETTINGS -> {
         if (settingsView == null) {
           FXMLLoader loader = loader("settings.fxml");
@@ -138,6 +212,8 @@ public final class Navigator {
       case SEARCH -> "Buscar en todas las clases";
       case SETTINGS -> "Configuración";
       case LIVE -> "Clase en vivo";
+      case ONBOARDING -> "Bienvenida";
+      case SUBJECT -> "Materia";
     };
   }
 

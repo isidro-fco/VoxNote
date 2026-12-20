@@ -34,6 +34,9 @@ public final class VoxNoteApp extends Application {
     stage.setScene(scene);
     stage.show();
     context.start();
+    if (context.onboardingNeeded()) {
+      context.navigator().openOnboarding();
+    }
   }
 
   @Override

@@ -61,16 +61,16 @@
           <MenuButton fx:id="exportButton" styleClass="btn, btn-default" text="Exportar">
             <graphic><Icon glyph="EXPORT" size="16"/></graphic>
             <items>
-              <MenuItem text="PDF de apuntes (pronto)" disable="true"/>
-              <MenuItem text="DOCX (pronto)" disable="true"/>
-              <MenuItem text="TXT (pronto)" disable="true"/>
-              <MenuItem text="Subtítulos SRT (pronto)" disable="true"/>
+              <MenuItem fx:id="exportPdf" text="PDF de apuntes" onAction="#onExportPdf"/>
+              <MenuItem fx:id="exportDocx" text="Word (DOCX)" onAction="#onExportDocx"/>
+              <MenuItem fx:id="exportTxt" text="Texto (TXT)" onAction="#onExportTxt"/>
+              <MenuItem fx:id="exportSrt" text="Subtítulos (SRT)" onAction="#onExportSrt"/>
             </items>
           </MenuButton>
           <Button fx:id="reviewButton" styleClass="btn, btn-primary" text="Repasar clase"
                   onAction="#onReview">
             <graphic><Icon glyph="REVIEW" size="16"/></graphic>
-            <tooltip><Tooltip text="Tarjetas de repaso con IA (pronto)"/></tooltip>
+            <tooltip><Tooltip text="Tarjetas de repaso de esta clase"/></tooltip>
           </Button>
         </HBox>
       </BsCol>

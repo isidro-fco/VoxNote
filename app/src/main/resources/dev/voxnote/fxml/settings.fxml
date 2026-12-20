@@ -98,5 +98,38 @@
         </VBox>
       </BsCol>
     </BsRow>
+
+    <Label styleClass="eyebrow" text="TUS DATOS"/>
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="6">
+        <VBox styleClass="panel, settings-panel">
+          <Label styleClass="card-title" text="Carpeta de datos"/>
+          <Label fx:id="dataFolder" styleClass="tier-details, mono-path" wrapText="true"/>
+          <Label fx:id="dataUsage" styleClass="card-text" wrapText="true"/>
+          <HBox spacing="8">
+            <Button styleClass="btn, btn-default, btn-sm" text="Abrir carpeta"
+                    onAction="#onOpenDataFolder"/>
+          </HBox>
+        </VBox>
+      </BsCol>
+      <BsCol xs="12" lg="6">
+        <VBox styleClass="panel, settings-panel">
+          <Label styleClass="card-title" text="Atajos de teclado"/>
+          <VBox fx:id="shortcutList" spacing="6"/>
+        </VBox>
+      </BsCol>
+    </BsRow>
+
+    <Label styleClass="eyebrow" text="ACERCA DE"/>
+    <BsRow gutter="20">
+      <BsCol xs="12">
+        <VBox styleClass="panel, settings-panel">
+          <Label fx:id="aboutTitle" styleClass="card-title"/>
+          <Label styleClass="card-text" wrapText="true"
+                 text="Software libre con licencia MIT. Todo se procesa en tu computadora: VoxNote solo usa internet para descargar modelos cuando tú lo pides."/>
+          <VBox fx:id="licenseList" spacing="4"/>
+        </VBox>
+      </BsCol>
+    </BsRow>
   </BsContainer>
 </ScrollPane>

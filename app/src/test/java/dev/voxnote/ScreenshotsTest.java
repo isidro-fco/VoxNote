@@ -141,6 +141,41 @@ class ScreenshotsTest {
     assertThat(file).exists();
   }
 
+  /** Fase 6: Buscar, Marcadores, Materia and Primer arranque, each in its own scene. */
+  @ParameterizedTest
+  @ValueSource(ints = {560, 700, 900, 1100, 1300, 1600})
+  void libraryScreens(int width) throws Exception {
+    Path file =
+        Fx.call(() -> {
+          try {
+            LibraryScreensTest.Open search = LibraryScreensTest.open(DemoData.filled(), width);
+            search.ctx().navigator().openSearch("forma normal");
+            shoot(search, "search-" + width + ".png");
+            LibraryScreensTest.Open marks = LibraryScreensTest.open(DemoData.filled(), width);
+            marks.ctx().navigator().openBookmarks();
+            shoot(marks, "bookmarks-" + width + ".png");
+            LibraryScreensTest.Open subject = LibraryScreensTest.open(DemoData.filled(), width);
+            subject.ctx().navigator().openSubject(subject.ctx().subjects().list().getFirst().id());
+            shoot(subject, "subject-" + width + ".png");
+            LibraryScreensTest.Open first = LibraryScreensTest.open(DemoData.empty(), width);
+            first.ctx().navigator().openOnboarding();
+            shoot(first, "onboarding-" + width + ".png");
+            LibraryScreensTest.Open empty = LibraryScreensTest.open(DemoData.empty(), width);
+            empty.ctx().models().refresh();
+            return shoot(empty, "home-empty-" + width + ".png");
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+    assertThat(file).exists();
+  }
+
+  private static Path shoot(LibraryScreensTest.Open o, String name) throws IOException {
+    o.layout();
+    o.layout();
+    return write(o.scene().snapshot(null), name);
+  }
+
   private static Path write(WritableImage image, String name) throws IOException {
     return Png.write(image, OUT.resolve(name));
   }

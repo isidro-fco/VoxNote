@@ -6,6 +6,8 @@ import dev.voxnote.model.domain.LessonStatus;
 import dev.voxnote.model.domain.Note;
 import dev.voxnote.model.domain.QuizItem;
 import dev.voxnote.model.domain.Segment;
+import dev.voxnote.model.export.ExportFormat;
+import dev.voxnote.model.service.ExportService;
 import dev.voxnote.model.service.LessonService;
 import dev.voxnote.model.service.PlaybackService;
 import dev.voxnote.model.service.ReviewService;
@@ -143,6 +145,19 @@ public final class LessonController {
 
   private boolean studyCollapsed;
 
+  /** Asks where to save an export; replaced in tests. */
+  @FunctionalInterface
+  public interface SaveDialog {
+    java.nio.file.Path ask(javafx.stage.Window owner, ExportFormat format, String suggestedName);
+  }
+
+  private final ExportService exports;
+  private SaveDialog saveDialog = LessonController::askWhereToSave;
+
+  void setSaveDialog(SaveDialog dialog) {
+    this.saveDialog = dialog;
+  }
+
   public LessonController(
       LessonState state,
       LessonService lessons,
@@ -151,7 +166,9 @@ public final class LessonController {
       Navigator navigator,
       StudyState study,
       StudyAiService studyAi,
-      ReviewService review) {
+      ReviewService review,
+      ExportService exports) {
+    this.exports = exports;
     this.state = state;
     this.lessons = lessons;
     this.playback = playback;
@@ -412,6 +429,83 @@ public final class LessonController {
     onReview();
   }
 
+  // ---- export (ROADMAP §9.6) ----
+
+  @FXML
+  private void onExportPdf() {
+    export(ExportFormat.PDF);
+  }
+
+  @FXML
+  private void onExportDocx() {
+    export(ExportFormat.DOCX);
+  }
+
+  @FXML
+  private void onExportTxt() {
+    export(ExportFormat.TXT);
+  }
+
+  @FXML
+  private void onExportSrt() {
+    export(ExportFormat.SRT);
+  }
+
+  void export(ExportFormat format) {
+    long id = state.getLessonId();
+    if (id == 0) {
+      return;
+    }
+    java.nio.file.Path target;
+    try {
+      target =
+          saveDialog.ask(
+              lessonScroll.getScene() == null ? null : lessonScroll.getScene().getWindow(),
+              format,
+              exports.suggestedName(id, format));
+    } catch (IllegalStateException e) {
+      app.toast(e.getMessage());
+      return;
+    }
+    if (target == null) {
+      return;
+    }
+    Thread.ofVirtual()
+        .name("voxnote-export")
+        .start(() -> {
+          try {
+            exports.export(id, format, target);
+            app.toast("Exportado: " + target.getFileName());
+          } catch (IllegalStateException e) {
+            app.toast(e.getMessage());
+          }
+        });
+  }
+
+  private static java.nio.file.Path askWhereToSave(
+      javafx.stage.Window owner, ExportFormat format, String suggestedName) {
+    javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
+    chooser.setTitle("Exportar como " + format.label());
+    chooser.setInitialFileName(suggestedName);
+    chooser
+        .getExtensionFilters()
+        .add(
+            new javafx.stage.FileChooser.ExtensionFilter(
+                format.label(), "*." + format.extension()));
+    java.io.File home = new java.io.File(System.getProperty("user.home"), "Documents");
+    if (home.isDirectory()) {
+      chooser.setInitialDirectory(home);
+    }
+    java.io.File file = chooser.showSaveDialog(owner);
+    if (file == null) {
+      return null;
+    }
+    String name = file.getName();
+    return name.toLowerCase(java.util.Locale.ROOT).endsWith("." + format.extension())
+        ? file.toPath()
+        : file.toPath().resolveSibling(name + "." + format.extension());
+  }
+
   /** "Repasar clase": opens the Repaso tab and starts a round with every card. */
   @FXML
   private void onReview() {
@@ -466,6 +560,11 @@ public final class LessonController {
     if (card != null) {
       seekTo(card.atMs());
     }
+  }
+
+  /** Jumps to a minute from another screen (a search result or a bookmark). */
+  void jumpTo(long ms) {
+    seekTo(ms);
   }
 
   private void seekTo(long ms) {

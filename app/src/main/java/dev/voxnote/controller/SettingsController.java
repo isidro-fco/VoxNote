@@ -27,6 +27,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
@@ -68,16 +69,94 @@ public final class SettingsController {
   @FXML private Button probeButton;
   @FXML private VBox deviceList;
 
+  /** Window-wide shortcuts and what they do (ROADMAP §9.8). */
+  static final String[][] SHORTCUTS = {
+    {"Espacio", "Reproducir o pausar · en vivo, marcar el momento"},
+    {"← / →", "Atrás o adelante 10 s"},
+    {"M", "Marcar el párrafo activo"},
+    {"E", "Marcar «Viene en el examen»"},
+    {"N", "Nueva nota en el minuto actual"},
+    {"[ / ]", "Bajar o subir la velocidad"},
+    {"Ctrl+F", "Buscar en la clase"},
+    {"Ctrl+Shift+F", "Buscar en todas las clases"},
+    {"Ctrl+O", "Importar archivos"},
+    {"Ctrl+R", "Grabar en vivo"},
+  };
+
+  private final dev.voxnote.model.AppPaths paths;
+
+  @FXML private Label dataFolder;
+  @FXML private Label dataUsage;
+  @FXML private VBox shortcutList;
+  @FXML private Label aboutTitle;
+  @FXML private VBox licenseList;
+
   public SettingsController(
-      ModelsState state, ModelService service, AppState app, Confirmer confirmer) {
+      ModelsState state,
+      ModelService service,
+      AppState app,
+      Confirmer confirmer,
+      dev.voxnote.model.AppPaths paths) {
+    this.paths = paths;
     this.state = state;
     this.service = service;
     this.app = app;
     this.confirmer = confirmer;
   }
 
+  private void bindAbout() {
+    dataFolder.setText(paths.root().toAbsolutePath().toString());
+    for (String[] s : SHORTCUTS) {
+      Label key = new Label(s[0]);
+      key.getStyleClass().add("kbd");
+      Label what = new Label(s[1]);
+      what.getStyleClass().add("card-text");
+      what.setWrapText(true);
+      HBox row = new HBox(10, key, what);
+      row.getStyleClass().add("shortcut-row");
+      shortcutList.getChildren().add(row);
+    }
+    aboutTitle.setText("VoxNote " + dev.voxnote.model.AppInfo.VERSION);
+    for (String[] l : dev.voxnote.model.AppInfo.LICENSES) {
+      Label line = new Label(l[0] + " · " + l[1]);
+      line.getStyleClass().add("tier-details");
+      licenseList.getChildren().add(line);
+    }
+  }
+
+  private void showDataUsage() {
+    dataUsage.setText("Calculando el espacio usado…");
+    Thread.ofVirtual()
+        .name("voxnote-usage")
+        .start(() -> {
+          dev.voxnote.model.AppInfo.Usage u = dev.voxnote.model.AppInfo.usage(paths);
+          String text =
+              "Modelos: "
+                  + dev.voxnote.model.DiskSpace.human(u.models())
+                  + " · audio de tus clases: "
+                  + dev.voxnote.model.DiskSpace.human(u.media());
+          javafx.application.Platform.runLater(() -> dataUsage.setText(text));
+        });
+  }
+
+  @FXML
+  private void onOpenDataFolder() {
+    java.io.File folder = paths.root().toFile();
+    Thread.ofVirtual()
+        .name("voxnote-open-folder")
+        .start(() -> {
+          try {
+            java.nio.file.Files.createDirectories(folder.toPath());
+            java.awt.Desktop.getDesktop().open(folder);
+          } catch (Exception e) {
+            app.toast("No se pudo abrir la carpeta: " + folder);
+          }
+        });
+  }
+
   @FXML
   private void initialize() {
+    bindAbout();
     for (PrecisionTier tier : PrecisionTier.values()) {
       TierCard card = card(tier);
       card.setTitle(tier.label());
@@ -146,6 +225,7 @@ public final class SettingsController {
 
   /** Called by the navigator each time the screen is shown. */
   void onShown() {
+    showDataUsage();
     service.refresh();
     if (!probed) {
       probed = true;

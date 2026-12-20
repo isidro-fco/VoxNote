@@ -298,3 +298,73 @@
 .live-side { -fx-padding: 18px; }
 .record-card .eyebrow { -fx-text-fill: -vx-ginger-light; }
 .bp-xs .live .segment-list, .bp-sm .live .segment-list { -fx-pref-height: 260px; }
+
+/* ---- Buscar y Marcadores (ROADMAP §9.7, §10.5) ---- */
+.search-box {
+  -fx-alignment: center-left; -fx-spacing: 10px; -fx-padding: 6px 14px;
+  -fx-background-color: -vx-ivory; -fx-background-radius: 12px;
+  -fx-border-color: -vx-sand; -fx-border-radius: 12px;
+}
+.search-box:focus-within { -fx-border-color: -vx-cinnamon; }
+.search-box .text-field { -fx-background-color: transparent; -fx-font-size: 15px; -fx-padding: 6px 0; }
+.search-count { -fx-font-size: 12px; -fx-text-fill: -vx-muted; }
+.search-screen #countLabel { -fx-padding: 14px 0 0 0; }
+.search-group { -fx-padding: 16px 18px; }
+.search-group-header { -fx-alignment: center-left; }
+.search-subject { -fx-font-size: 12px; -fx-text-fill: -vx-muted; }
+.search-hit { -fx-alignment: top-left; -fx-padding: 6px 4px; -fx-background-radius: 8px; -fx-cursor: hand; }
+.search-hit:hover, .search-hit:focused { -fx-background-color: -vx-cream; }
+.search-text { -fx-fill: -vx-ink; -fx-font-size: 14px; }
+.search-mark { -fx-fill: -vx-cinnamon-dark; -fx-font-size: 14px; -fx-font-family: "Plus Jakarta Sans ExtraBold"; }
+.note-tag {
+  -fx-background-color: -vx-cream; -fx-text-fill: -vx-sage-dark; -fx-font-size: 11px;
+  -fx-padding: 2px 8px; -fx-background-radius: 999px;
+}
+.bookmark-text { -fx-font-size: 14px; -fx-text-fill: -vx-ink; }
+.section-title { -fx-font-size: 18px; -fx-text-fill: -vx-ink; }
+.section-title, .section-title > .text { -fx-font-family: "Plus Jakarta Sans ExtraBold"; }
+.filter-bar { -fx-alignment: center-right; -fx-spacing: 8px; }
+.bp-xs .filter-bar, .bp-sm .filter-bar, .bp-md .filter-bar { -fx-alignment: center-left; }
+.filter-chip {
+  -fx-background-color: -vx-ivory; -fx-border-color: -vx-sand; -fx-border-radius: 999px;
+  -fx-background-radius: 999px; -fx-padding: 6px 14px; -fx-text-fill: -vx-ink; -fx-cursor: hand;
+}
+.filter-chip:selected { -fx-background-color: -vx-chocolate; -fx-border-color: -vx-chocolate; -fx-text-fill: -vx-ivory; }
+.empty-state { -fx-alignment: center; -fx-spacing: 8px; -fx-padding: 36px 24px; }
+.empty-state .card-title, .empty-state .card-text { -fx-text-alignment: center; -fx-alignment: center; }
+
+/* ---- Primer arranque (ROADMAP §9.1) ---- */
+.onboarding-card { -fx-padding: 28px; -fx-spacing: 20px; -fx-min-height: 520px; }
+.bp-xs .onboarding-card { -fx-padding: 20px; -fx-min-height: 0; }
+.onboarding-top { -fx-alignment: center-left; }
+.onboarding-step { -fx-spacing: 14px; }
+.onboarding-point { -fx-alignment: top-left; -fx-spacing: 12px; -fx-padding: 4px 0; }
+.onboarding-point .icon > .icon-shape { -fx-fill: -vx-cinnamon; }
+.onboarding-device {
+  -fx-alignment: center-left; -fx-padding: 12px 14px; -fx-background-color: -vx-cream;
+  -fx-background-radius: 10px;
+}
+.onboarding-device .ok-icon > .icon-shape { -fx-fill: -vx-sage-dark; }
+.device-kind { -fx-font-size: 14px; -fx-text-fill: -vx-ink; -fx-font-family: "Plus Jakarta Sans SemiBold"; }
+.onboarding-nav { -fx-alignment: center-left; -fx-spacing: 10px; }
+.onboarding-dots { -fx-alignment: center-left; -fx-spacing: 6px; }
+.onboarding-dot {
+  -fx-min-width: 8px; -fx-min-height: 8px; -fx-max-width: 8px; -fx-max-height: 8px;
+  -fx-background-color: -vx-sand; -fx-background-radius: 999px;
+}
+.onboarding-dot:active { -fx-background-color: -vx-cinnamon; -fx-min-width: 22px; -fx-max-width: 22px; }
+.filter-bar-left, .bp-xl .filter-bar-left, .bp-xxl .filter-bar-left, .bp-lg .filter-bar-left { -fx-alignment: center-left; }
+.subject-item { -fx-cursor: hand; }
+.subject-item:hover, .subject-item:selected { -fx-background-color: rgba(252, 227, 200, 0.12); -fx-background-radius: 8px; }
+.home-search { -fx-padding: 2px 12px; }
+.home-search .text-field { -fx-font-size: 13px; }
+.kbd {
+  -fx-font-family: "JetBrains Mono"; -fx-font-size: 11px; -fx-text-fill: -vx-ink;
+  -fx-background-color: -vx-cream; -fx-border-color: -vx-sand; -fx-border-radius: 6px;
+  -fx-background-radius: 6px; -fx-padding: 2px 8px; -fx-min-width: 104px;
+}
+.shortcut-row { -fx-alignment: center-left; }
+.mono-path { -fx-font-family: "JetBrains Mono"; }
+.setup-notice { -fx-alignment: center-left; -fx-spacing: 12px; }
+.setup-notice .btn { -fx-min-width: 112px; }
+.setup-notice .btn-primary .text { -fx-fill: -vx-ivory; }

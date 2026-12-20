@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+
+<!-- Buscar en todas las clases (ROADMAP §9.7, §10.5): grouped results with the match highlighted. -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="dev.voxnote.controller.SearchController"
+            fx:id="searchScroll" styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+  <BsContainer fluid="true" styleClass="home, search-screen" spacing="20">
+    <VBox spacing="4">
+      <Label styleClass="home-title" text="Buscar en todas las clases"/>
+      <Label styleClass="home-subtitle" wrapText="true"
+             text="Busca en las transcripciones y en tus notas, sin importar tildes ni mayúsculas."/>
+    </VBox>
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="8">
+        <HBox styleClass="search-box">
+          <Icon glyph="SEARCH" size="18"/>
+          <TextField fx:id="queryField" promptText="Ej. forma normal, derivada, examen…"
+                     HBox.hgrow="ALWAYS" accessibleText="Buscar en todas las clases"/>
+        </HBox>
+      </BsCol>
+      <BsCol xs="12" lg="4">
+        <Label fx:id="countLabel" styleClass="search-count" wrapText="true"/>
+      </BsCol>
+    </BsRow>
+    <VBox fx:id="emptyBox" styleClass="panel, empty-state">
+      <Icon fx:id="emptyIcon" glyph="SEARCH" size="32"/>
+      <Label fx:id="emptyTitle" styleClass="card-title" wrapText="true"/>
+      <Label fx:id="emptyText" styleClass="card-text" wrapText="true"/>
+    </VBox>
+    <VBox fx:id="resultsBox" spacing="16"/>
+  </BsContainer>
+</ScrollPane>

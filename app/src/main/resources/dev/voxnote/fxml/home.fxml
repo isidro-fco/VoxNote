@@ -5,6 +5,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -20,11 +21,23 @@
             fx:controller="dev.voxnote.controller.HomeController"
             fx:id="homeScroll" styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
   <BsContainer fluid="true" styleClass="home" spacing="20">
-    <VBox spacing="4">
-      <Label styleClass="home-title" text="¡Hola!"/>
-      <Label styleClass="home-subtitle"
-             text="Importa una clase y la transcribimos aquí mismo: todo se procesa en tu computadora."/>
-    </VBox>
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="7" xl="8">
+        <VBox spacing="4">
+          <Label styleClass="home-title" text="¡Hola!"/>
+          <Label styleClass="home-subtitle" wrapText="true"
+                 text="Importa una clase y la transcribimos aquí mismo: todo se procesa en tu computadora."/>
+        </VBox>
+      </BsCol>
+      <BsCol xs="12" lg="5" xl="4">
+        <HBox styleClass="search-box, home-search">
+          <Icon glyph="SEARCH" size="16"/>
+          <TextField fx:id="homeSearch" promptText="Buscar en todas tus clases"
+                     HBox.hgrow="ALWAYS" onAction="#onHomeSearch"
+                     accessibleText="Buscar en todas las clases (Ctrl+Shift+F)"/>
+        </HBox>
+      </BsCol>
+    </BsRow>
 
     <Label fx:id="messageLabel" styleClass="alert, alert-info, home-message" wrapText="true"
            maxWidth="Infinity" visible="false" managed="false"/>
@@ -38,6 +51,16 @@
       </VBox>
       <Button fx:id="examButton" styleClass="btn, btn-primary, btn-sm" text="Repasar ahora"
               onAction="#onReviewExam"/>
+    </HBox>
+
+    <HBox fx:id="setupNotice" styleClass="alert, alert-info, setup-notice" visible="false" managed="false">
+      <Icon glyph="SETTINGS" size="18"/>
+      <VBox spacing="2" HBox.hgrow="ALWAYS">
+        <Label styleClass="card-title" text="Falta el modelo de transcripción"/>
+        <Label styleClass="card-text" wrapText="true"
+               text="Descárgalo una vez en Configuración (o instálalo desde un archivo) y después todo funciona sin internet."/>
+      </VBox>
+      <Button styleClass="btn, btn-primary" text="Configurar" onAction="#onOpenSettings"/>
     </HBox>
 
     <BsRow fx:id="heroRow" gutter="20">

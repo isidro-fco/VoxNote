@@ -1,11 +1,15 @@
 package dev.voxnote;
 
+import dev.voxnote.controller.BookmarksController;
 import dev.voxnote.controller.HomeController;
 import dev.voxnote.controller.LessonController;
 import dev.voxnote.controller.LiveController;
 import dev.voxnote.controller.MainController;
 import dev.voxnote.controller.Navigator;
+import dev.voxnote.controller.OnboardingController;
+import dev.voxnote.controller.SearchController;
 import dev.voxnote.controller.SettingsController;
+import dev.voxnote.controller.SubjectController;
 import dev.voxnote.model.AppPaths;
 import dev.voxnote.model.catalog.Downloader;
 import dev.voxnote.model.catalog.HttpDownloader;
@@ -39,6 +43,7 @@ import dev.voxnote.model.repository.sqlite.SqliteSettingRepository;
 import dev.voxnote.model.repository.sqlite.SqliteStudyRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSubjectRepository;
 import dev.voxnote.model.service.BookmarkService;
+import dev.voxnote.model.service.ExportService;
 import dev.voxnote.model.service.ImportService;
 import dev.voxnote.model.service.LessonEvents;
 import dev.voxnote.model.service.LessonService;
@@ -46,6 +51,7 @@ import dev.voxnote.model.service.LibraryService;
 import dev.voxnote.model.service.LiveSessionService;
 import dev.voxnote.model.service.ModelService;
 import dev.voxnote.model.service.NoteService;
+import dev.voxnote.model.service.OnboardingService;
 import dev.voxnote.model.service.PlaybackService;
 import dev.voxnote.model.service.ReviewService;
 import dev.voxnote.model.service.SearchService;
@@ -108,6 +114,8 @@ public final class AppContext implements AutoCloseable {
   private final AppPaths paths;
   private final ModelsState modelsState;
   private final ModelService models;
+  private final ExportService exports;
+  private final OnboardingService onboarding;
   private final EngineSupervisor liveEngine;
   private final LiveState liveState;
   private final LiveSessionService live;
@@ -160,8 +168,9 @@ public final class AppContext implements AutoCloseable {
             () ->
                 OsEngineProcess.launcher(
                         EngineLocator.find("voxnote-asr")
-                            .orElseThrow(
-                                () -> new IOException("No se encontró el motor voxnote-asr")))
+                            .orElseThrow(() ->
+                                new IOException(
+                                    "No se encontró el motor de transcripción (voxnote-asr). Vuelve a instalar VoxNote.")))
                     .start(),
             status -> LOG.info("voxnote-asr: {}", status));
     AsrClient asrClient = new AsrClient(asrEngine);
@@ -194,8 +203,9 @@ public final class AppContext implements AutoCloseable {
             () ->
                 OsEngineProcess.launcher(
                         EngineLocator.find("voxnote-llm")
-                            .orElseThrow(
-                                () -> new IOException("No se encontró el motor voxnote-llm")))
+                            .orElseThrow(() ->
+                                new IOException(
+                                    "No se encontró el motor de resumen (voxnote-llm). Vuelve a instalar VoxNote.")))
                     .start(),
             status -> LOG.info("voxnote-llm: {}", status));
     llmClient = new LlmClient(llmEngine, Duration.ofSeconds(60)); // §7.5: free RAM when idle
@@ -221,8 +231,9 @@ public final class AppContext implements AutoCloseable {
             () ->
                 OsEngineProcess.launcher(
                         EngineLocator.find("voxnote-asr")
-                            .orElseThrow(
-                                () -> new IOException("No se encontró el motor voxnote-asr")))
+                            .orElseThrow(() ->
+                                new IOException(
+                                    "No se encontró el motor de transcripción (voxnote-asr). Vuelve a instalar VoxNote.")))
                     .start(),
             status -> LOG.info("voxnote-asr (live): {}", status));
     liveState = new LiveState(FxDispatcher.fx());
@@ -260,14 +271,16 @@ public final class AppContext implements AutoCloseable {
 
     notes = new SqliteNoteRepository(db);
     playback = new PlaybackService(player, lessons, lessonState, Duration.ofMillis(200));
+    SearchService searchService = new SearchService(segments);
+    BookmarkService bookmarkService = new BookmarkService(bookmarks);
     LessonService lessonService =
         new LessonService(
             lessons,
             segments,
             subjectRepo,
-            new BookmarkService(bookmarks),
+            bookmarkService,
             new NoteService(notes),
-            new SearchService(segments),
+            searchService,
             playback,
             ffmpeg,
             paths,
@@ -275,14 +288,35 @@ public final class AppContext implements AutoCloseable {
             ZoneId.systemDefault());
     lessonService.setStudy(study, studyState, models::llmInstalled);
 
+    exports =
+        new ExportService(
+            lessons, subjectRepo, segments, notes, bookmarks, study, ZoneId.systemDefault());
     navigator = new Navigator(this::createController);
+    onboarding = new OnboardingService(new SqliteSettingRepository(db), lessons, models);
+    controllers.put(
+        SubjectController.class,
+        () -> new SubjectController(library, subjects, imports, home, app, navigator));
+    controllers.put(
+        OnboardingController.class,
+        () -> new OnboardingController(onboarding, models, modelsState, subjects, app, navigator));
+    controllers.put(SearchController.class, () -> new SearchController(searchService, navigator));
+    controllers.put(
+        BookmarksController.class, () -> new BookmarksController(bookmarkService, navigator, app));
     controllers.put(
         MainController.class, () -> new MainController(home, app, navigator, liveState));
     controllers.put(
         HomeController.class,
         () ->
             new HomeController(
-                home, subjects, imports, transcription, navigator, liveState, live, app));
+                home,
+                subjects,
+                imports,
+                transcription,
+                navigator,
+                liveState,
+                live,
+                app,
+                modelsState));
     controllers.put(
         LiveController.class, () -> new LiveController(liveState, live, app, navigator));
     controllers.put(
@@ -292,12 +326,21 @@ public final class AppContext implements AutoCloseable {
                 modelsState,
                 models,
                 app,
-                (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok)));
+                (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok),
+                paths));
     controllers.put(
         LessonController.class,
         () ->
             new LessonController(
-                lessonState, lessonService, playback, app, navigator, studyState, studyAi, review));
+                lessonState,
+                lessonService,
+                playback,
+                app,
+                navigator,
+                studyState,
+                studyAi,
+                review,
+                exports));
   }
 
   /** The app's real context, with its data under {@link AppPaths#detect()}. */
@@ -408,6 +451,19 @@ public final class AppContext implements AutoCloseable {
 
   ModelService models() {
     return models;
+  }
+
+  /** True on a fresh install: the app opens on Primer arranque. */
+  public boolean onboardingNeeded() {
+    return onboarding.needed();
+  }
+
+  OnboardingService onboarding() {
+    return onboarding;
+  }
+
+  ExportService exports() {
+    return exports;
   }
 
   LiveState liveState() {

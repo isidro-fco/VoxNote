@@ -12,6 +12,7 @@ import dev.voxnote.model.state.ExamReminder;
 import dev.voxnote.model.state.HomeState;
 import dev.voxnote.model.state.LessonCard;
 import dev.voxnote.model.state.LiveState;
+import dev.voxnote.model.state.ModelsState;
 import dev.voxnote.view.control.RecordDot;
 import dev.voxnote.view.control.SegmentCell;
 import dev.voxnote.view.dialog.ImportDialog;
@@ -53,6 +54,7 @@ public final class HomeController {
   private final LiveState live;
   private final LiveSessionService liveService;
   private final AppState app;
+  private final ModelsState models;
 
   @FXML private VBox dropZone;
   @FXML private Label messageLabel;
@@ -67,6 +69,8 @@ public final class HomeController {
   @FXML private ListView<dev.voxnote.model.domain.Segment> segmentList;
   @FXML private Label emptyLabel;
   @FXML private BsRow resumeRow;
+  @FXML private HBox setupNotice;
+  @FXML private javafx.scene.control.TextField homeSearch;
   @FXML private RecordDot homeRecordDot;
   @FXML private Label recordEyebrow;
   @FXML private Label recordTimer;
@@ -85,7 +89,9 @@ public final class HomeController {
       Navigator navigator,
       LiveState live,
       LiveSessionService liveService,
-      AppState app) {
+      AppState app,
+      ModelsState models) {
+    this.models = models;
     this.navigator = navigator;
     this.live = live;
     this.liveService = liveService;
@@ -168,6 +174,12 @@ public final class HomeController {
 
     bindRecordCard();
 
+    // "Modelo faltante" (ROADMAP §10.5): until a speech model is installed.
+    javafx.beans.binding.BooleanBinding noModel =
+        Bindings.createBooleanBinding(() -> !hasSpeechModel(models), models.entries());
+    setupNotice.visibleProperty().bind(noModel);
+    setupNotice.managedProperty().bind(noModel);
+
     // Drag and drop
     dropZone.setOnDragOver(this::onDragOver);
     dropZone.setOnDragExited(e -> dropZone.pseudoClassStateChanged(DRAG_OVER, false));
@@ -176,6 +188,25 @@ public final class HomeController {
 
   private static final javafx.css.PseudoClass DRAG_OVER =
       javafx.css.PseudoClass.getPseudoClass("drag-over");
+
+  static boolean hasSpeechModel(ModelsState models) {
+    return models.entries().isEmpty() // not read yet: no notice flashing at startup
+        || models.entries().values().stream()
+            .anyMatch(
+                e -> e.installed() && e.info().kind() == dev.voxnote.model.domain.ModelKind.ASR);
+  }
+
+  @FXML
+  private void onHomeSearch() {
+    String q = homeSearch.getText();
+    homeSearch.clear();
+    navigator.openSearch(q);
+  }
+
+  @FXML
+  private void onOpenSettings() {
+    navigator.open(Navigator.Screen.SETTINGS);
+  }
 
   // ---- live recording card (ROADMAP §9.4) ----
 

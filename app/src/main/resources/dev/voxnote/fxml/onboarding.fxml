@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import dev.voxnote.view.control.CatLogo?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+
+<!-- Primer arranque (ROADMAP §9.1, §10.5): welcome, this computer, models, first subject. -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="dev.voxnote.controller.OnboardingController"
+            fx:id="onboardingScroll" styleClass="content-scroll, onboarding" fitToWidth="true"
+            hbarPolicy="NEVER">
+  <BsContainer fluid="true" styleClass="home" spacing="20">
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="8" xl="6" offsetLg="2" offsetXl="3">
+        <VBox styleClass="panel, onboarding-card">
+          <HBox styleClass="onboarding-top">
+            <CatLogo variant="ON_IVORY" size="40" withBackground="false"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="stepLabel" styleClass="eyebrow"/>
+          </HBox>
+
+          <StackPane fx:id="steps" VBox.vgrow="ALWAYS">
+            <!-- 1. Bienvenida -->
+            <VBox fx:id="stepWelcome" styleClass="onboarding-step">
+              <Label styleClass="home-title" wrapText="true" text="Te damos la bienvenida a VoxNote"/>
+              <Label styleClass="home-subtitle" wrapText="true"
+                     text="Convierte tus clases en texto, resúmenes y tarjetas de repaso."/>
+              <HBox styleClass="onboarding-point">
+                <Icon glyph="LOCK" size="18"/>
+                <Label wrapText="true" styleClass="card-text"
+                       text="Todo se procesa en tu computadora: tus audios y tus notas nunca salen de tu equipo."/>
+              </HBox>
+              <HBox styleClass="onboarding-point">
+                <Icon glyph="MIC" size="18"/>
+                <Label wrapText="true" styleClass="card-text"
+                       text="Importa grabaciones o graba la clase en vivo y mira el texto mientras el profesor habla."/>
+              </HBox>
+              <HBox styleClass="onboarding-point">
+                <Icon glyph="REVIEW" size="18"/>
+                <Label wrapText="true" styleClass="card-text"
+                       text="Repasa con un resumen y preguntas que te llevan al minuto exacto de la clase."/>
+              </HBox>
+            </VBox>
+
+            <!-- 2. Tu equipo -->
+            <VBox fx:id="stepDevices" styleClass="onboarding-step" visible="false">
+              <Label styleClass="home-title" wrapText="true" text="Tu equipo"/>
+              <Label styleClass="home-subtitle" wrapText="true"
+                     text="VoxNote usa la tarjeta gráfica cuando puede y, si no, el procesador."/>
+              <VBox fx:id="deviceList" spacing="8"/>
+              <Label fx:id="deviceMessage" styleClass="card-text" wrapText="true"/>
+            </VBox>
+
+            <!-- 3. Modelos -->
+            <VBox fx:id="stepModels" styleClass="onboarding-step" visible="false">
+              <Label styleClass="home-title" wrapText="true" text="Modelos"/>
+              <Label styleClass="home-subtitle" wrapText="true"
+                     text="Te recomendamos la precisión Balanceada y el modelo de resumen. Se descargan una sola vez y después funcionan sin internet."/>
+              <VBox fx:id="modelList" spacing="8"/>
+              <HBox spacing="10">
+                <Button fx:id="downloadButton" styleClass="btn, btn-primary" onAction="#onDownload"/>
+                <Button fx:id="fromFileButton" styleClass="btn, btn-default"
+                        text="Instalar desde archivo…" onAction="#onFromFile"/>
+              </HBox>
+              <Label styleClass="tier-details" wrapText="true"
+                     text="Puedes seguir mientras se descarga, o hacerlo después en Configuración."/>
+            </VBox>
+
+            <!-- 4. Primera materia -->
+            <VBox fx:id="stepSubject" styleClass="onboarding-step" visible="false">
+              <Label styleClass="home-title" wrapText="true" text="Tu primera materia"/>
+              <Label styleClass="home-subtitle" wrapText="true"
+                     text="Las clases se ordenan por materia. Puedes agregar más cuando importes."/>
+              <TextField fx:id="subjectField" promptText="Ej. Bases de datos"
+                         accessibleText="Nombre de la materia"/>
+            </VBox>
+          </StackPane>
+
+          <HBox styleClass="onboarding-nav">
+            <HBox fx:id="dots" styleClass="onboarding-dots"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="backButton" styleClass="btn, btn-default" text="Atrás" onAction="#onBack"/>
+            <Button fx:id="nextButton" styleClass="btn, btn-primary" onAction="#onNext"
+                    defaultButton="true"/>
+          </HBox>
+        </VBox>
+      </BsCol>
+    </BsRow>
+  </BsContainer>
+</ScrollPane>

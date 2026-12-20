@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+
+<!-- Marcadores (ROADMAP §10.5): every bookmark by subject and class, filter "Solo examen". -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="dev.voxnote.controller.BookmarksController"
+            fx:id="bookmarksScroll" styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+  <BsContainer fluid="true" styleClass="home, bookmarks-screen" spacing="20">
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="8">
+        <VBox spacing="4">
+          <Label styleClass="home-title" text="Marcadores"/>
+          <Label fx:id="summaryLabel" styleClass="home-subtitle" wrapText="true"/>
+        </VBox>
+      </BsCol>
+      <BsCol xs="12" lg="4">
+        <HBox styleClass="filter-bar">
+          <fx:define><ToggleGroup fx:id="filterGroup"/></fx:define>
+          <ToggleButton fx:id="filterAll" styleClass="filter-chip" text="Todos"
+                        toggleGroup="$filterGroup" selected="true"/>
+          <ToggleButton fx:id="filterExam" styleClass="filter-chip" text="Solo examen"
+                        toggleGroup="$filterGroup"/>
+        </HBox>
+      </BsCol>
+    </BsRow>
+    <VBox fx:id="emptyBox" styleClass="panel, empty-state">
+      <Icon glyph="BOOKMARK" size="32"/>
+      <Label fx:id="emptyTitle" styleClass="card-title" wrapText="true"/>
+      <Label fx:id="emptyText" styleClass="card-text" wrapText="true"/>
+    </VBox>
+    <VBox fx:id="groupsBox" spacing="20"/>
+  </BsContainer>
+</ScrollPane>

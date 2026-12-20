@@ -108,7 +108,12 @@ public final class MainController {
           }
           closeOverlay();
         });
-    navigator.currentProperty().addListener((obs, old, screen) -> syncNav(screen));
+    navigator
+        .currentProperty()
+        .addListener((obs, old, screen) -> {
+          syncNav(screen);
+          renderSubjects();
+        });
     navigator.attach(contentHost);
     appRoot
         .sceneProperty()
@@ -142,7 +147,7 @@ public final class MainController {
         case BOOKMARKS -> navGroup.selectToggle(navBookmarks);
         case SEARCH -> navGroup.selectToggle(navSearch);
         case SETTINGS -> navGroup.selectToggle(navSettings);
-        case LESSON -> navGroup.selectToggle(null);
+        case LESSON, LIVE, ONBOARDING, SUBJECT -> navGroup.selectToggle(null);
       }
     } finally {
       syncingNav = false;
@@ -266,6 +271,9 @@ public final class MainController {
     }
   }
 
+  private static final javafx.css.PseudoClass SELECTED =
+      javafx.css.PseudoClass.getPseudoClass("selected");
+
   private void renderSubjects() {
     if (home.subjects().isEmpty()) {
       Label empty = new Label("Aún no hay materias");
@@ -291,6 +299,19 @@ public final class MainController {
                   HBox row = new HBox(10, dot, name, count);
                   row.getStyleClass().add("subject-item");
                   row.setAccessibleText(s.name() + ", " + (n == 1 ? "1 clase" : n + " clases"));
+                  row.setFocusTraversable(true);
+                  row.setOnMouseClicked(e -> {
+                    closeOverlay();
+                    navigator.openSubject(s.id());
+                  });
+                  row.setOnKeyPressed(e -> {
+                    if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) {
+                      closeOverlay();
+                      navigator.openSubject(s.id());
+                      e.consume();
+                    }
+                  });
+                  row.pseudoClassStateChanged(SELECTED, navigator.currentSubjectId() == s.id());
                   return row;
                 })
                 .toList());
