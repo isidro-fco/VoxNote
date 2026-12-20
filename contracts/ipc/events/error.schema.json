@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/events/error.schema.json",
+  "title": "Failure of the command id.",
+  "x-engines": [
+    "asr",
+    "llm"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "event",
+    "code",
+    "message",
+    "retryable"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "event": {
+      "const": "error"
+    },
+    "code": {
+      "$ref": "../common.schema.json#/$defs/errorCode"
+    },
+    "message": {
+      "type": "string"
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

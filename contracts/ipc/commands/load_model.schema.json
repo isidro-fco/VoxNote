@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/commands/load_model.schema.json",
+  "title": "Loads a model on a device; answered by model_loaded or error.",
+  "x-engines": [
+    "asr",
+    "llm"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "cmd",
+    "model_path",
+    "device"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "cmd": {
+      "const": "load_model"
+    },
+    "model_path": {
+      "$ref": "../common.schema.json#/$defs/path"
+    },
+    "device": {
+      "$ref": "../common.schema.json#/$defs/device"
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "threads": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "npu_cache_dir": {
+          "$ref": "../common.schema.json#/$defs/path"
+        },
+        "context_tokens": {
+          "type": "integer",
+          "minimum": 512
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

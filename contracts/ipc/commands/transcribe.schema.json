@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/commands/transcribe.schema.json",
+  "title": "Transcribes a 16 kHz mono WAV; emits progress and segment, then done.",
+  "x-engines": [
+    "asr"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "cmd",
+    "wav_path",
+    "language"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "cmd": {
+      "const": "transcribe"
+    },
+    "wav_path": {
+      "$ref": "../common.schema.json#/$defs/path"
+    },
+    "language": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/language"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null = detect"
+    },
+    "vad": {
+      "type": "boolean",
+      "default": true
+    },
+    "beam_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 5
+    }
+  },
+  "additionalProperties": false
+}

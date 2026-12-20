@@ -1,0 +1,15 @@
+{
+  "points": [
+    { "text": "La primera forma normal exige valores atómicos en cada columna.", "at_ms": 750000 },
+    { "text": "La segunda forma normal elimina dependencias parciales de la clave.", "at_ms": 1320000 },
+    { "text": "La tercera forma normal elimina dependencias transitivas.", "at_ms": 1810000 },
+    { "text": "Normalizar reduce redundancia, pero puede requerir más JOIN.", "at_ms": 2400000 }
+  ],
+  "terms": [
+    { "term": "Dependencia funcional", "definition": "Un atributo determina a otro.", "at_ms": 600000 },
+    { "term": "2FN", "at_ms": 1320000 }
+  ],
+  "homework": [
+    { "text": "Normalizar el esquema de la biblioteca hasta 3FN para el jueves.", "at_ms": 3300000 }
+  ]
+}

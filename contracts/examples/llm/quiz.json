@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "question": "¿Qué exige la primera forma normal?", "answer": "Que cada columna tenga valores atómicos.", "at_ms": 750000 },
+    { "question": "¿Qué elimina la segunda forma normal?", "answer": "Las dependencias parciales de la clave primaria.", "at_ms": 1320000 },
+    { "question": "¿Qué es una dependencia transitiva?", "answer": "Cuando A determina B y B determina C, sin que C dependa directamente de la clave.", "at_ms": 1810000 }
+  ]
+}

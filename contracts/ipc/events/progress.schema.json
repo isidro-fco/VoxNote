@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/events/progress.schema.json",
+  "title": "Progress of a long command.",
+  "x-engines": [
+    "asr",
+    "llm"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "event",
+    "ratio"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "event": {
+      "const": "progress"
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/common.schema.json",
+  "title": "Shared definitions of the VoxNote engine protocol v1",
+  "$defs": {
+    "v": {
+      "description": "Protocol version.",
+      "const": 1
+    },
+    "id": {
+      "description": "Correlation id (UUID recommended). Responses and events repeat the id of their command.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "device": {
+      "enum": [
+        "CPU",
+        "VULKAN",
+        "NPU"
+      ]
+    },
+    "language": {
+      "description": "ISO 639-1 code, e.g. es, en.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}$"
+    },
+    "ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deviceInfo": {
+      "type": "object",
+      "required": [
+        "type",
+        "name"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/device"
+        },
+        "name": {
+          "type": "string"
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "errorCode": {
+      "enum": [
+        "MODEL_NOT_FOUND",
+        "DEVICE_UNAVAILABLE",
+        "OUT_OF_MEMORY",
+        "BAD_AUDIO",
+        "CANCELED",
+        "PROTOCOL_VERSION",
+        "INTERNAL"
+      ]
+    }
+  }
+}

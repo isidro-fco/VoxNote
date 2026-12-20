@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/llm/summary.schema.json",
+  "title": "Final summary of a class: 4-8 key points, key terms and homework (ROADMAP §9.3). Stored in summary.json.",
+  "type": "object",
+  "required": ["points", "terms", "homework"],
+  "properties": {
+    "points": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 8,
+      "items": { "$ref": "extract.schema.json#/$defs/timedText" }
+    },
+    "terms": {
+      "type": "array",
+      "maxItems": 15,
+      "items": { "$ref": "extract.schema.json#/$defs/term" }
+    },
+    "homework": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "$ref": "extract.schema.json#/$defs/timedText" }
+    }
+  },
+  "additionalProperties": false
+}

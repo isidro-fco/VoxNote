@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/events/token.schema.json",
+  "title": "A generated token (optional streaming).",
+  "x-engines": [
+    "llm"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "event",
+    "text"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "event": {
+      "const": "token"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/llm/quiz.schema.json",
+  "title": "Review questions of a class: 3-10 cards whose answer links to the audio (ROADMAP §9.3). Stored in quiz_item.",
+  "type": "object",
+  "required": ["items"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["question", "answer", "at_ms"],
+        "properties": {
+          "question": { "type": "string", "minLength": 5, "maxLength": 300 },
+          "answer": { "type": "string", "minLength": 1, "maxLength": 600 },
+          "at_ms": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

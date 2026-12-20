@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/llm/extract.schema.json",
+  "title": "Extraction phase: what one ~10 minute block of a class contains (ROADMAP §9.3)",
+  "type": "object",
+  "required": ["points", "terms", "homework"],
+  "properties": {
+    "points": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/timedText" }
+    },
+    "terms": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/term" }
+    },
+    "homework": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/timedText" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "timedText": {
+      "type": "object",
+      "required": ["text", "at_ms"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "at_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "term": {
+      "type": "object",
+      "required": ["term", "at_ms"],
+      "properties": {
+        "term": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "definition": { "type": "string", "maxLength": 300 },
+        "at_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

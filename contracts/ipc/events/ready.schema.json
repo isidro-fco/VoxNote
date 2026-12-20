@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/events/ready.schema.json",
+  "title": "Answer to hello.",
+  "x-engines": [
+    "asr",
+    "llm"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "event",
+    "version",
+    "engine",
+    "backends"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "event": {
+      "const": "ready"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine": {
+      "enum": [
+        "asr",
+        "llm"
+      ]
+    },
+    "backends": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/device"
+      },
+      "uniqueItems": true
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/deviceInfo"
+      }
+    }
+  },
+  "additionalProperties": false
+}

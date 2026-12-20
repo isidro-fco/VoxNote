@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/events/done.schema.json",
+  "title": "End of transcribe (asr) or generate (llm).",
+  "x-engines": [
+    "asr",
+    "llm"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "event"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "event": {
+      "const": "done"
+    },
+    "segments": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "detected_language": {
+      "$ref": "../common.schema.json#/$defs/language"
+    },
+    "rtf": {
+      "type": "number",
+      "minimum": 0
+    },
+    "json": {
+      "description": "generate: the output, valid against the requested json_schema"
+    },
+    "tokens": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

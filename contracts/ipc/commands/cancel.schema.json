@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxnote.dev/contracts/ipc/commands/cancel.schema.json",
+  "title": "Cancels the command with id target_id; answered by canceled.",
+  "x-engines": [
+    "asr",
+    "llm"
+  ],
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "cmd",
+    "target_id"
+  ],
+  "properties": {
+    "v": {
+      "$ref": "../common.schema.json#/$defs/v"
+    },
+    "id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "cmd": {
+      "const": "cancel"
+    },
+    "target_id": {
+      "$ref": "../common.schema.json#/$defs/id"
+    }
+  },
+  "additionalProperties": false
+}

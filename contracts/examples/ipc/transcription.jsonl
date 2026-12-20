@@ -1,0 +1,22 @@
+{"v":1,"id":"h1","cmd":"hello"}
+{"v":1,"id":"h1","event":"ready","version":"0.1.0","engine":"asr","backends":["CPU","VULKAN"],"devices":[{"type":"CPU","name":"Intel(R) Core(TM) Ultra 5 225H"},{"type":"VULKAN","name":"Intel(R) Arc(TM) 130T GPU","memory_mb":8192}]}
+{"v":1,"id":"a1","cmd":"load_model","model_path":"/models/asr/whisper-small-q5_1.bin","device":"VULKAN","options":{"threads":6}}
+{"v":1,"id":"a1","event":"model_loaded","device":"VULKAN","device_name":"Intel(R) Arc(TM) 130T GPU","ms":812}
+{"v":1,"id":"t7","cmd":"transcribe","wav_path":"/tmp/12.wav","language":"es","vad":true,"beam_size":5}
+{"v":1,"id":"t7","event":"progress","ratio":0.24}
+{"v":1,"id":"t7","event":"segment","idx":31,"start_ms":750000,"end_ms":758400,"text":"La primera forma normal pide…"}
+{"v":1,"id":"t7","event":"done","segments":412,"detected_language":"es","rtf":0.08}
+{"v":1,"id":"p1","cmd":"ping"}
+{"v":1,"id":"p1","event":"pong"}
+{"v":1,"id":"t8","cmd":"transcribe","wav_path":"/tmp/13.wav","language":null}
+{"v":1,"id":"c1","cmd":"cancel","target_id":"t8"}
+{"v":1,"id":"t8","event":"canceled","target_id":"t8"}
+{"v":1,"id":"l1","cmd":"live_chunk","wav_path":"/tmp/live-0001.wav","offset_ms":12000,"final":false}
+{"v":1,"id":"l1","event":"segment","idx":0,"start_ms":12000,"end_ms":15800,"text":"Hoy vemos","partial":true}
+{"v":1,"id":"a2","cmd":"load_model","model_path":"/models/asr/missing.bin","device":"NPU"}
+{"v":1,"id":"a2","event":"error","code":"MODEL_NOT_FOUND","message":"No existe /models/asr/missing.bin","retryable":false}
+{"v":1,"id":"u1","cmd":"unload"}
+{"v":1,"id":"u1","event":"unloaded"}
+{"v":1,"id":"s1","cmd":"probe"}
+{"v":1,"id":"s1","event":"devices","devices":[{"type":"CPU","name":"Intel(R) Core(TM) Ultra 5 225H"}]}
+{"v":1,"id":"z1","cmd":"shutdown"}

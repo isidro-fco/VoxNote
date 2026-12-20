@@ -39,6 +39,7 @@ dependencies {
     testImplementation(libs.assertj)
     testImplementation(libs.archunit)
     testImplementation(libs.testfx.junit5)
+    testImplementation(libs.jsonschema.validator)
     testRuntimeOnly(libs.junit.launcher)
     testRuntimeOnly(libs.monocle)
 }
@@ -63,6 +64,9 @@ tasks.test {
         "--add-opens=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
     )
     timeout = Duration.ofMinutes(5)
+    // Contract tests read the schemas from the repository root.
+    systemProperty("voxnote.contracts", rootProject.file("contracts").absolutePath)
+    inputs.dir(rootProject.file("contracts")).withPropertyName("contracts")
 }
 
 spotless {
