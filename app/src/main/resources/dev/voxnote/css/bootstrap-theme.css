@@ -1,0 +1,230 @@
+/*
+ * Cat theme on top of BootstrapFX (ROADMAP §10.8). Loaded after bootstrapfx.css:
+ * selectors mirror BootstrapFX so these rules win; its light defaults become ivory.
+ */
+
+/* ---- Buttons ---- */
+.btn {
+  -fx-font-family: "Plus Jakarta Sans";
+  -fx-font-weight: bold;
+  -fx-font-size: 13px;
+  -fx-padding: 10px 16px;
+  -fx-min-height: 36px;
+  -fx-border-radius: 10px;
+  -fx-background-radius: 10px;
+  -fx-min-width: 0;
+  -fx-cursor: hand;
+}
+.btn:focused, .btn.focused {
+  -fx-border-color: -vx-cinnamon;
+}
+
+.btn-primary,
+.btn-primary:hover, .btn-primary:focused, .btn-primary.focused,
+.btn-primary:pressed, .btn-primary.pressed,
+.btn-primary:selected, .btn-primary.selected {
+  -fx-background-color: -vx-cinnamon;
+  -fx-border-color: transparent;
+  -fx-text-fill: -vx-ivory;
+  -fx-fill: -vx-ivory;
+}
+.btn-primary:hover, .btn-primary:pressed, .btn-primary.pressed,
+.btn-primary:pressed:hover, .btn-primary.pressed:hover {
+  -fx-background-color: -vx-cinnamon-dark;
+}
+.btn-primary:focused, .btn-primary.focused {
+  -fx-border-color: -vx-cinnamon-dark;
+}
+.btn-primary .badge {
+  -fx-background-color: -vx-ivory;
+  -fx-text-fill: -vx-cinnamon;
+}
+
+.btn-default,
+.btn-default:hover, .btn-default:focused, .btn-default.focused,
+.btn-default:pressed, .btn-default.pressed,
+.btn-default:selected, .btn-default.selected,
+.btn-default.disabled, .btn-default[disabled] {
+  -fx-background-color: -vx-ivory;
+  -fx-border-color: -vx-sand;
+  -fx-text-fill: -vx-ink;
+  -fx-fill: -vx-ink;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+}
+.btn-default:hover, .btn-default:pressed, .btn-default.pressed,
+.btn-default:selected, .btn-default.selected {
+  -fx-background-color: -vx-cream;
+}
+.btn-default:focused, .btn-default.focused {
+  -fx-border-color: -vx-cinnamon;
+}
+.btn-default .badge {
+  -fx-background-color: -vx-chocolate;
+  -fx-text-fill: -vx-ivory;
+}
+
+/* btn-success is VoxNote's dark button */
+.btn-success,
+.btn-success:hover, .btn-success:focused, .btn-success.focused,
+.btn-success:pressed, .btn-success.pressed,
+.btn-success:selected, .btn-success.selected {
+  -fx-background-color: -vx-chocolate;
+  -fx-border-color: transparent;
+  -fx-text-fill: -vx-ivory;
+  -fx-fill: -vx-ivory;
+}
+.btn-success:hover, .btn-success:pressed, .btn-success.pressed {
+  -fx-background-color: -vx-chocolate-2;
+}
+
+/* btn-danger: record and delete */
+.btn-danger,
+.btn-danger:hover, .btn-danger:focused, .btn-danger.focused,
+.btn-danger:pressed, .btn-danger.pressed,
+.btn-danger:selected, .btn-danger.selected {
+  -fx-background-color: -vx-rec;
+  -fx-border-color: transparent;
+  -fx-text-fill: -vx-ivory;
+  -fx-fill: -vx-ivory;
+}
+.btn-danger:hover, .btn-danger:pressed, .btn-danger.pressed {
+  -fx-background-color: derive(-vx-rec, -12%);
+}
+
+.btn-lg {
+  -fx-min-height: 44px;
+  -fx-font-size: 14px;
+  -fx-padding: 12px 20px;
+}
+.btn-sm {
+  -fx-min-height: 32px;
+  -fx-font-size: 12px;
+  -fx-padding: 6px 12px;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+}
+
+/* ---- Alerts ---- */
+.alert {
+  -fx-padding: 14px 16px;
+  -fx-border-radius: 12px;
+  -fx-background-radius: 12px;
+}
+.alert-warning {
+  -fx-background-color: -vx-exam-bg;
+  -fx-border-color: derive(-vx-exam-bg, -8%);
+  -fx-text-fill: -vx-exam-fg;
+  -fx-fill: -vx-exam-fg;
+}
+.alert-warning * {
+  -fx-text-fill: -vx-exam-fg;
+  -fx-fill: -vx-exam-fg;
+}
+.alert-info {
+  -fx-background-color: -vx-peach;
+  -fx-border-color: -vx-sand;
+  -fx-text-fill: -vx-cinnamon-dark;
+  -fx-fill: -vx-cinnamon-dark;
+}
+.alert-info * {
+  -fx-text-fill: -vx-cinnamon-dark;
+  -fx-fill: -vx-cinnamon-dark;
+}
+
+/* ---- Panels (cards) ---- */
+.panel {
+  -fx-background-color: -vx-ivory;
+  -fx-border-color: -vx-sand;
+  -fx-border-radius: 14px;
+  -fx-background-radius: 14px;
+  -fx-effect: null;
+}
+.panel-default {
+  -fx-border-color: -vx-sand;
+}
+.panel-default > .panel-heading {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent transparent -vx-sand transparent;
+  -fx-text-fill: -vx-ink;
+}
+.panel-default > .panel-heading * {
+  -fx-text-fill: -vx-ink;
+  -fx-fill: -vx-ink;
+}
+.panel-body {
+  -fx-padding: 20px;
+}
+.panel-title {
+  -fx-font-size: 15px;
+  -fx-font-weight: bold;
+}
+.panel-footer {
+  -fx-background-color: -vx-cream;
+  -fx-border-color: -vx-sand;
+}
+
+/* ---- Badges and labels (subject tags, term chips) ---- */
+.badge {
+  -fx-background-color: -vx-chocolate;
+  -fx-text-fill: -vx-ivory;
+  -fx-fill: -vx-ivory;
+  -fx-font-size: 11px;
+}
+.lbl {
+  -fx-text-fill: -vx-ink;
+  -fx-fill: -vx-ink;
+  -fx-border-radius: 6px;
+  -fx-background-radius: 6px;
+  -fx-font-size: 11px;
+  -fx-padding: 3px 8px;
+}
+.lbl-default { -fx-background-color: -vx-sand; }
+.lbl-primary { -fx-background-color: -vx-peach; -fx-text-fill: -vx-cinnamon-dark; }
+.lbl-success { -fx-background-color: -vx-sage; -fx-text-fill: -vx-ink; }
+.lbl-warning { -fx-background-color: -vx-exam-bg; -fx-text-fill: -vx-exam-fg; }
+.lbl-danger { -fx-background-color: -vx-rec; -fx-text-fill: -vx-ivory; }
+.lbl-info { -fx-background-color: -vx-cream; -fx-text-fill: -vx-ink-2; }
+
+/* ---- Progress ---- */
+.progress-bar-primary > .bar {
+  -fx-background-color: -vx-cinnamon;
+  -fx-progress-color: -vx-cinnamon;
+  -fx-background-radius: 999px;
+  -fx-effect: null;
+  -fx-text-fill: -vx-ivory;
+}
+.progress-bar-primary > .track {
+  -fx-background-color: -vx-sand;
+  -fx-background-radius: 999px;
+  -fx-effect: null;
+}
+
+/* ---- Text helpers ---- */
+.text-muted { -fx-text-fill: -vx-muted; -fx-fill: -vx-muted; }
+.text-primary { -fx-text-fill: -vx-cinnamon; -fx-fill: -vx-cinnamon; }
+.text-success { -fx-text-fill: -vx-sage-dark; -fx-fill: -vx-sage-dark; }
+.text-warning { -fx-text-fill: -vx-exam-fg; -fx-fill: -vx-exam-fg; }
+.text-danger { -fx-text-fill: -vx-rec; -fx-fill: -vx-rec; }
+
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  -fx-font-family: "Plus Jakarta Sans";
+  -fx-text-fill: -vx-ink;
+  -fx-fill: -vx-ink;
+}
+
+.h1 { -fx-font-size: 28px;
+  -fx-font-weight: normal; }
+.h1,
+.h1 > .text {
+  -fx-font-family: "Plus Jakarta Sans ExtraBold";
+}
+
+.h2 { -fx-font-size: 22px;
+  -fx-font-weight: normal; }
+.h2,
+.h2 > .text {
+  -fx-font-family: "Plus Jakarta Sans ExtraBold";
+}
+.h3 { -fx-font-size: 17px; -fx-font-weight: bold; }
+.h4 { -fx-font-size: 15px; -fx-font-weight: bold; }

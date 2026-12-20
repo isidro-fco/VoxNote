@@ -1,0 +1,68 @@
+/*
+ * VoxNote design tokens (ROADMAP §10.2). JavaFX "looked-up colors" defined on .root.
+ * Rule: every light surface is cream or ivory (ADR-012).
+ */
+.root {
+  /* Cat palette */
+  -vx-ginger: #E8A774;
+  -vx-tabby: #C9773F;
+  -vx-cinnamon: #A9541F;
+  -vx-cinnamon-dark: #8A4317;
+  -vx-ginger-light: #F0B07E;
+  -vx-chocolate: #43281A;
+  -vx-chocolate-2: #5C3B28;
+  -vx-ink: #2E1F16;
+  -vx-ink-2: #4A372B;
+  -vx-muted: #6E5848;
+  -vx-cream: #F8EEE2;
+  -vx-ivory: #FFFAF3;
+  -vx-peach: #FCE3C8;
+  -vx-sand: #E9D5C0;
+  -vx-sage: #B5C4A1;
+  -vx-sage-dark: #4F6A43;
+  -vx-nose: #D99A93;
+  -vx-rec: #E5675B;
+  -vx-exam-bg: #FEF3C7;
+  -vx-exam-fg: #92400E;
+
+  /* Subject colours */
+  -vx-subject-1: #F59E0B;
+  -vx-subject-2: #B5C4A1;
+  -vx-subject-3: #A78BFA;
+  -vx-subject-4: #F472B6;
+  -vx-subject-5: #60A5FA;
+  -vx-subject-6: #F87171;
+  -vx-subject-7: #34D399;
+  -vx-subject-8: #FBBF24;
+
+  /* Modena base colours mapped to the palette, so stock controls use the palette */
+  -fx-base: -vx-ivory;
+  -fx-background: -vx-cream;
+  -fx-control-inner-background: -vx-ivory;
+  -fx-control-inner-background-alt: -vx-cream;
+  -fx-accent: -vx-cinnamon;
+  -fx-focus-color: -vx-cinnamon;
+  -fx-faint-focus-color: rgba(169, 84, 31, 0.18);
+  -fx-selection-bar: -vx-peach;
+  -fx-selection-bar-non-focused: -vx-sand;
+  -fx-text-base-color: -vx-ink;
+  -fx-text-background-color: -vx-ink;
+  -fx-dark-text-color: -vx-ink;
+  -fx-mid-text-color: -vx-ink-2;
+  -fx-light-text-color: -vx-ivory;
+
+  -fx-font-family: "Plus Jakarta Sans";
+  -fx-font-size: 13px;
+  -fx-background-color: -vx-cream;
+  -fx-text-fill: -vx-ink;
+}
+
+/*
+ * BootstrapFX sets "* { -fx-font-family: sans-serif }" on every node, so the family is set
+ * explicitly here. Rules using a SemiBold/ExtraBold family also target their inner "> .text".
+ * Static font files register SemiBold/ExtraBold as their own families, so use
+ * "Plus Jakarta Sans SemiBold" / "Plus Jakarta Sans ExtraBold" instead of weights 600/800.
+ */
+* {
+  -fx-font-family: "Plus Jakarta Sans";
+}

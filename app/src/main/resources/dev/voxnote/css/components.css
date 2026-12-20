@@ -1,0 +1,161 @@
+/* VoxNote shared components (ROADMAP §10.6). */
+
+/* ---- Icons ---- */
+.icon > .icon-shape { -fx-fill: -vx-ink; }
+
+/* ---- Sidebar ---- */
+.sidebar {
+  -fx-background-color: -vx-chocolate;
+  -fx-padding: 20px 14px;
+  -fx-spacing: 6px;
+  -fx-min-width: 240px;
+  -fx-pref-width: 240px;
+  -fx-max-width: 240px;
+}
+.sidebar:compact {
+  -fx-padding: 20px 10px;
+  -fx-min-width: 72px;
+  -fx-pref-width: 72px;
+  -fx-max-width: 72px;
+  -fx-alignment: top-center;
+}
+.sidebar:overlay {
+  -fx-effect: dropshadow(gaussian, rgba(46, 31, 22, 0.35), 24, 0, 4, 0);
+}
+
+.brand {
+  -fx-spacing: 10px;
+  -fx-alignment: center-left;
+  -fx-padding: 0 4px 14px 4px;
+}
+.sidebar:compact .brand { -fx-alignment: center; -fx-padding: 0 0 14px 0; }
+
+.brand-vox,
+.brand-note {
+  -fx-font-size: 20px;
+  -fx-font-family: "Plus Jakarta Sans ExtraBold"; -fx-font-weight: normal;
+}
+.brand-vox { -fx-fill: -vx-ivory; }
+.brand-note { -fx-fill: -vx-ginger-light; }
+
+.new-transcription,
+.new-transcription:hover, .new-transcription:focused, .new-transcription:pressed {
+  -fx-background-color: -vx-ginger-light;
+  -fx-text-fill: -vx-chocolate;
+  -fx-border-color: transparent;
+  -fx-max-width: infinity;
+  -fx-alignment: center;
+  -fx-graphic-text-gap: 8px;
+}
+.new-transcription:hover { -fx-background-color: -vx-ginger; }
+.new-transcription .icon > .icon-shape { -fx-fill: -vx-chocolate; }
+
+.nav-item {
+  -fx-background-color: transparent;
+  -fx-background-radius: 10px;
+  -fx-text-fill: derive(-vx-sand, -6%);
+  -fx-font-size: 14px;
+  -fx-font-weight: normal;
+  -fx-padding: 9px 12px;
+  -fx-min-height: 40px;
+  -fx-max-width: infinity;
+  -fx-alignment: center-left;
+  -fx-graphic-text-gap: 12px;
+  -fx-cursor: hand;
+}
+.nav-item,
+.nav-item > .text {
+  -fx-font-family: "Plus Jakarta Sans SemiBold";
+}
+.nav-item .icon > .icon-shape { -fx-fill: derive(-vx-sand, -6%); }
+.nav-item:hover { -fx-background-color: rgba(255, 250, 243, 0.06); }
+.nav-item:selected {
+  -fx-background-color: -vx-chocolate-2;
+  -fx-text-fill: -vx-ivory;
+}
+.nav-item:selected .icon > .icon-shape { -fx-fill: -vx-ginger-light; }
+.nav-item:focused { -fx-border-color: -vx-ginger-light; -fx-border-radius: 10px; }
+.sidebar:compact .nav-item {
+  -fx-content-display: graphic-only;
+  -fx-alignment: center;
+  -fx-padding: 9px;
+}
+.sidebar:compact .new-transcription { -fx-content-display: graphic-only; -fx-padding: 10px; }
+
+.sidebar-section {
+  -fx-text-fill: derive(-vx-sand, -30%);
+  -fx-font-size: 11px;
+  -fx-font-weight: bold;
+  -fx-padding: 18px 12px 6px 12px;
+}
+
+.local-badge {
+  -fx-background-color: rgba(181, 196, 161, 0.12);
+  -fx-background-radius: 12px;
+  -fx-padding: 12px;
+  -fx-spacing: 10px;
+  -fx-alignment: center-left;
+}
+.local-badge .icon > .icon-shape { -fx-fill: -vx-sage; }
+
+.local-badge-text {
+  -fx-text-fill: -vx-sage;
+  -fx-font-size: 12px;
+  -fx-font-weight: normal;
+  -fx-wrap-text: true;
+}
+.local-badge-text,
+.local-badge-text > .text {
+  -fx-font-family: "Plus Jakarta Sans SemiBold";
+}
+.sidebar:compact .local-badge { -fx-alignment: center; -fx-padding: 10px; }
+
+/* ---- Top bar ---- */
+.topbar {
+  -fx-padding: 14px 24px;
+  -fx-spacing: 12px;
+  -fx-alignment: center-left;
+  -fx-min-height: 60px;
+}
+.menu-button-icon,
+.menu-button-icon:hover, .menu-button-icon:focused, .menu-button-icon:pressed {
+  -fx-padding: 8px;
+  -fx-min-width: 40px;
+  -fx-min-height: 40px;
+}
+.dev-breakpoint {
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 11px;
+  -fx-font-weight: bold;
+  -fx-text-fill: -vx-sage-dark;
+  -fx-background-color: -vx-ivory;
+  -fx-border-color: -vx-sand;
+  -fx-background-radius: 999px;
+  -fx-border-radius: 999px;
+  -fx-padding: 4px 10px;
+}
+
+/* ---- Overlay scrim (sidebar opened on narrow windows) ---- */
+.scrim { -fx-background-color: rgba(46, 31, 22, 0.40); }
+
+/* ---- Scroll panes ---- */
+.content-scroll, .content-scroll > .viewport {
+  -fx-background-color: -vx-cream;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+}
+
+/* ---- Timestamps ---- */
+.timestamp {
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 12px;
+  -fx-font-weight: bold;
+  -fx-text-fill: -vx-sage-dark;
+}
+
+/* ---- Uppercase labels ---- */
+.eyebrow {
+  -fx-font-size: 11px;
+  -fx-font-weight: bold;
+  -fx-text-fill: -vx-muted;
+}

@@ -1,0 +1,44 @@
+/* Per-screen styles (ROADMAP §10.5). */
+
+/* ---- Home (Phase 0 placeholder) ---- */
+.home { -fx-padding: 8px 24px 32px 24px; }
+.bp-xs .home, .bp-sm .home { -fx-padding: 4px 16px 24px 16px; }
+
+.home-title { -fx-font-size: 28px; -fx-font-weight: normal; -fx-text-fill: -vx-ink; }
+.home-title,
+.home-title > .text {
+  -fx-font-family: "Plus Jakarta Sans ExtraBold";
+}
+.bp-xs .home-title, .bp-sm .home-title { -fx-font-size: 24px; }
+.home-subtitle { -fx-font-size: 14px; -fx-text-fill: -vx-muted; -fx-wrap-text: true; }
+
+.drop-zone {
+  -fx-background-color: -vx-ivory;
+  -fx-border-color: -vx-tabby;
+  -fx-border-style: segments(8, 6);
+  -fx-border-width: 1.5px;
+  -fx-border-radius: 16px;
+  -fx-background-radius: 16px;
+  -fx-padding: 28px;
+  -fx-spacing: 10px;
+  -fx-alignment: center;
+  -fx-min-height: 200px;
+}
+.drop-zone .icon > .icon-shape { -fx-fill: -vx-cinnamon; }
+
+.record-card {
+  -fx-background-color: -vx-chocolate;
+  -fx-background-radius: 16px;
+  -fx-padding: 24px;
+  -fx-spacing: 10px;
+  -fx-min-height: 200px;
+}
+.record-card .card-title { -fx-text-fill: -vx-ivory; }
+.record-card .card-text { -fx-text-fill: derive(-vx-sand, -10%); }
+.record-button .icon > .icon-shape { -fx-fill: -vx-ivory; }
+
+.card-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -vx-ink; }
+.card-text { -fx-font-size: 13px; -fx-text-fill: -vx-muted; -fx-wrap-text: true; }
+
+.resume-card { -fx-spacing: 8px; -fx-padding: 18px; -fx-min-height: 120px; }
+.subject-dot { -fx-min-width: 10px; -fx-min-height: 10px; -fx-max-width: 10px; -fx-max-height: 10px; -fx-background-radius: 999px; }
