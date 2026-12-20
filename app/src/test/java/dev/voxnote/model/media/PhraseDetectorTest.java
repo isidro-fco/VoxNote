@@ -38,11 +38,18 @@ class PhraseDetectorTest {
     }
 
     List<Phrase> run(int partialEveryMs, boolean flush) {
+      return run(partialEveryMs, flush, 0);
+    }
+
+    List<Phrase> run(int partialEveryMs, boolean flush, int maxPhraseMs) {
       List<Phrase> out = new ArrayList<>();
       PhraseDetector d =
           new PhraseDetector(
               (start, s, complete) -> out.add(new Phrase(start, s.length * 1000L / RATE, complete)),
               partialEveryMs);
+      if (maxPhraseMs > 0) {
+        d.setLimits(maxPhraseMs, partialEveryMs);
+      }
       short[] chunk = new short[1600]; // fed in 100 ms pieces, like the capture loop
       int n = 0;
       for (short s : samples) {
@@ -77,6 +84,18 @@ class PhraseDetectorTest {
     assertThat(p.get(0).lengthMs()).isEqualTo(15_000);
     assertThat(p.get(1).startMs()).isBetween(15_500L, 16_100L);
     assertThat(p.get(1).lengthMs()).isBetween(6_000L, 7_500L);
+  }
+
+  @Test
+  void aSlowerEngineGetsShorterPhrasesCutAtShortPauses() {
+    // Limit 8 s: past 4.8 s a 300 ms pause is enough to close the phrase.
+    List<Phrase> p =
+        new Audio().silence(1).speech(5.5).silence(0.3).speech(4).silence(1.5).run(0, false, 8000);
+    assertThat(p).hasSize(2);
+    assertThat(p.get(0).lengthMs()).isBetween(5_500L, 6_300L);
+    // Without pauses the limit cuts it; never under 6 s whatever is asked.
+    List<Phrase> q = new Audio().silence(1).speech(14).silence(1.5).run(0, false, 3000);
+    assertThat(q.get(0).lengthMs()).isEqualTo(6_000);
   }
 
   @Test

@@ -32,13 +32,16 @@ public final class PhraseDetector {
   static final int END_SILENCE_FRAMES = 20; // 600 ms of silence closes it
   static final int LONG_SILENCE_FRAMES = 67; // 2 s: drop a too-short phrase
   static final int MIN_PHRASE_FRAMES = 67; // 2 s
-  static final int MAX_PHRASE_FRAMES = 500; // 15 s
+  static final int MAX_PHRASE_FRAMES = 500; // 15 s: the buffer, and the default limit
+  static final int MIN_LIMIT_FRAMES = 200; // 6 s: the shortest limit setLimits accepts
+  static final int SHORT_PAUSE_FRAMES = 8; // 240 ms: enough to cut a phrase past 60 % of the limit
   static final int MIN_SPEECH_FRAMES = 17; // 0.5 s of speech for a phrase to count
   static final double MARGIN_DB = 10;
   static final double ABSOLUTE_MIN_DB = -55;
 
   private final Listener listener;
-  private final int partialEveryFrames;
+  private volatile int partialEveryFrames;
+  private volatile int limitFrames = MAX_PHRASE_FRAMES;
 
   private final short[] frame = new short[FRAME];
   private int frameFill;
@@ -64,6 +67,20 @@ public final class PhraseDetector {
   public PhraseDetector(Listener listener, int partialEveryMs) {
     this.listener = listener;
     this.partialEveryFrames = partialEveryMs <= 0 ? Integer.MAX_VALUE : partialEveryMs / 30;
+  }
+
+  /**
+   * Adjusts to how fast the engine is (any thread): phrases are cut at {@code maxPhraseMs} (6–15 s)
+   * and partials sent every {@code partialEveryMs} (0 for none).
+   */
+  public void setLimits(int maxPhraseMs, int partialEveryMs) {
+    limitFrames = Math.clamp(maxPhraseMs / 30, MIN_LIMIT_FRAMES, MAX_PHRASE_FRAMES);
+    partialEveryFrames = partialEveryMs <= 0 ? Integer.MAX_VALUE : partialEveryMs / 30;
+  }
+
+  /** The current phrase limit in ms. */
+  public int maxPhraseMs() {
+    return limitFrames * 30;
   }
 
   /** The level of the last frame in dBFS, for a microphone meter. */
@@ -131,8 +148,14 @@ public final class PhraseDetector {
       silenceRun++;
     }
 
-    if (phraseFrames >= MAX_PHRASE_FRAMES) {
+    int limit = limitFrames;
+    if (phraseFrames >= limit) {
       emit(true);
+      reset();
+    } else if (phraseFrames >= limit * 6 / 10
+        && silenceRun >= SHORT_PAUSE_FRAMES
+        && speechFrames >= MIN_SPEECH_FRAMES) {
+      emit(true); // a long phrase ends at a shorter pause rather than mid-word at the limit
       reset();
     } else if (silenceRun >= END_SILENCE_FRAMES
         && phraseFrames >= MIN_PHRASE_FRAMES

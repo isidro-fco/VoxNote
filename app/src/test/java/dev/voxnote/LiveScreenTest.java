@@ -75,18 +75,20 @@ class LiveScreenTest {
     live.started(id, "Clase en vivo · 20 dic 2026, 10:32", "Cálculo diferencial", false);
     live.modelReady("Intel Core i3 (procesador)");
     live.tick(94_000, 0.62);
-    live.addSegment(
-        new Segment(1, id, 0, 2_000, 9_000, "Hoy vamos a ver la regla de la cadena.", false),
+    live.addPhrase(
+        java.util.List.of(
+            new Segment(1, id, 0, 2_000, 9_000, "Hoy vamos a ver la regla de la cadena.", false)),
         2_100);
-    live.addSegment(
-        new Segment(
-            2,
-            id,
-            1,
-            9_500,
-            21_000,
-            "Sirve para derivar funciones compuestas, como seno de x al cuadrado.",
-            false),
+    live.addPhrase(
+        java.util.List.of(
+            new Segment(
+                2,
+                id,
+                1,
+                9_500,
+                21_000,
+                "Sirve para derivar funciones compuestas, como seno de x al cuadrado.",
+                false)),
         2_400);
     live.setPartial("Primero identificamos la función de afuera");
     live.marked(2);

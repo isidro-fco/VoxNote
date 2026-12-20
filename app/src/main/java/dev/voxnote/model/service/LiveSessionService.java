@@ -58,6 +58,15 @@ public final class LiveSessionService {
   /** A partial update of the phrase in progress every 3 s keeps long phrases readable. */
   static final int PARTIAL_EVERY_MS = 3000;
 
+  /** The longest a phrase may take to transcribe, so its text arrives within ~3 s. */
+  static final double PHRASE_BUDGET_MS = 2_300;
+
+  /** Partials only when the engine has spare time: under 0.12 s per second of audio. */
+  static final double PARTIALS_BELOW = 0.12;
+
+  /** Before the first phrase: a processor running small (Fase 3 benchmark, RTF 0.25 short). */
+  static final double FIRST_GUESS = 0.25;
+
   /** Opens the microphone (a file in tests). */
   @FunctionalInterface
   public interface SourceFactory {
@@ -326,7 +335,25 @@ public final class LiveSessionService {
       this.source = source;
       this.settings = settings;
       this.raw = paths.media(lessonId).resolve("live.pcm");
-      this.detector = new PhraseDetector(this::onPhrase, PARTIAL_EVERY_MS);
+      this.detector = new PhraseDetector(this::onPhrase, 0);
+      applyLimits();
+    }
+
+    /** ms of work per ms of audio, smoothed over the last phrases. */
+    private double speed = FIRST_GUESS;
+
+    private boolean measured;
+
+    /** Fits the phrase length and the partials to the engine's speed (ROADMAP §9.4: ≤ 3 s). */
+    void adapt(double sample) {
+      speed = measured ? 0.7 * speed + 0.3 * sample : sample;
+      measured = true;
+      applyLimits();
+    }
+
+    private void applyLimits() {
+      int maxMs = (int) Math.clamp(PHRASE_BUDGET_MS / speed, 6_000, 15_000);
+      detector.setLimits(maxMs, speed < PARTIALS_BELOW ? PARTIAL_EVERY_MS : 0);
     }
 
     void begin() {
@@ -410,8 +437,13 @@ public final class LiveSessionService {
           paths.tmp().resolve("live-" + lessonId + "-" + chunkSeq.incrementAndGet() + ".wav");
       try {
         WavFiles.write(wav, samples, 0, samples.length);
+        long began = System.nanoTime();
         List<AsrClient.LiveSegment> result =
             asr.liveChunk(wav, startMs, complete, language).get(60, TimeUnit.SECONDS);
+        long audioMs = samples.length * 1000L / PcmSource.SAMPLE_RATE;
+        if (complete && audioMs > 0) {
+          adapt((System.nanoTime() - began) / 1e6 / audioMs);
+        }
         if (!complete) {
           state.setPartial(
               String.join(" ", result.stream().map(AsrClient.LiveSegment::text).toList()));
@@ -430,10 +462,11 @@ public final class LiveSessionService {
         }
         for (Segment seg : stored) {
           events.onSegment(seg);
-          state.addSegment(seg, delay);
         }
         if (stored.isEmpty()) {
           state.setPartial("");
+        } else {
+          state.addPhrase(stored, delay);
         }
       } catch (Exception e) {
         LOG.warn("Live phrase at {} ms failed: {}", startMs, e.toString());

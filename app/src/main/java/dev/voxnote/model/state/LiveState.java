@@ -31,6 +31,7 @@ public final class LiveState {
   private final IntegerProperty marks = new SimpleIntegerProperty(0);
   private final StringProperty deviceName = new SimpleStringProperty("");
   private final LongProperty delayMs = new SimpleLongProperty(-1);
+  private final ObservableList<Long> phraseDelays = FXCollections.observableArrayList();
   private final StringProperty message = new SimpleStringProperty("");
   private final BooleanProperty polishAvailable = new SimpleBooleanProperty(false);
 
@@ -52,6 +53,7 @@ public final class LiveState {
       marks.set(0);
       deviceName.set("");
       delayMs.set(-1);
+      phraseDelays.clear();
       message.set("");
       polishAvailable.set(canPolish);
       ready.set(false);
@@ -76,11 +78,13 @@ public final class LiveState {
     });
   }
 
-  public void addSegment(Segment s, long delay) {
+  /** The text of one phrase, {@code delay} ms after it ended. */
+  public void addPhrase(java.util.List<Segment> phrase, long delay) {
     fx.execute(() -> {
-      segments.add(s);
-      partial.set("");
       delayMs.set(delay);
+      phraseDelays.add(delay);
+      segments.addAll(phrase);
+      partial.set("");
     });
   }
 
@@ -173,6 +177,11 @@ public final class LiveState {
   /** Time from the end of the last phrase to its text on screen, or -1. */
   public LongProperty delayMsProperty() {
     return delayMs;
+  }
+
+  /** The delay of every phrase of this recording, in order (for measurements). */
+  public ObservableList<Long> phraseDelays() {
+    return phraseDelays;
   }
 
   public StringProperty messageProperty() {

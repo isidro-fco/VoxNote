@@ -69,6 +69,7 @@ tasks.test {
     val itModels = providers.systemProperty("voxnote.it.models").orElse("")
     systemProperty("voxnote.it.media", itMedia.get())
     systemProperty("voxnote.it.models", itModels.get())
+    systemProperty("voxnote.it.minutes", providers.systemProperty("voxnote.it.minutes").orElse("5").get())
     systemProperty(
         "voxnote.it.download", providers.systemProperty("voxnote.it.download").orElse("false").get())
     systemProperty(
