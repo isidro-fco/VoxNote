@@ -1,0 +1,146 @@
+package dev.voxnote.model.service;
+
+import dev.voxnote.model.AppPaths;
+import dev.voxnote.model.domain.Job;
+import dev.voxnote.model.domain.JobKind;
+import dev.voxnote.model.domain.Lesson;
+import dev.voxnote.model.domain.LessonStatus;
+import dev.voxnote.model.jobs.JobContext;
+import dev.voxnote.model.jobs.JobQueue;
+import dev.voxnote.model.jobs.JobRunner;
+import dev.voxnote.model.media.FfmpegService;
+import dev.voxnote.model.repository.LessonRepository;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Imports audio and video files: creates the lessons and queues their work (ROADMAP §9.2). Also
+ * runs PREPARE_AUDIO jobs: ffmpeg makes the WAV for the engine and the playback copy, then the
+ * transcription is queued.
+ */
+public final class ImportService implements JobRunner {
+
+  /**
+   * Import options.
+   *
+   * @param language ISO 639-1 code, or null to detect it
+   */
+  public record Options(String language) {}
+
+  /** The outcome of an import: lessons queued and files skipped with the reason. */
+  public record Result(List<Lesson> queued, List<String> skipped) {}
+
+  private final LessonRepository lessons;
+  private final JobQueue queue;
+  private final FfmpegService ffmpeg;
+  private final AppPaths paths;
+  private final LessonEvents events;
+
+  public ImportService(
+      LessonRepository lessons,
+      JobQueue queue,
+      FfmpegService ffmpeg,
+      AppPaths paths,
+      LessonEvents events) {
+    this.lessons = lessons;
+    this.queue = queue;
+    this.ffmpeg = ffmpeg;
+    this.paths = paths;
+    this.events = events;
+  }
+
+  /** Creates one lesson per supported file and queues it; files are processed in this order. */
+  public Result importFiles(List<Path> files, long subjectId, Options options) {
+    List<Lesson> queued = new ArrayList<>();
+    List<String> skipped = new ArrayList<>();
+    for (Path file : files) {
+      if (!Files.isRegularFile(file)) {
+        skipped.add(file.getFileName() + ": no se encontró el archivo");
+        continue;
+      }
+      if (!FfmpegService.isSupported(file)) {
+        skipped.add(file.getFileName() + ": formato no soportado");
+        continue;
+      }
+      Lesson lesson =
+          lessons.create(
+              new LessonRepository.NewLesson(
+                  subjectId, titleOf(file), file.toAbsolutePath().toString(), options.language()));
+      queue.submit(lesson.id(), JobKind.PREPARE_AUDIO);
+      events.onLessonChanged(lesson);
+      queued.add(lesson);
+    }
+    return new Result(queued, skipped);
+  }
+
+  /** "clase_10-normalizacion.mp4" → "clase 10 normalizacion". */
+  static String titleOf(Path file) {
+    String name = file.getFileName().toString();
+    int dot = name.lastIndexOf('.');
+    String base = dot > 0 ? name.substring(0, dot) : name;
+    String title = base.replace('_', ' ').replaceAll("\\s+", " ").strip();
+    return title.isEmpty() ? "Clase sin título" : title;
+  }
+
+  /** The temporary WAV the engine reads for a lesson. */
+  public Path wavFor(long lessonId) {
+    return paths.tmp().resolve("lesson-" + lessonId + ".wav");
+  }
+
+  @Override
+  public void run(Job job, JobContext context) throws Exception {
+    long lessonId = Objects.requireNonNull(job.lessonId(), "lessonId");
+    Lesson lesson = lessons.findById(lessonId).orElse(null);
+    if (lesson == null) {
+      return; // deleted while queued
+    }
+    setStatus(lessonId, LessonStatus.PREPARING);
+    try {
+      Path source = Path.of(lesson.sourcePath());
+      Path playback = paths.media(lessonId).resolve("audio.m4a");
+      FfmpegService.Prepared prepared =
+          ffmpeg.prepare(
+              source,
+              wavFor(lessonId),
+              playback,
+              r -> {
+                context.progress(r);
+                events.onProgress(lessonId, r);
+              },
+              context::isCancelled);
+      lessons.updateAudio(lessonId, playback.toString(), "", prepared.durationMs());
+    } catch (java.util.concurrent.CancellationException e) {
+      setStatus(lessonId, LessonStatus.CANCELED);
+      throw e;
+    } catch (Exception e) {
+      setStatus(lessonId, LessonStatus.FAILED);
+      events.onFailed(lessonId, e.getMessage());
+      throw e;
+    }
+    setStatus(lessonId, LessonStatus.QUEUED);
+    queue.submit(lessonId, JobKind.TRANSCRIBE);
+  }
+
+  /** Removes a lesson's media folder and temporary WAV. */
+  public void deleteFiles(long lessonId) throws IOException {
+    Files.deleteIfExists(wavFor(lessonId));
+    Path dir = paths.media(lessonId);
+    if (Files.isDirectory(dir)) {
+      try (var files = Files.list(dir)) {
+        for (Path f : files.toList()) {
+          Files.deleteIfExists(f);
+        }
+      }
+      Files.deleteIfExists(dir);
+    }
+  }
+
+  private void setStatus(long lessonId, LessonStatus status) {
+    lessons.updateStatus(lessonId, status);
+    lessons.findById(lessonId).ifPresent(events::onLessonChanged);
+  }
+}
