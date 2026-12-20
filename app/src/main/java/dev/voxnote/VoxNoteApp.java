@@ -17,6 +17,14 @@ public final class VoxNoteApp extends Application {
   static final double DEFAULT_WIDTH = 1280;
   static final double DEFAULT_HEIGHT = 800;
 
+  static {
+    // Before any logger exists: logback.xml writes to <data folder>/logs.
+    if (System.getProperty("voxnote.logs") == null) {
+      System.setProperty(
+          "voxnote.logs", dev.voxnote.model.AppPaths.detect().logs().toAbsolutePath().toString());
+    }
+  }
+
   private AppContext context;
 
   @Override
