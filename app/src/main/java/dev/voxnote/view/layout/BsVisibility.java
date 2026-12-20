@@ -70,9 +70,17 @@ public final class BsVisibility {
     return true;
   }
 
-  /** Applies the rules to {@code root} and all its descendants. */
+  /**
+   * Applies the rules to {@code root} and all its descendants, including the content of scroll
+   * panes whose skin is not created yet.
+   */
   public static void applyTree(Node root, Breakpoint bp) {
     apply(root, bp);
+    if (root instanceof javafx.scene.control.ScrollPane scroll
+        && scroll.getSkin() == null
+        && scroll.getContent() != null) {
+      applyTree(scroll.getContent(), bp);
+    }
     if (root instanceof Parent parent) {
       for (Node child : parent.getChildrenUnmodifiable()) {
         applyTree(child, bp);
