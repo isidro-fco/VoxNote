@@ -130,6 +130,8 @@ public final class AppContext implements AutoCloseable {
   /** Replaced by UI tests, where no dialog can be shown. */
   private SettingsController.Confirmer confirmer = ConfirmDialog::ask;
 
+  private SettingsController.FolderChooser folderChooser;
+
   private boolean started;
 
   private AppContext(
@@ -327,13 +329,19 @@ public final class AppContext implements AutoCloseable {
         LiveController.class, () -> new LiveController(liveState, live, app, navigator));
     controllers.put(
         SettingsController.class,
-        () ->
-            new SettingsController(
-                modelsState,
-                models,
-                app,
-                (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok),
-                paths));
+        () -> {
+          SettingsController c =
+              new SettingsController(
+                  modelsState,
+                  models,
+                  app,
+                  (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok),
+                  new dev.voxnote.model.service.DataFolderService(paths));
+          if (folderChooser != null) {
+            c.setFolderChooser(folderChooser);
+          }
+          return c;
+        });
     controllers.put(
         LessonController.class,
         () ->
@@ -351,15 +359,25 @@ public final class AppContext implements AutoCloseable {
 
   /** The app's real context, with its data under {@link AppPaths#detect()}. */
   public static AppContext create() {
-    AppPaths paths = AppPaths.detect();
-    LOG.info("Data folder: {}", paths.root());
-    return new AppContext(
-        paths,
-        Database.open(paths.database(), Clock.systemUTC()),
-        new FxAudioPlayer(),
-        new HttpDownloader("VoxNote"),
-        null);
+    // A data folder move asked for in Configuración runs now, before the database opens.
+    dev.voxnote.model.DataFolder.Outcome moved =
+        dev.voxnote.model.DataFolder.applyPending(AppPaths.detect());
+    AppPaths paths = moved.paths();
+    dev.voxnote.model.DataFolder.removeLegacyTemp(paths);
+    LOG.info("Data folder: {} (cache {}, logs {})", paths.root(), paths.cache(), paths.logs());
+    AppContext ctx =
+        new AppContext(
+            paths,
+            Database.open(paths.database(), Clock.systemUTC()),
+            new FxAudioPlayer(),
+            new HttpDownloader("VoxNote"),
+            null);
+    moved.message().ifPresent(ctx.startMessages::add);
+    return ctx;
   }
+
+  /** Told to the user once the window is up (for example, the result of a folder move). */
+  private final List<String> startMessages = new java.util.ArrayList<>();
 
   /** A context with an empty in-memory database, for UI tests. */
   public static AppContext inMemory(Path dataDir, AudioPlayer player) {
@@ -388,6 +406,7 @@ public final class AppContext implements AutoCloseable {
       return;
     }
     started = true;
+    startMessages.forEach(app::toast);
     live.recover(); // a recording cut by a crash keeps its audio
     home.reload();
     models.refresh();
@@ -483,6 +502,11 @@ public final class AppContext implements AutoCloseable {
   /** Replaces the microphone, for tests. */
   void setMicSource(LiveSessionService.SourceFactory source) {
     this.micSource = source;
+  }
+
+  /** For tests: replaces the folder dialog of Configuración. */
+  void setFolderChooser(SettingsController.FolderChooser chooser) {
+    this.folderChooser = chooser;
   }
 
   void setConfirmer(SettingsController.Confirmer confirmer) {

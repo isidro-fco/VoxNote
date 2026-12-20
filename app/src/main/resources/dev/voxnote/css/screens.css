@@ -368,3 +368,4 @@
 .setup-notice { -fx-alignment: center-left; -fx-spacing: 12px; }
 .setup-notice .btn { -fx-min-width: 112px; }
 .setup-notice .btn-primary .text { -fx-fill: -vx-ivory; }
+.move-pending { -fx-font-size: 12px; -fx-text-fill: -vx-cinnamon; -fx-wrap-text: true; }

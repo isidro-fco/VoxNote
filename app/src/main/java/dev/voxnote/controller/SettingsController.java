@@ -83,9 +83,28 @@ public final class SettingsController {
     {"Ctrl+R", "Grabar en vivo"},
   };
 
-  private final dev.voxnote.model.AppPaths paths;
+  private final dev.voxnote.model.service.DataFolderService folders;
+
+  /** Picks a folder; replaced in tests. */
+  public interface FolderChooser {
+    java.util.Optional<java.nio.file.Path> choose(
+        javafx.stage.Window owner, java.nio.file.Path initial);
+  }
+
+  private FolderChooser folderChooser =
+      (owner, initial) -> {
+        javafx.stage.DirectoryChooser chooser = new javafx.stage.DirectoryChooser();
+        chooser.setTitle("Elige dónde guardar tus clases y modelos");
+        java.io.File parent = initial.toFile().getParentFile();
+        if (parent != null && parent.isDirectory()) {
+          chooser.setInitialDirectory(parent);
+        }
+        return java.util.Optional.ofNullable(chooser.showDialog(owner)).map(java.io.File::toPath);
+      };
 
   @FXML private Label dataFolder;
+  @FXML private Label movePending;
+  @FXML private Button cancelMoveButton;
   @FXML private Label dataUsage;
   @FXML private VBox shortcutList;
   @FXML private Label aboutTitle;
@@ -96,8 +115,8 @@ public final class SettingsController {
       ModelService service,
       AppState app,
       Confirmer confirmer,
-      dev.voxnote.model.AppPaths paths) {
-    this.paths = paths;
+      dev.voxnote.model.service.DataFolderService folders) {
+    this.folders = folders;
     this.state = state;
     this.service = service;
     this.app = app;
@@ -105,7 +124,8 @@ public final class SettingsController {
   }
 
   private void bindAbout() {
-    dataFolder.setText(paths.root().toAbsolutePath().toString());
+    dataFolder.setText(folders.current().toString());
+    showPendingMove();
     for (String[] s : SHORTCUTS) {
       Label key = new Label(s[0]);
       key.getStyleClass().add("kbd");
@@ -129,7 +149,7 @@ public final class SettingsController {
     Thread.ofVirtual()
         .name("voxnote-usage")
         .start(() -> {
-          dev.voxnote.model.AppInfo.Usage u = dev.voxnote.model.AppInfo.usage(paths);
+          dev.voxnote.model.AppInfo.Usage u = folders.usage();
           String text =
               "Modelos: "
                   + dev.voxnote.model.DiskSpace.human(u.models())
@@ -141,17 +161,58 @@ public final class SettingsController {
 
   @FXML
   private void onOpenDataFolder() {
-    java.io.File folder = paths.root().toFile();
     Thread.ofVirtual()
         .name("voxnote-open-folder")
         .start(() -> {
           try {
-            java.nio.file.Files.createDirectories(folder.toPath());
-            java.awt.Desktop.getDesktop().open(folder);
+            folders.openInFileManager();
           } catch (Exception e) {
-            app.toast("No se pudo abrir la carpeta: " + folder);
+            app.toast("No se pudo abrir la carpeta: " + folders.current());
           }
         });
+  }
+
+  @FXML
+  private void onChangeDataFolder() {
+    javafx.stage.Window owner =
+        dataFolder.getScene() == null ? null : dataFolder.getScene().getWindow();
+    folderChooser
+        .choose(owner, folders.current())
+        .ifPresent(chosen -> {
+          try {
+            java.nio.file.Path target = folders.requestMove(chosen);
+            showPendingMove();
+            app.toast("Listo: cierra VoxNote y ábrelo de nuevo para mover tus datos a " + target);
+          } catch (dev.voxnote.model.DataFolder.RejectedException e) {
+            app.toast(e.getMessage());
+          }
+        });
+  }
+
+  @FXML
+  private void onCancelMove() {
+    try {
+      folders.cancelMove();
+      app.toast("Tus datos se quedan donde están.");
+    } catch (java.io.IOException e) {
+      app.toast("No se pudo cancelar el cambio: " + e.getMessage());
+    }
+    showPendingMove();
+  }
+
+  private void showPendingMove() {
+    java.util.Optional<java.nio.file.Path> pending = folders.pending();
+    movePending.setText(
+        pending.map(p -> "Se moverán a " + p + " la próxima vez que abras VoxNote.").orElse(""));
+    movePending.setVisible(pending.isPresent());
+    movePending.setManaged(pending.isPresent());
+    cancelMoveButton.setVisible(pending.isPresent());
+    cancelMoveButton.setManaged(pending.isPresent());
+  }
+
+  /** For tests: replaces the folder dialog. */
+  public void setFolderChooser(FolderChooser chooser) {
+    this.folderChooser = chooser;
   }
 
   @FXML

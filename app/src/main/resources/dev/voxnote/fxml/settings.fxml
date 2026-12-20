@@ -8,6 +8,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.VBox?>
 <?import dev.voxnote.view.control.Icon?>
 <?import dev.voxnote.view.control.TierCard?>
@@ -106,10 +107,17 @@
           <Label styleClass="card-title" text="Carpeta de datos"/>
           <Label fx:id="dataFolder" styleClass="tier-details, mono-path" wrapText="true"/>
           <Label fx:id="dataUsage" styleClass="card-text" wrapText="true"/>
-          <HBox spacing="8">
+          <Label fx:id="movePending" styleClass="move-pending" wrapText="true"
+                 visible="false" managed="false"/>
+          <FlowPane hgap="8" vgap="8">
             <Button styleClass="btn, btn-default, btn-sm" text="Abrir carpeta"
                     onAction="#onOpenDataFolder"/>
-          </HBox>
+            <Button fx:id="changeFolderButton" styleClass="btn, btn-default, btn-sm"
+                    text="Cambiar carpeta…" onAction="#onChangeDataFolder"/>
+            <Button fx:id="cancelMoveButton" styleClass="btn, btn-default, btn-sm"
+                    text="Cancelar cambio" onAction="#onCancelMove"
+                    visible="false" managed="false"/>
+          </FlowPane>
         </VBox>
       </BsCol>
       <BsCol xs="12" lg="6">

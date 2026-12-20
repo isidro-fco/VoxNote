@@ -227,4 +227,36 @@ class SettingsScreenTest {
             o.ctx().modelsState().entries().values().stream()
                 .anyMatch(e -> e.info().id().startsWith("qwen") && !e.installed()));
   }
+
+  @Test
+  void changingTheDataFolderIsRecordedForTheNextStartAndCanBeCancelled() throws Exception {
+    java.nio.file.Path target =
+        java.nio.file.Files.createTempDirectory("voxnote-move").resolve("nueva");
+    Open o =
+        Fx.call(() -> {
+          AppContext ctx = DemoData.filled();
+          ctx.setFolderChooser((owner, initial) -> java.util.Optional.of(target));
+          try {
+            Scene scene = VoxNoteApp.createMainScene(ctx, 1300, 800);
+            ctx.navigator().open(Navigator.Screen.SETTINGS);
+            Open open = new Open(ctx, scene, new ArrayList<>());
+            open.layout();
+            return open;
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+    Fx.run(() -> {
+      assertThat(o.find("#movePending").isVisible()).isFalse();
+      ((javafx.scene.control.Button) o.find("#changeFolderButton")).fire();
+      o.layout();
+      assertThat(((Label) o.find("#movePending")).getText())
+          .isEqualTo("Se moverán a " + target + " la próxima vez que abras VoxNote.");
+      assertThat(o.find("#cancelMoveButton").isVisible()).isTrue();
+      assertThat(o.ctx().app().toastProperty().get()).contains("cierra VoxNote");
+      ((javafx.scene.control.Button) o.find("#cancelMoveButton")).fire();
+      assertThat(o.find("#movePending").isVisible()).isFalse();
+    });
+    assertThat(dev.voxnote.model.DataFolder.pending(Fx.call(() -> o.ctx().paths()))).isEmpty();
+  }
 }
