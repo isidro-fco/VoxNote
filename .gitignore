@@ -33,3 +33,6 @@ models/
 *.mp3
 *.wav
 !tools/fixtures/**
+
+# WER fixtures (downloaded by tools/fixtures/fetch.py)
+tools/fixtures/cache/

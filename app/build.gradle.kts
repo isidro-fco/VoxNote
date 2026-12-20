@@ -69,8 +69,13 @@ tasks.test {
     val itModels = providers.systemProperty("voxnote.it.models").orElse("")
     systemProperty("voxnote.it.media", itMedia.get())
     systemProperty("voxnote.it.models", itModels.get())
+    systemProperty(
+        "voxnote.it.fixtures", providers.systemProperty("voxnote.it.fixtures").orElse("false").get())
     timeout = if (itMedia.get().isBlank()) Duration.ofMinutes(5) else Duration.ofMinutes(40)
-    testLogging { if (itMedia.get().isNotBlank()) showStandardStreams = true }
+    testLogging {
+        showStandardStreams =
+            itMedia.get().isNotBlank() || providers.systemProperty("voxnote.it.fixtures").isPresent
+    }
     // Contract tests read the schemas from the repository root.
     systemProperty("voxnote.contracts", rootProject.file("contracts").absolutePath)
     inputs.dir(rootProject.file("contracts")).withPropertyName("contracts")

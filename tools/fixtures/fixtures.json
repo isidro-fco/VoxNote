@@ -1,0 +1,35 @@
+{
+  "description": "Spanish speech fixtures for WER. Audio and reference text are downloaded by fetch.py into cache/ (git-ignored): the references are not redistributed here.",
+  "fixtures": [
+    {
+      "id": "esopo-005-aguila-flecha",
+      "title": "El águila y la flecha (Fábulas de Esopo, LibriVox)",
+      "license": "Public domain (LibriVox)",
+      "audio_url": "https://www.archive.org/download/fabulas_esopo_01_librivox/fabula_01_005_esopo_64kb.mp3",
+      "audio_sha256": "b58b761445db815171b2f16d503be55bdebd5964a38725bbf5415218f2b52819",
+      "start_ms": 17000,
+      "end_ms": 62000,
+      "reference_url": "https://web.archive.org/web/2008/http://www.edyd.com/Fabulas/Esopo/E5AguilaFlecha.htm"
+    },
+    {
+      "id": "esopo-006-aguila-gallos",
+      "title": "El águila y los gallos (Fábulas de Esopo, LibriVox)",
+      "license": "Public domain (LibriVox)",
+      "audio_url": "https://www.archive.org/download/fabulas_esopo_01_librivox/fabula_01_006_esopo_64kb.mp3",
+      "audio_sha256": "67799d5f4d9cac959eb3c8b0754b38fb3343d51a02e63f9d56817b32e9dd70a7",
+      "start_ms": 18000,
+      "end_ms": 76000,
+      "reference_url": "https://web.archive.org/web/2008/http://www.edyd.com/Fabulas/Esopo/E6Aguila2Gallos.htm"
+    },
+    {
+      "id": "esopo-012-zorra-uvas",
+      "title": "La zorra y las uvas (Fábulas de Esopo, LibriVox)",
+      "license": "Public domain (LibriVox)",
+      "audio_url": "https://www.archive.org/download/fabulas_esopo_01_librivox/fabula_01_012_esopo_64kb.mp3",
+      "audio_sha256": "5f2490583cbd131a33293caab38236d1817c5b454b3aceabf70b94420a3ca7f5",
+      "start_ms": 16000,
+      "end_ms": 43000,
+      "reference_url": "https://web.archive.org/web/2008/http://www.edyd.com/Fabulas/Esopo/E12ZorraUvas.htm"
+    }
+  ]
+}
