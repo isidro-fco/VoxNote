@@ -165,3 +165,108 @@
 .subject-item { -fx-alignment: center-left; -fx-padding: 6px 12px; -fx-background-radius: 10px; }
 .subject-item:hover { -fx-background-color: -vx-chocolate-2; }
 .subject-item-name { -fx-text-fill: -vx-sand; -fx-font-size: 13px; }
+
+.subject-count {
+  -fx-text-fill: derive(-vx-sand, -30%);
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 11px;
+}
+.subject-item { -fx-spacing: 10px; }
+
+/* ---- Toast (ROADMAP §10.6) ---- */
+.toast {
+  -fx-background-color: -vx-chocolate;
+  -fx-background-radius: 999px;
+  -fx-padding: 10px 18px;
+  -fx-spacing: 10px;
+  -fx-alignment: center-left;
+  -fx-effect: dropshadow(gaussian, rgba(46, 31, 22, 0.30), 18, 0, 0, 4);
+}
+.toast .icon > .icon-shape { -fx-fill: -vx-ginger-light; }
+.toast-text { -fx-text-fill: -vx-ivory; -fx-font-size: 13px; }
+.toast-text, .toast-text > .text { -fx-font-family: "Plus Jakarta Sans SemiBold"; }
+
+/* ---- Icon-only buttons ---- */
+.icon-button,
+.icon-button:hover, .icon-button:focused, .icon-button:pressed {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-padding: 8px;
+  -fx-min-width: 36px;
+  -fx-min-height: 36px;
+}
+.icon-button:hover { -fx-background-color: -vx-cream; }
+.icon-button .icon > .icon-shape { -fx-fill: -vx-muted; }
+
+/* ---- Waveform ---- */
+.waveform {
+  -vx-played-fill: -vx-tabby;
+  -vx-pending-fill: -vx-sand;
+  -fx-cursor: hand;
+  -fx-padding: 4px 0;
+}
+.waveform:focused {
+  -fx-border-color: -vx-cinnamon;
+  -fx-border-radius: 6px;
+}
+
+/* ---- Exam tag ---- */
+.exam-tag {
+  -fx-background-color: -vx-exam-bg;
+  -fx-text-fill: -vx-exam-fg;
+  -fx-background-radius: 6px;
+  -fx-padding: 2px 8px;
+  -fx-font-size: 11px;
+}
+.exam-tag, .exam-tag > .text { -fx-font-family: "Plus Jakarta Sans SemiBold"; }
+
+/* ---- Transcript (ROADMAP §10.6) ---- */
+.transcript-list {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+}
+.transcript-list > .virtual-flow > .clipped-container > .sheet > .list-cell {
+  -fx-background-color: transparent;
+  -fx-padding: 10px 8px 10px 12px;
+  -fx-background-radius: 10px;
+  -fx-cursor: hand;
+}
+.transcript-list > .virtual-flow > .clipped-container > .sheet > .transcript-cell:filled:hover {
+  -fx-background-color: -vx-cream;
+}
+.transcript-list > .virtual-flow > .clipped-container > .sheet > .transcript-cell:active,
+.transcript-list > .virtual-flow > .clipped-container > .sheet > .transcript-cell:active:hover,
+.transcript-list > .virtual-flow > .clipped-container > .sheet > .transcript-cell:active:selected {
+  -fx-background-color: -vx-peach;
+}
+.transcript-cell:active .timestamp { -fx-text-fill: -vx-cinnamon-dark; }
+.transcript-cell:marked .mark-button .icon > .icon-shape { -fx-fill: -vx-tabby; }
+.transcript-cell:exam .mark-button .icon > .icon-shape { -fx-fill: -vx-exam-fg; }
+.transcript-text {
+  -fx-font-size: 15px;
+  -fx-text-fill: -vx-ink-2;
+  -fx-line-spacing: 6px;
+}
+.transcript-cell:active .transcript-text { -fx-text-fill: -vx-ink; }
+.transcript-cell:edited .timestamp { -fx-underline: true; }
+.transcript-editor { -fx-font-size: 15px; }
+
+/* Notes and bookmarks */
+.study-list {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+}
+.study-list .list-cell {
+  -fx-background-color: transparent;
+  -fx-padding: 8px 4px;
+  -fx-cursor: hand;
+}
+.study-list .list-cell:filled { -fx-border-color: transparent transparent -vx-sand transparent; }
+.study-list .list-cell:filled:hover { -fx-background-color: -vx-cream; }
+.timed-text { -fx-font-size: 13px; -fx-text-fill: -vx-ink-2; }
+
+/* Menu buttons styled as Bootstrap buttons keep the button height */
+.menu-button.btn { -fx-padding: 4px 8px; }
+.menu-button.btn-sm { -fx-padding: 1px 4px; }

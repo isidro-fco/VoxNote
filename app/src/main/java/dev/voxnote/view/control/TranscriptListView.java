@@ -1,0 +1,92 @@
+package dev.voxnote.view.control;
+
+import dev.voxnote.model.domain.Bookmark;
+import dev.voxnote.model.domain.BookmarkTag;
+import dev.voxnote.model.domain.Segment;
+import java.util.Optional;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import javafx.beans.property.LongProperty;
+import javafx.beans.property.SimpleLongProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
+import javafx.scene.control.ListView;
+
+/**
+ * The transcript (ROADMAP §10.6): a virtualized list of {@link TranscriptCell}s, so thousands of
+ * paragraphs scroll without lag. It shows which paragraph is playing and which are marked; what the
+ * user does goes to the handlers set by the controller.
+ */
+public final class TranscriptListView extends ListView<Segment> {
+
+  private final LongProperty activeSegmentId = new SimpleLongProperty(this, "activeSegmentId", -1);
+  private final ObservableList<Bookmark> bookmarks = FXCollections.observableArrayList();
+  private Consumer<Segment> onSeek = s -> {};
+  private Consumer<Segment> onToggleBookmark = s -> {};
+  private BiPredicate<Segment, String> onEdit = (s, t) -> false;
+
+  public TranscriptListView() {
+    getStyleClass().add("transcript-list");
+    setCellFactory(list -> new TranscriptCell(this));
+    bookmarks.addListener((ListChangeListener<Bookmark>) c -> refresh());
+    setAccessibleText("Transcripción");
+  }
+
+  public LongProperty activeSegmentIdProperty() {
+    return activeSegmentId;
+  }
+
+  /** The lesson's bookmarks; bind with {@code Bindings.bindContent}. */
+  public ObservableList<Bookmark> getBookmarks() {
+    return bookmarks;
+  }
+
+  public Optional<Bookmark> bookmarkOf(Segment s) {
+    return bookmarks.stream()
+        .filter(b -> b.segmentId() != null && b.segmentId() == s.id())
+        .findFirst();
+  }
+
+  public boolean isExam(Segment s) {
+    return bookmarkOf(s).map(b -> b.tag() == BookmarkTag.EXAM).orElse(false);
+  }
+
+  /** Click on a paragraph. */
+  public void setOnSeek(Consumer<Segment> handler) {
+    onSeek = handler;
+  }
+
+  /** Click on a paragraph's bookmark button. */
+  public void setOnToggleBookmark(Consumer<Segment> handler) {
+    onToggleBookmark = handler;
+  }
+
+  /** A corrected text; return false to keep editing (e.g. it was empty). */
+  public void setOnEdit(BiPredicate<Segment, String> handler) {
+    onEdit = handler;
+  }
+
+  void seek(Segment s) {
+    onSeek.accept(s);
+  }
+
+  void toggleBookmark(Segment s) {
+    onToggleBookmark.accept(s);
+  }
+
+  boolean edit(Segment s, String text) {
+    return onEdit.test(s, text);
+  }
+
+  /** Scrolls so the active paragraph is the second one shown, if it is in the list. */
+  public void scrollToActive() {
+    long id = activeSegmentId.get();
+    for (int i = 0; i < getItems().size(); i++) {
+      if (getItems().get(i).id() == id) {
+        scrollTo(Math.max(0, i - 1));
+        return;
+      }
+    }
+  }
+}

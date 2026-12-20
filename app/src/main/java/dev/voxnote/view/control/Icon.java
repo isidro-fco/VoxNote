@@ -32,7 +32,20 @@ public class Icon extends StackPane {
         "M9 3h6v9a3 3 0 0 1-6 0zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1"
             + " 5 11z"),
     LOCK("M7 10V8a5 5 0 0 1 10 0v2h2v11H5V10zm2 0h6V8a3 3 0 0 0-6 0z"),
-    FOLDER("M3 5h7l2 2h9v12H3z");
+    FOLDER("M3 5h7l2 2h9v12H3z"),
+    PLAY("M7 4v16l13-8z"),
+    PAUSE("M6 4h4v16H6zm8 0h4v16h-4z"),
+    BACK("M11 6v12l-8-6zm9 0v12l-8-6z"),
+    FORWARD("M4 6v12l8-6zm9 0v12l8-6z"),
+    BOOKMARK_OUTLINE("M6 3h12v18l-6-5-6 5zm2 2v11.7l4-3.3 4 3.3V5z"),
+    NOTE("M5 3h10l4 4v14H5zm2 2v14h10V8h-3V5zm2 6h6v2H9zm0 4h6v2H9z"),
+    TRASH("M9 3h6v2h5v2H4V5h5zM6 9h12l-1 12H7zm4 2v8h1v-8zm3 0v8h1v-8z"),
+    EXPORT("M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM4 19h16v2H4z"),
+    CHEVRON_RIGHT("M9 5l7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"),
+    MORE(
+        "M5 10a2 2 0 1 1 0 4a2 2 0 1 1 0-4zm7 0a2 2 0 1 1 0 4a2 2 0 1 1 0-4zm7 0a2 2 0 1 1 0 4a2 2 0 1 1 0-4z"),
+    CHECK("M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"),
+    REVIEW("M4 5h16v12H8l-4 4zm4 4v2h8V9zm0 4v2h5v-2z");
 
     private final String path;
 
