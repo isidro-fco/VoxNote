@@ -45,6 +45,12 @@ public final class ModelService {
   private static final List<PrecisionTier> FALLBACK_ORDER =
       List.of(PrecisionTier.BALANCED, PrecisionTier.FAST, PrecisionTier.MAX);
 
+  /**
+   * Greedy decoding (beam 1): in the Phase 3 benchmark beam 5 cost 7–95 % more time with no better
+   * WER on small and large-v3-turbo (ADR-014).
+   */
+  static final int BEAM_SIZE = 1;
+
   /** Progress updates are coalesced to this step so the UI thread is not flooded. */
   private static final double STEP = 0.005;
 
@@ -254,7 +260,7 @@ public final class ModelService {
             deviceMode().asrPreference(),
             threads(),
             vad,
-            5,
+            BEAM_SIZE,
             0);
       }
     }

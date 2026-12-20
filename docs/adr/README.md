@@ -17,3 +17,4 @@ Cada ADR documenta contexto, decisión, alternativas y consecuencias. Cambiar un
 | [011](011-solo-audio-en-v1.md) | En la v1 se reproduce solo audio; video sincronizado al backlog | Aceptada |
 | [012](012-sin-blanco-puro-paleta-del-gato.md) | Sin blanco puro en la interfaz; paleta del gato como tokens CSS | Aceptada |
 | [013](013-bootstrap-obligatorio.md) | Bootstrap obligatorio: BootstrapFX + cuadrícula propia de 12 columnas | Aceptada |
+| [014](014-ajustes-asr-fase-3.md) | Ajustes de transcripción tras el benchmark de la Fase 3: beam 1, VAD activado, hilos min(6, P + E/2) | Aceptada (provisional) |
