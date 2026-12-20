@@ -60,6 +60,8 @@
               <Label fx:id="shownTitle" styleClass="card-title" wrapText="true"/>
               <Label fx:id="shownStatus" styleClass="transcript-status"/>
             </VBox>
+            <Button fx:id="openShownButton" styleClass="btn, btn-default, btn-sm" text="Abrir clase"
+                    onAction="#onOpenShown"/>
             <Button fx:id="resumeButton" styleClass="btn, btn-default, btn-sm" text="Continuar"
                     onAction="#onResume">
               <tooltip><Tooltip text="Vuelve a transcribir la clase desde el inicio"/></tooltip>

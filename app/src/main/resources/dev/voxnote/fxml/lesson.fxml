@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.control.TranscriptListView?>
+<?import dev.voxnote.view.control.WaveformView?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+<?import dev.voxnote.view.layout.BsVisibility?>
+
+<!-- Clase transcrita (ROADMAP §10.5, §9.5): player, transcript and study panel. -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="dev.voxnote.controller.LessonController"
+            fx:id="lessonScroll" styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+  <fx:define>
+    <ToggleGroup fx:id="studyTabs"/>
+    <ToggleGroup fx:id="mobileTabs"/>
+  </fx:define>
+
+  <BsContainer fluid="true" styleClass="lesson" spacing="16">
+
+    <!-- Header: breadcrumb, title, data, export and review -->
+    <BsRow fx:id="headerRow" gutter="16">
+      <BsCol xs="12" lg="8">
+        <VBox spacing="6">
+          <HBox styleClass="breadcrumb">
+            <Hyperlink fx:id="homeLink" styleClass="breadcrumb-link" text="Inicio"
+                       onAction="#onHome"/>
+            <Icon glyph="CHEVRON_RIGHT" size="14"/>
+            <Label fx:id="crumbSubject" styleClass="breadcrumb-text"/>
+            <Icon glyph="CHEVRON_RIGHT" size="14"/>
+            <Label fx:id="crumbLesson" styleClass="breadcrumb-text, breadcrumb-current"/>
+          </HBox>
+          <Label fx:id="titleLabel" styleClass="lesson-title" wrapText="true"/>
+          <HBox styleClass="lesson-meta">
+            <Region fx:id="subjectDot" styleClass="subject-dot"/>
+            <Label fx:id="metaLabel" styleClass="lesson-meta-text" wrapText="true"/>
+          </HBox>
+        </VBox>
+      </BsCol>
+      <BsCol xs="12" lg="4">
+        <HBox styleClass="lesson-actions">
+          <MenuButton fx:id="exportButton" styleClass="btn, btn-default" text="Exportar">
+            <graphic><Icon glyph="EXPORT" size="16"/></graphic>
+            <items>
+              <MenuItem text="PDF de apuntes (pronto)" disable="true"/>
+              <MenuItem text="DOCX (pronto)" disable="true"/>
+              <MenuItem text="TXT (pronto)" disable="true"/>
+              <MenuItem text="Subtítulos SRT (pronto)" disable="true"/>
+            </items>
+          </MenuButton>
+          <Button fx:id="reviewButton" styleClass="btn, btn-primary" text="Repasar clase"
+                  onAction="#onReview">
+            <graphic><Icon glyph="REVIEW" size="16"/></graphic>
+            <tooltip><Tooltip text="Tarjetas de repaso con IA (pronto)"/></tooltip>
+          </Button>
+        </HBox>
+      </BsCol>
+    </BsRow>
+
+    <Label fx:id="statusLabel" styleClass="alert, alert-info, lesson-status" wrapText="true"
+           maxWidth="Infinity" visible="false" managed="false"/>
+
+    <!-- Player -->
+    <BsRow gutter="16">
+      <BsCol xs="12">
+        <HBox fx:id="player" styleClass="panel, player">
+          <Button fx:id="playButton" styleClass="btn, play-button" onAction="#onPlay"
+                  accessibleText="Reproducir">
+            <graphic><Icon fx:id="playIcon" glyph="PLAY" size="18"/></graphic>
+            <tooltip><Tooltip text="Reproducir / pausar (Espacio)"/></tooltip>
+          </Button>
+          <Button fx:id="backButton" styleClass="btn, btn-default, btn-sm, back-button"
+                  text="10 s" onAction="#onBack10" accessibleText="Retroceder 10 segundos"
+                  BsVisibility.hideBelow="MD">
+            <graphic><Icon glyph="BACK" size="14"/></graphic>
+            <tooltip><Tooltip text="Retroceder 10 s (←)"/></tooltip>
+          </Button>
+          <Label fx:id="positionLabel" styleClass="timestamp, player-time" text="00:00"/>
+          <WaveformView fx:id="waveform" HBox.hgrow="ALWAYS"/>
+          <Label fx:id="durationLabel" styleClass="timestamp, player-time" text="00:00"/>
+          <MenuButton fx:id="rateButton" styleClass="btn, btn-default, btn-sm, rate-button"
+                      text="1×" accessibleText="Velocidad" BsVisibility.hideBelow="MD">
+            <tooltip><Tooltip text="Velocidad ([ y ])"/></tooltip>
+          </MenuButton>
+          <MenuButton fx:id="moreButton" styleClass="btn, btn-default, btn-sm, more-button"
+                      accessibleText="Más opciones del reproductor" BsVisibility.hideAbove="SM">
+            <graphic><Icon glyph="MORE" size="16"/></graphic>
+          </MenuButton>
+        </HBox>
+      </BsCol>
+    </BsRow>
+
+    <!-- On narrow windows the study panel becomes tabs (ROADMAP §10.8) -->
+    <HBox fx:id="mobileTabBar" styleClass="mobile-tabs" BsVisibility.hideAbove="SM">
+      <ToggleButton fx:id="mobileTranscript" styleClass="tab-button" text="Transcripción"
+                    toggleGroup="$mobileTabs" selected="true"/>
+      <ToggleButton fx:id="mobileSummary" styleClass="tab-button" text="Resumen"
+                    toggleGroup="$mobileTabs"/>
+      <ToggleButton fx:id="mobileNotes" styleClass="tab-button" text="Notas"
+                    toggleGroup="$mobileTabs"/>
+      <ToggleButton fx:id="mobileReview" styleClass="tab-button" text="Repaso"
+                    toggleGroup="$mobileTabs"/>
+    </HBox>
+
+    <BsRow fx:id="bodyRow" gutter="20">
+      <BsCol fx:id="transcriptCol" xs="12" lg="8" xxl="9">
+        <VBox styleClass="panel, lesson-transcript">
+          <HBox styleClass="search-box">
+            <Icon glyph="SEARCH" size="16"/>
+            <TextField fx:id="searchField" styleClass="search-field" HBox.hgrow="ALWAYS"
+                       promptText="Buscar en la clase (Ctrl+F)" accessibleText="Buscar en la clase"/>
+            <Label fx:id="matchLabel" styleClass="match-count"/>
+          </HBox>
+          <TranscriptListView fx:id="transcript" VBox.vgrow="ALWAYS"/>
+          <Label fx:id="shortcutsLabel" styleClass="shortcuts" wrapText="true"
+                 BsVisibility.hideBelow="LG"
+                 text="Espacio reproducir · ← → 10 s · M marcar · E examen · N nota · Ctrl+F buscar · [ ] velocidad · doble clic corrige"/>
+        </VBox>
+      </BsCol>
+
+      <BsCol fx:id="studyCol" xs="12" lg="4" xxl="3">
+        <VBox fx:id="studyPanel" styleClass="panel, study-panel">
+          <HBox fx:id="studyHeader" styleClass="study-tabs">
+            <ToggleButton fx:id="tabSummary" styleClass="tab-button" text="Resumen"
+                          toggleGroup="$studyTabs"/>
+            <ToggleButton fx:id="tabNotes" styleClass="tab-button" text="Mis notas"
+                          toggleGroup="$studyTabs" selected="true"/>
+            <ToggleButton fx:id="tabReview" styleClass="tab-button" text="Repaso"
+                          toggleGroup="$studyTabs"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="collapseButton" styleClass="btn, btn-default, btn-sm" text="Ocultar"
+                    onAction="#onToggleStudy" accessibleText="Ocultar el panel de estudio"/>
+          </HBox>
+          <StackPane fx:id="studyBody" VBox.vgrow="ALWAYS">
+            <VBox fx:id="summaryPane" styleClass="study-pane" visible="false">
+              <Label styleClass="eyebrow" text="TUS MARCADORES"/>
+              <ListView fx:id="bookmarkList" styleClass="study-list" VBox.vgrow="ALWAYS"/>
+              <Label styleClass="card-text, study-soon"
+                     text="El resumen con puntos clave y términos se generará aquí con la IA local."/>
+            </VBox>
+            <VBox fx:id="notesPane" styleClass="study-pane">
+              <ListView fx:id="noteList" styleClass="study-list" VBox.vgrow="ALWAYS"/>
+              <Label fx:id="newNoteLabel" styleClass="field-label"/>
+              <TextArea fx:id="noteField" styleClass="note-field" wrapText="true" prefRowCount="3"
+                        promptText="Escribe una nota (N)" accessibleText="Nueva nota"/>
+              <HBox styleClass="note-actions">
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="saveNoteButton" styleClass="btn, btn-primary, btn-sm"
+                        text="Guardar nota" onAction="#onSaveNote"/>
+              </HBox>
+            </VBox>
+            <VBox fx:id="reviewPane" styleClass="study-pane" visible="false">
+              <Label styleClass="card-title" text="Repaso"/>
+              <Label styleClass="card-text" wrapText="true"
+                     text="Aquí repasarás la clase con tarjetas de pregunta y respuesta generadas con la IA local."/>
+            </VBox>
+          </StackPane>
+        </VBox>
+      </BsCol>
+    </BsRow>
+  </BsContainer>
+</ScrollPane>

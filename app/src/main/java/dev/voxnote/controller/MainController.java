@@ -1,23 +1,29 @@
 package dev.voxnote.controller;
 
 import dev.voxnote.model.domain.Subject;
+import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.HomeState;
+import dev.voxnote.view.control.Toast;
 import dev.voxnote.view.layout.Breakpoint;
 import dev.voxnote.view.layout.Responsive;
 import java.util.Locale;
 import javafx.beans.binding.Bindings;
 import javafx.collections.ListChangeListener;
+import javafx.collections.MapChangeListener;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -50,28 +56,57 @@ public final class MainController {
   @FXML private Label breakpointLabel;
   @FXML private ToggleGroup navGroup;
   @FXML private VBox subjectList;
+  @FXML private StackPane contentHost;
+  @FXML private Toast toast;
+  @FXML private ToggleButton navHome;
+  @FXML private ToggleButton navBookmarks;
+  @FXML private ToggleButton navSearch;
+  @FXML private ToggleButton navSettings;
 
   private final HomeState home;
+  private final AppState app;
+  private final Navigator navigator;
+
+  /** True while the selection is changed from code, not by a click. */
+  private boolean syncingNav;
 
   private SidebarMode mode;
   private boolean overlayOpen;
 
-  public MainController(HomeState home) {
+  public MainController(HomeState home, AppState app, Navigator navigator) {
     this.home = home;
+    this.app = app;
+    this.navigator = navigator;
   }
 
   @FXML
   private void initialize() {
     home.subjects().addListener((ListChangeListener<Subject>) c -> renderSubjects());
+    home.lessonCounts().addListener((MapChangeListener<Long, Integer>) c -> renderSubjects());
     renderSubjects();
-    // Keep one navigation item selected at all times.
+    app.toastSerialProperty().addListener(o -> toast.show(app.toastProperty().get()));
+
+    // Sidebar navigation. On the lesson screen no item is selected.
     navGroup
         .selectedToggleProperty()
         .addListener((obs, old, now) -> {
-          if (now == null && old != null) {
-            navGroup.selectToggle(old);
+          if (syncingNav) {
+            return;
           }
+          if (now == null) {
+            if (old != null) {
+              navGroup.selectToggle(old); // keep it selected when clicked again
+            }
+            return;
+          }
+          Navigator.Screen target = screenOf(now);
+          if (target != navigator.getCurrent()) {
+            navigator.open(target);
+          }
+          closeOverlay();
         });
+    navigator.currentProperty().addListener((obs, old, screen) -> syncNav(screen));
+    navigator.attach(contentHost);
     appRoot
         .sceneProperty()
         .addListener((obs, old, scene) -> {
@@ -84,6 +119,54 @@ public final class MainController {
         closeOverlay();
       }
     });
+  }
+
+  private Navigator.Screen screenOf(Object toggle) {
+    if (toggle == navBookmarks) {
+      return Navigator.Screen.BOOKMARKS;
+    }
+    if (toggle == navSearch) {
+      return Navigator.Screen.SEARCH;
+    }
+    return toggle == navSettings ? Navigator.Screen.SETTINGS : Navigator.Screen.HOME;
+  }
+
+  private void syncNav(Navigator.Screen screen) {
+    syncingNav = true;
+    try {
+      switch (screen) {
+        case HOME -> navGroup.selectToggle(navHome);
+        case BOOKMARKS -> navGroup.selectToggle(navBookmarks);
+        case SEARCH -> navGroup.selectToggle(navSearch);
+        case SETTINGS -> navGroup.selectToggle(navSettings);
+        case LESSON -> navGroup.selectToggle(null);
+      }
+    } finally {
+      syncingNav = false;
+    }
+  }
+
+  @FXML
+  private void onNewTranscription() {
+    closeOverlay();
+    navigator.withHome(HomeController::chooseFiles);
+  }
+
+  /** Window-wide shortcuts (ROADMAP §9.8); the lesson screen adds its own. */
+  private void onGlobalKey(KeyEvent e) {
+    if (!e.isShortcutDown()) {
+      return;
+    }
+    if (e.getCode() == KeyCode.O) {
+      onNewTranscription();
+      e.consume();
+    } else if (e.getCode() == KeyCode.F && e.isShiftDown()) {
+      navigator.open(Navigator.Screen.SEARCH);
+      e.consume();
+    } else if (e.getCode() == KeyCode.R) {
+      app.toast("La grabación en vivo llega pronto.");
+      e.consume();
+    }
   }
 
   /** Current sidebar mode. */
@@ -104,6 +187,7 @@ public final class MainController {
   }
 
   private void attach(Scene scene) {
+    scene.addEventFilter(KeyEvent.KEY_PRESSED, this::onGlobalKey);
     Responsive responsive = Responsive.install(scene);
     responsive.currentBreakpointProperty().addListener((obs, old, bp) -> applyMode(modeFor(bp)));
     applyMode(modeFor(responsive.getCurrentBreakpoint()));
@@ -191,8 +275,14 @@ public final class MainController {
                   dot.setStyle("-fx-background-color: " + s.color() + ";");
                   Label name = new Label(s.name());
                   name.getStyleClass().add("subject-item-name");
-                  HBox row = new HBox(10, dot, name);
+                  name.setMaxWidth(Double.MAX_VALUE);
+                  HBox.setHgrow(name, Priority.ALWAYS);
+                  int n = home.lessonCounts().getOrDefault(s.id(), 0);
+                  Label count = new Label(Integer.toString(n));
+                  count.getStyleClass().add("subject-count");
+                  HBox row = new HBox(10, dot, name, count);
                   row.getStyleClass().add("subject-item");
+                  row.setAccessibleText(s.name() + ", " + (n == 1 ? "1 clase" : n + " clases"));
                   return row;
                 })
                 .toList());

@@ -12,8 +12,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import javafx.beans.binding.Bindings;
-import javafx.beans.binding.IntegerBinding;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.LongProperty;
@@ -61,6 +59,8 @@ public final class LessonState implements LessonEvents {
 
   private final StringProperty query = new SimpleStringProperty("");
   private final ObservableSet<Long> matches = FXCollections.observableSet(new HashSet<>());
+  private final javafx.beans.property.IntegerProperty matchCount =
+      new javafx.beans.property.SimpleIntegerProperty(0);
   private final ObjectProperty<StudyTab> tab = new SimpleObjectProperty<>(StudyTab.NOTES);
 
   public LessonState(FxDispatcher fx) {
@@ -83,6 +83,7 @@ public final class LessonState implements LessonEvents {
       peaks.set(d.peaks());
       query.set("");
       matches.clear();
+      matchCount.set(0);
       visibleSegments.setPredicate(null);
       segments.setAll(d.segments());
       bookmarks.setAll(d.bookmarks());
@@ -173,11 +174,12 @@ public final class LessonState implements LessonEvents {
   /** Search results: an empty query shows every paragraph again. */
   public void setSearch(String text, List<Long> ids) {
     fx.execute(() -> {
-      query.set(text == null ? "" : text);
+      String q = text == null ? "" : text;
       matches.clear();
       matches.addAll(ids);
-      boolean filtering = !query.get().isBlank();
-      visibleSegments.setPredicate(filtering ? s -> matches.contains(s.id()) : null);
+      matchCount.set(ids.size());
+      visibleSegments.setPredicate(q.isBlank() ? null : s -> matches.contains(s.id()));
+      query.set(q);
     });
   }
 
@@ -254,8 +256,8 @@ public final class LessonState implements LessonEvents {
     return FXCollections.unmodifiableObservableSet(matches);
   }
 
-  public IntegerBinding matchCount() {
-    return Bindings.size(matches);
+  public javafx.beans.property.ReadOnlyIntegerProperty matchCountProperty() {
+    return matchCount;
   }
 
   // ---- read-only views for the UI ----

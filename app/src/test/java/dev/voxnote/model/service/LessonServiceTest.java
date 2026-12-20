@@ -98,7 +98,7 @@ class LessonServiceTest {
     service.open(lesson);
     assertThat(service.search(lesson, "forma")).isEqualTo(1);
     assertThat(state.visibleSegments()).extracting(Segment::idx).containsExactly(1);
-    assertThat(state.matchCount().get()).isEqualTo(1);
+    assertThat(state.matchCountProperty().get()).isEqualTo(1);
     service.search(lesson, "");
     assertThat(state.visibleSegments()).hasSize(2);
   }

@@ -74,3 +74,93 @@
 .vx-dialog > .header-panel { -fx-background-color: -vx-peach; }
 .vx-dialog > .header-panel .label { -fx-font-size: 15px; -fx-text-fill: -vx-ink; }
 .field-label { -fx-font-size: 12px; -fx-text-fill: -vx-muted; }
+
+/* ---- Clase transcrita (ROADMAP §10.5) ---- */
+.lesson { -fx-padding: 8px 24px 32px 24px; }
+.bp-xs .lesson, .bp-sm .lesson { -fx-padding: 4px 16px 24px 16px; }
+
+.breadcrumb { -fx-spacing: 6px; -fx-alignment: center-left; }
+.breadcrumb .icon > .icon-shape { -fx-fill: -vx-muted; }
+.breadcrumb-link { -fx-text-fill: -vx-cinnamon; -fx-padding: 0; -fx-border-color: transparent; }
+.breadcrumb-text { -fx-text-fill: -vx-muted; -fx-font-size: 13px; }
+.breadcrumb-current { -fx-text-overrun: ellipsis; -fx-max-width: 360px; }
+
+.lesson-title { -fx-font-size: 26px; -fx-font-weight: normal; -fx-text-fill: -vx-ink; }
+.lesson-title, .lesson-title > .text { -fx-font-family: "Plus Jakarta Sans ExtraBold"; }
+.bp-xs .lesson-title, .bp-sm .lesson-title { -fx-font-size: 22px; }
+.lesson-meta { -fx-spacing: 8px; -fx-alignment: center-left; }
+.lesson-meta-text { -fx-text-fill: -vx-muted; -fx-font-size: 13px; }
+
+.lesson-actions { -fx-spacing: 10px; -fx-alignment: center-right; }
+.bp-xs .lesson-actions, .bp-sm .lesson-actions, .bp-md .lesson-actions {
+  -fx-alignment: center-left;
+}
+
+.lesson-status { -fx-font-size: 13px; }
+
+.player { -fx-spacing: 12px; -fx-alignment: center-left; -fx-padding: 12px 16px; }
+.play-button,
+.play-button:hover, .play-button:focused, .play-button:pressed {
+  -fx-background-color: -vx-cinnamon;
+  -fx-background-radius: 999px;
+  -fx-border-radius: 999px;
+  -fx-border-color: transparent;
+  -fx-min-width: 44px;
+  -fx-min-height: 44px;
+  -fx-max-width: 44px;
+  -fx-max-height: 44px;
+  -fx-padding: 0;
+}
+.play-button:hover { -fx-background-color: -vx-cinnamon-dark; }
+.play-button:focused { -fx-border-color: -vx-cinnamon-dark; -fx-border-width: 2px; }
+.play-button .icon > .icon-shape { -fx-fill: -vx-ivory; }
+.back-button { -fx-graphic-text-gap: 6px; }
+.player-time { -fx-min-width: 48px; }
+
+.mobile-tabs, .study-tabs { -fx-spacing: 4px; -fx-alignment: center-left; }
+.tab-button {
+  -fx-background-color: transparent;
+  -fx-background-radius: 8px;
+  -fx-text-fill: -vx-muted;
+  -fx-padding: 7px 12px;
+  -fx-min-height: 36px;
+  -fx-font-size: 13px;
+  -fx-cursor: hand;
+}
+.tab-button, .tab-button > .text { -fx-font-family: "Plus Jakarta Sans SemiBold"; }
+.tab-button:hover { -fx-background-color: -vx-cream; }
+.tab-button:selected { -fx-background-color: -vx-peach; -fx-text-fill: -vx-cinnamon-dark; }
+.tab-button:focused { -fx-border-color: -vx-cinnamon; -fx-border-radius: 8px; }
+
+.lesson-transcript { -fx-spacing: 10px; -fx-padding: 14px 10px 12px 14px; }
+.search-box {
+  -fx-spacing: 8px;
+  -fx-alignment: center-left;
+  -fx-background-color: -vx-cream;
+  -fx-background-radius: 10px;
+  -fx-padding: 2px 12px;
+}
+.search-box .icon > .icon-shape { -fx-fill: -vx-muted; }
+.search-field,
+.search-field:focused {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-padding: 8px 0;
+}
+.match-count { -fx-text-fill: -vx-muted; -fx-font-size: 12px; }
+.shortcuts {
+  -fx-text-fill: -vx-muted;
+  -fx-font-size: 11px;
+  -fx-padding: 6px 4px 0 4px;
+  -fx-border-color: -vx-sand transparent transparent transparent;
+}
+
+.study-panel { -fx-spacing: 12px; -fx-padding: 14px; }
+.study-pane { -fx-spacing: 10px; }
+.study-soon { -fx-padding: 8px 0 0 0; }
+.note-field { -fx-font-size: 13px; }
+.note-actions { -fx-alignment: center-right; }
+
+/* ---- Placeholder screens ---- */
+.soon-panel { -fx-spacing: 10px; -fx-padding: 24px; }
+.soon-panel .icon > .icon-shape { -fx-fill: -vx-cinnamon; }

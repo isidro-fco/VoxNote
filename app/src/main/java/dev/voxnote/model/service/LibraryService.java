@@ -48,6 +48,10 @@ public final class LibraryService {
     return segments.findByLesson(lessonId);
   }
 
+  public Map<Long, Integer> lessonCounts() {
+    return lessons.countBySubject();
+  }
+
   public List<Subject> subjects() {
     return subjects.findAll();
   }

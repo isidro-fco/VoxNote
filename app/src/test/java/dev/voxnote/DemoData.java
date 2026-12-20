@@ -1,8 +1,12 @@
 package dev.voxnote;
 
+import dev.voxnote.model.domain.BookmarkTag;
 import dev.voxnote.model.domain.LessonStatus;
+import dev.voxnote.model.domain.Peaks;
 import dev.voxnote.model.domain.Segment;
 import dev.voxnote.model.domain.Subject;
+import dev.voxnote.model.media.FakeAudioPlayer;
+import dev.voxnote.model.media.WaveformBuilder;
 import dev.voxnote.model.repository.LessonRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,7 +20,7 @@ final class DemoData {
   /** Empty database. */
   static AppContext empty() {
     try {
-      return AppContext.inMemory(Files.createTempDirectory("voxnote-ui"));
+      return AppContext.inMemory(Files.createTempDirectory("voxnote-ui"), new FakeAudioPlayer());
     } catch (java.io.IOException e) {
       throw new java.io.UncheckedIOException(e);
     }
@@ -52,9 +56,63 @@ final class DemoData {
     for (int i = 0; i < text.size(); i++) {
       ctx.segments().insert(Segment.of(first, i, i * 14_000L, (i + 1) * 14_000L, text.get(i)));
     }
+    long ready =
+        ctx.lessons().findRecent(10).stream()
+            .filter(l -> l.title().equals("Límites y continuidad"))
+            .findFirst()
+            .orElseThrow()
+            .id();
+    fillReadyLesson(ctx, ready);
     ctx.home().reload();
     ctx.home().show(first);
     ctx.home().shownProgressProperty().set(0.42);
     return ctx;
+  }
+
+  /** Id of the READY demo lesson with transcript, bookmarks, notes and waveform. */
+  static long readyLesson(AppContext ctx) {
+    return ctx.lessons().findRecent(10).stream()
+        .filter(l -> l.title().equals("Límites y continuidad"))
+        .findFirst()
+        .orElseThrow()
+        .id();
+  }
+
+  private static void fillReadyLesson(AppContext ctx, long id) {
+    List<String> text =
+        List.of(
+            "Arrancamos con la idea intuitiva de límite: a qué valor se acerca una función cuando x se acerca a un punto.",
+            "Ojo, no importa lo que valga la función en el punto, sino lo que pasa a su alrededor.",
+            "Esto viene seguro en el examen: los límites laterales tienen que coincidir para que exista el límite.",
+            "Por ejemplo, la función parte entera tiene límites laterales distintos en cada entero.",
+            "Una función es continua en un punto si el límite existe y es igual al valor de la función.",
+            "Hay tres tipos de discontinuidad: removible, de salto y esencial; vamos con ejemplos de cada una.",
+            "La removible se arregla redefiniendo un solo punto; la de salto no tiene arreglo.",
+            "Para la tarea: resuelvan los ejercicios del uno al doce de la sección dos punto tres.");
+    List<Segment> stored = new java.util.ArrayList<>();
+    for (int i = 0; i < text.size(); i++) {
+      stored.add(
+          ctx.segments().insert(Segment.of(id, i, i * 21_000L, (i + 1) * 21_000L, text.get(i))));
+    }
+    try {
+      byte[] values = new byte[3_120 * 5];
+      java.util.Random random = new java.util.Random(7);
+      for (int i = 0; i < values.length; i++) {
+        double phrase = Math.abs(Math.sin(i / 23.0)) * (0.4 + 0.6 * Math.abs(Math.cos(i / 97.0)));
+        values[i] = (byte) Math.min(255, 12 + phrase * (120 + random.nextInt(120)));
+      }
+      Path peaks = Files.createTempDirectory("voxnote-peaks").resolve("peaks.bin");
+      WaveformBuilder.write(new Peaks(5, values), peaks);
+      ctx.lessons().updateAudio(id, "/media/" + id + "/audio.m4a", peaks.toString(), 3_120_000);
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    ctx.lessons().updateLastPosition(id, 47_000);
+    Segment exam = stored.get(2);
+    ctx.bookmarks().insert(id, exam.id(), exam.startMs(), BookmarkTag.EXAM);
+    Segment mark = stored.get(4);
+    ctx.bookmarks().insert(id, mark.id(), mark.startMs(), BookmarkTag.MARK);
+    ctx.notes().insert(id, 44_000, "Preguntar si entra la definición formal con épsilon y delta.");
+    ctx.notes().insert(id, 130_000, "Hacer tabla con los 3 tipos de discontinuidad.");
   }
 }

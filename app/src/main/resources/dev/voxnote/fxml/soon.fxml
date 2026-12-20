@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+
+<!-- Screens still to be designed (ROADMAP §10.5): bookmarks, global search, settings. -->
+<BsContainer xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+             fluid="true" styleClass="home" spacing="16">
+  <BsRow gutter="20">
+    <BsCol xs="12" lg="8" xl="6">
+      <VBox styleClass="panel, soon-panel">
+        <Icon glyph="SETTINGS" size="28"/>
+        <Label fx:id="soonTitle" styleClass="home-title"/>
+        <Label styleClass="card-text" wrapText="true"
+               text="Esta sección llega en una próxima versión. Mientras tanto, tus marcadores y notas se guardan en cada clase."/>
+      </VBox>
+    </BsCol>
+  </BsRow>
+</BsContainer>

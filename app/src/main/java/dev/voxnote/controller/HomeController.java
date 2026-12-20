@@ -44,6 +44,7 @@ public final class HomeController {
   private final SubjectService subjects;
   private final ImportService imports;
   private final TranscriptionService transcription;
+  private final Navigator navigator;
 
   @FXML private VBox dropZone;
   @FXML private Label messageLabel;
@@ -63,7 +64,9 @@ public final class HomeController {
       HomeState state,
       SubjectService subjects,
       ImportService imports,
-      TranscriptionService transcription) {
+      TranscriptionService transcription,
+      Navigator navigator) {
+    this.navigator = navigator;
     this.state = state;
     this.subjects = subjects;
     this.imports = imports;
@@ -144,6 +147,19 @@ public final class HomeController {
 
   @FXML
   private void onChooseFiles() {
+    chooseFiles();
+  }
+
+  @FXML
+  private void onOpenShown() {
+    long id = state.shownLessonIdProperty().get();
+    if (id > 0) {
+      navigator.openLesson(id);
+    }
+  }
+
+  /** Opens the file chooser (also from the sidebar and Ctrl+O). */
+  void chooseFiles() {
     FileChooser chooser = new FileChooser();
     chooser.setTitle("Elegir clases");
     chooser
@@ -268,7 +284,7 @@ public final class HomeController {
 
     VBox box = new VBox(head, title, detail);
     box.getStyleClass().addAll("panel", "resume-card");
-    box.setOnMouseClicked(e -> state.show(c.id()));
+    box.setOnMouseClicked(e -> navigator.openLesson(c.id()));
     box.setAccessibleText("Abrir " + c.title());
     return box;
   }

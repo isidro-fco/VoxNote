@@ -1,7 +1,9 @@
 package dev.voxnote;
 
 import dev.voxnote.controller.HomeController;
+import dev.voxnote.controller.LessonController;
 import dev.voxnote.controller.MainController;
+import dev.voxnote.controller.Navigator;
 import dev.voxnote.model.AppPaths;
 import dev.voxnote.model.domain.JobKind;
 import dev.voxnote.model.engine.AsrClient;
@@ -9,24 +11,40 @@ import dev.voxnote.model.engine.EngineLocator;
 import dev.voxnote.model.engine.EngineSupervisor;
 import dev.voxnote.model.engine.OsEngineProcess;
 import dev.voxnote.model.jobs.JobQueue;
+import dev.voxnote.model.media.AudioPlayer;
 import dev.voxnote.model.media.FfmpegService;
+import dev.voxnote.model.media.FxAudioPlayer;
+import dev.voxnote.model.repository.BookmarkRepository;
 import dev.voxnote.model.repository.LessonRepository;
+import dev.voxnote.model.repository.NoteRepository;
 import dev.voxnote.model.repository.SegmentRepository;
 import dev.voxnote.model.repository.sqlite.Database;
+import dev.voxnote.model.repository.sqlite.SqliteBookmarkRepository;
 import dev.voxnote.model.repository.sqlite.SqliteJobRepository;
 import dev.voxnote.model.repository.sqlite.SqliteLessonRepository;
+import dev.voxnote.model.repository.sqlite.SqliteNoteRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSegmentRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSubjectRepository;
 import dev.voxnote.model.service.AsrModelFinder;
+import dev.voxnote.model.service.BookmarkService;
 import dev.voxnote.model.service.ImportService;
+import dev.voxnote.model.service.LessonEvents;
+import dev.voxnote.model.service.LessonService;
 import dev.voxnote.model.service.LibraryService;
+import dev.voxnote.model.service.NoteService;
+import dev.voxnote.model.service.PlaybackService;
+import dev.voxnote.model.service.SearchService;
 import dev.voxnote.model.service.SubjectService;
 import dev.voxnote.model.service.TranscriptionService;
+import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.FxDispatcher;
 import dev.voxnote.model.state.HomeState;
+import dev.voxnote.model.state.LessonState;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -47,15 +65,21 @@ public final class AppContext implements AutoCloseable {
   private final Database db;
   private final LessonRepository lessons;
   private final SegmentRepository segments;
+  private final BookmarkRepository bookmarks;
+  private final NoteRepository notes;
   private final JobQueue queue;
   private final EngineSupervisor asrEngine;
   private final SubjectService subjects;
   private final ImportService imports;
   private final TranscriptionService transcription;
   private final HomeState home;
+  private final AppState app;
+  private final LessonState lessonState;
+  private final PlaybackService playback;
+  private final Navigator navigator;
   private boolean started;
 
-  private AppContext(AppPaths paths, Database db) {
+  private AppContext(AppPaths paths, Database db, AudioPlayer player) {
     this.db = db;
     SqliteSubjectRepository subjectRepo = new SqliteSubjectRepository(db);
     lessons = new SqliteLessonRepository(db);
@@ -68,7 +92,11 @@ public final class AppContext implements AutoCloseable {
             FxDispatcher.fx(),
             () -> library.recent(RECENT_LESSONS),
             library::subjects,
-            library::transcript);
+            library::transcript,
+            library::lessonCounts);
+    app = new AppState(FxDispatcher.fx());
+    lessonState = new LessonState(FxDispatcher.fx());
+    LessonEvents events = LessonEvents.all(home, lessonState);
 
     FfmpegService ffmpeg =
         new FfmpegService(
@@ -84,7 +112,7 @@ public final class AppContext implements AutoCloseable {
                     .start(),
             status -> LOG.info("voxnote-asr: {}", status));
     subjects = new SubjectService(subjectRepo);
-    imports = new ImportService(lessons, queue, ffmpeg, paths, home);
+    imports = new ImportService(lessons, queue, ffmpeg, paths, events);
     transcription =
         new TranscriptionService(
             lessons,
@@ -94,24 +122,47 @@ public final class AppContext implements AutoCloseable {
             ffmpeg,
             imports,
             () -> AsrModelFinder.find(paths),
-            home);
+            events);
     queue.register(JobKind.PREPARE_AUDIO, imports).register(JobKind.TRANSCRIBE, transcription);
 
-    controllers.put(MainController.class, () -> new MainController(home));
+    bookmarks = new SqliteBookmarkRepository(db);
+    notes = new SqliteNoteRepository(db);
+    playback = new PlaybackService(player, lessons, lessonState, Duration.ofMillis(200));
+    LessonService lessonService =
+        new LessonService(
+            lessons,
+            segments,
+            subjectRepo,
+            new BookmarkService(bookmarks),
+            new NoteService(notes),
+            new SearchService(segments),
+            playback,
+            ffmpeg,
+            paths,
+            lessonState,
+            ZoneId.systemDefault());
+
+    navigator = new Navigator(this::createController);
+    controllers.put(MainController.class, () -> new MainController(home, app, navigator));
     controllers.put(
-        HomeController.class, () -> new HomeController(home, subjects, imports, transcription));
+        HomeController.class,
+        () -> new HomeController(home, subjects, imports, transcription, navigator));
+    controllers.put(
+        LessonController.class,
+        () -> new LessonController(lessonState, lessonService, playback, app, navigator));
   }
 
   /** The app's real context, with its data under {@link AppPaths#detect()}. */
   public static AppContext create() {
     AppPaths paths = AppPaths.detect();
     LOG.info("Data folder: {}", paths.root());
-    return new AppContext(paths, Database.open(paths.database(), Clock.systemUTC()));
+    return new AppContext(
+        paths, Database.open(paths.database(), Clock.systemUTC()), new FxAudioPlayer());
   }
 
   /** A context with an empty in-memory database, for UI tests. */
-  public static AppContext inMemory(Path dataDir) {
-    return new AppContext(new AppPaths(dataDir), Database.inMemory(Clock.systemUTC()));
+  public static AppContext inMemory(Path dataDir, AudioPlayer player) {
+    return new AppContext(new AppPaths(dataDir), Database.inMemory(Clock.systemUTC()), player);
   }
 
   /** Loads the screens' data and starts background work, resuming unfinished jobs. */
@@ -149,8 +200,29 @@ public final class AppContext implements AutoCloseable {
     return segments;
   }
 
+  BookmarkRepository bookmarks() {
+    return bookmarks;
+  }
+
+  NoteRepository notes() {
+    return notes;
+  }
+
+  Navigator navigator() {
+    return navigator;
+  }
+
+  LessonState lessonState() {
+    return lessonState;
+  }
+
+  AppState app() {
+    return app;
+  }
+
   @Override
   public void close() {
+    playback.close(); // stores the listening position
     queue.close(); // cancels the running job; it resumes on the next start
     asrEngine.close();
     db.close();

@@ -6,6 +6,7 @@ import dev.voxnote.model.domain.Segment;
 import dev.voxnote.model.domain.Subject;
 import dev.voxnote.model.service.LessonEvents;
 import java.util.List;
+import java.util.Map;
 import java.util.function.LongFunction;
 import java.util.function.Supplier;
 import javafx.beans.property.DoubleProperty;
@@ -18,6 +19,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.ObservableMap;
 
 /**
  * Observable state of the Home screen. Background events arrive through {@link LessonEvents} on
@@ -29,9 +31,11 @@ public final class HomeState implements LessonEvents {
   private final Supplier<List<LessonCard>> recentLoader;
   private final Supplier<List<Subject>> subjectsLoader;
   private final LongFunction<List<Segment>> segmentsLoader;
+  private final Supplier<Map<Long, Integer>> countsLoader;
 
   private final ObservableList<LessonCard> recent = FXCollections.observableArrayList();
   private final ObservableList<Subject> subjects = FXCollections.observableArrayList();
+  private final ObservableMap<Long, Integer> lessonCounts = FXCollections.observableHashMap();
 
   /** The lesson shown in the transcript panel: the one being worked on, or the one picked. */
   private final LongProperty shownLessonId = new SimpleLongProperty(0);
@@ -46,8 +50,10 @@ public final class HomeState implements LessonEvents {
       FxDispatcher fx,
       Supplier<List<LessonCard>> recentLoader,
       Supplier<List<Subject>> subjectsLoader,
-      LongFunction<List<Segment>> segmentsLoader) {
+      LongFunction<List<Segment>> segmentsLoader,
+      Supplier<Map<Long, Integer>> countsLoader) {
     this.fx = fx;
+    this.countsLoader = countsLoader;
     this.recentLoader = recentLoader;
     this.subjectsLoader = subjectsLoader;
     this.segmentsLoader = segmentsLoader;
@@ -57,8 +63,11 @@ public final class HomeState implements LessonEvents {
   public void reload() {
     List<LessonCard> cards = recentLoader.get();
     List<Subject> subs = subjectsLoader.get();
+    Map<Long, Integer> counts = countsLoader.get();
     fx.execute(() -> {
       recent.setAll(cards);
+      lessonCounts.keySet().retainAll(counts.keySet());
+      lessonCounts.putAll(counts);
       subjects.setAll(subs);
       cards.stream()
           .filter(c -> c.id() == shownLessonId.get())
@@ -90,8 +99,10 @@ public final class HomeState implements LessonEvents {
   @Override
   public void onLessonChanged(Lesson lesson) {
     List<LessonCard> cards = recentLoader.get();
+    Map<Long, Integer> counts = countsLoader.get();
     fx.execute(() -> {
       recent.setAll(cards);
+      lessonCounts.putAll(counts);
       boolean startsWork =
           lesson.status() == LessonStatus.PREPARING || lesson.status() == LessonStatus.TRANSCRIBING;
       if (startsWork && shownLessonId.get() != lesson.id()) {
@@ -155,6 +166,11 @@ public final class HomeState implements LessonEvents {
 
   public ObservableList<Subject> subjects() {
     return FXCollections.unmodifiableObservableList(subjects);
+  }
+
+  /** Lessons per subject id, for the sidebar. */
+  public ObservableMap<Long, Integer> lessonCounts() {
+    return FXCollections.unmodifiableObservableMap(lessonCounts);
   }
 
   public ObservableList<Segment> shownSegments() {
