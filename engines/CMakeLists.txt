@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
 
+# Static MSVC runtime: the installed engines must run on a clean Windows 11 without the VC++
+# redistributable (ROADMAP Fase 7).
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 project(voxnote_engines
   VERSION 0.1.0
   DESCRIPTION "VoxNote AI engines: voxnote-asr and voxnote-llm"
