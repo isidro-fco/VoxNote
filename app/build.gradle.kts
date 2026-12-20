@@ -24,7 +24,8 @@ javafx {
 application {
     mainModule = "dev.voxnote.app"
     mainClass = "dev.voxnote.VoxNoteApp"
-    applicationDefaultJvmArgs = listOf("-Xmx512m", "-XX:+UseSerialGC")
+    applicationDefaultJvmArgs =
+        listOf("-Xmx512m", "-XX:+UseSerialGC", "--enable-native-access=javafx.graphics,org.xerial.sqlitejdbc")
 }
 
 dependencies {
