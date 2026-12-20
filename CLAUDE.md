@@ -38,6 +38,10 @@ Reglas para todos los agentes (sesión principal y subagentes de `.claude/agents
 | Motores (Linux) | `cd engines && cmake --preset linux-cpu-debug && cmake --build --preset linux-cpu-debug && ctest --preset linux-cpu-debug` |
 | Motores (Windows) | `cd engines && cmake --preset windows-cpu-release && cmake --build --preset windows-cpu-release` |
 | Submódulos | `git submodule update --init --depth 1` |
+| Prueba de punta a punta con el motor real (opcional) | `./gradlew :app:test --tests '*RealPipelineIT' -Dvoxnote.it.media=/ruta/clase.mp4` |
+| WER con fixtures (opcional) | `python3 tools/fixtures/fetch.py && ./gradlew :app:test --tests '*FixturesWerIT' -Dvoxnote.it.fixtures=true` → `app/build/reports/wer.md` |
+
+Para transcribir, la app busca `voxnote-asr` en `engines/build/<preset>/asr/` (o en `-Dvoxnote.engines=<carpeta>`) y usa el primer modelo ggml `.bin` dentro de `models/asr/` en la carpeta de datos (`~/.local/share/voxnote` en Linux, `%LOCALAPPDATA%\VoxNote` en Windows). Un modelo cuyo nombre contenga `silero` o `vad` se usa como VAD.
 
 El JDK 25 se descarga solo (toolchain de Gradle) si no está instalado.
 
