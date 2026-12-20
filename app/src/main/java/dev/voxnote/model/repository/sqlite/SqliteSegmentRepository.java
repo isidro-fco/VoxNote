@@ -56,6 +56,27 @@ public final class SqliteSegmentRepository implements SegmentRepository {
     db.write(c -> Jdbc.update(c, "DELETE FROM segment WHERE lesson_id = ?", lessonId));
   }
 
+  @Override
+  public void updateText(long id, String text) {
+    db.write(c -> Jdbc.update(c, "UPDATE segment SET text = ?, edited = 1 WHERE id = ?", text, id));
+  }
+
+  @Override
+  public List<Long> searchInLesson(long lessonId, String query) {
+    String match = Fts.matchExpression(query);
+    if (match.isEmpty()) {
+      return List.of();
+    }
+    return db.read(c ->
+        Jdbc.query(
+            c,
+            "SELECT s.id FROM segment_fts f JOIN segment s ON s.id = f.rowid"
+                + " WHERE segment_fts MATCH ? AND s.lesson_id = ? ORDER BY s.idx",
+            rs -> rs.getLong(1),
+            match,
+            lessonId));
+  }
+
   private Segment map(ResultSet rs) throws SQLException {
     return new Segment(
         rs.getLong("id"),

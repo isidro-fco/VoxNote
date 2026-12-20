@@ -16,4 +16,13 @@ public interface SegmentRepository {
 
   /** Removes every segment of a lesson (a restarted job must not duplicate them). */
   void deleteByLesson(long lessonId);
+
+  /** Replaces a paragraph's text after a correction by the user and marks it as edited. */
+  void updateText(long id, String text);
+
+  /**
+   * Ids of a lesson's segments that match a search, in transcript order. Accent and case
+   * insensitive; every word must appear, and the last one may be the start of a word.
+   */
+  List<Long> searchInLesson(long lessonId, String query);
 }

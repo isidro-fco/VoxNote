@@ -30,4 +30,7 @@ public interface LessonRepository {
   void updateLastPosition(long id, long positionMs);
 
   void delete(long id);
+
+  /** Number of lessons of each subject that has any, by subject id. */
+  java.util.Map<Long, Integer> countBySubject();
 }

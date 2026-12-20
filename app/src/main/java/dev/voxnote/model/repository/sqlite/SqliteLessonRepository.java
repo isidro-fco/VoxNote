@@ -108,6 +108,18 @@ public final class SqliteLessonRepository implements LessonRepository {
     db.write(c -> Jdbc.update(c, "DELETE FROM lesson WHERE id = ?", id));
   }
 
+  @Override
+  public java.util.Map<Long, Integer> countBySubject() {
+    return db.read(c -> {
+      java.util.Map<Long, Integer> counts = new java.util.HashMap<>();
+      Jdbc.query(
+          c,
+          "SELECT subject_id, count(*) FROM lesson GROUP BY subject_id",
+          rs -> counts.put(rs.getLong(1), rs.getInt(2)));
+      return counts;
+    });
+  }
+
   private Lesson map(ResultSet rs) throws SQLException {
     String device = rs.getString("device");
     return new Lesson(
