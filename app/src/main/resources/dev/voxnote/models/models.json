@@ -1,0 +1,66 @@
+{
+  "catalog_version": 1,
+  "models": [
+    {
+      "id": "whisper-base-q5_1",
+      "kind": "asr",
+      "tier": "fast",
+      "name": "Whisper base",
+      "format": "ggml",
+      "file": "ggml-base-q5_1.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin",
+      "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+      "size_bytes": 59707625,
+      "ram_mb": 300,
+      "license": "MIT",
+      "license_url": "https://github.com/openai/whisper/blob/main/LICENSE",
+      "devices": ["CPU", "VULKAN"]
+    },
+    {
+      "id": "whisper-small-q5_1",
+      "kind": "asr",
+      "tier": "balanced",
+      "name": "Whisper small",
+      "format": "ggml",
+      "file": "ggml-small-q5_1.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin",
+      "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+      "size_bytes": 190085487,
+      "ram_mb": 800,
+      "license": "MIT",
+      "license_url": "https://github.com/openai/whisper/blob/main/LICENSE",
+      "devices": ["CPU", "VULKAN"],
+      "default": true
+    },
+    {
+      "id": "whisper-large-v3-turbo-q5_0",
+      "kind": "asr",
+      "tier": "max",
+      "name": "Whisper large-v3-turbo",
+      "format": "ggml",
+      "file": "ggml-large-v3-turbo-q5_0.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin",
+      "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      "size_bytes": 574041195,
+      "ram_mb": 2000,
+      "license": "MIT",
+      "license_url": "https://github.com/openai/whisper/blob/main/LICENSE",
+      "devices": ["CPU", "VULKAN"]
+    },
+    {
+      "id": "silero-vad-v6.2.0",
+      "kind": "vad",
+      "name": "Silero VAD",
+      "format": "ggml",
+      "file": "ggml-silero-v6.2.0.bin",
+      "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin",
+      "sha256": "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987",
+      "size_bytes": 885098,
+      "ram_mb": 20,
+      "license": "MIT",
+      "license_url": "https://github.com/snakers4/silero-vad/blob/master/LICENSE",
+      "devices": ["CPU"],
+      "default": true
+    }
+  ]
+}
