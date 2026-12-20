@@ -163,6 +163,8 @@ public class CatLogo extends Region {
     setMinSize(size, size);
     setPrefSize(size, size);
     setMaxSize(size, size);
+    // Give it its size up front, so a standalone logo (window icons, snapshots) is not 0×0.
+    resize(size, size);
   }
 
   @Override
