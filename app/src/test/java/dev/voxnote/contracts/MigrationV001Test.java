@@ -3,46 +3,41 @@ package dev.voxnote.contracts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.DriverManager;
+import dev.voxnote.model.repository.DataAccessException;
+import dev.voxnote.model.repository.sqlite.Database;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** V001__init.sql runs on SQLite and its FTS5 search behaves as ROADMAP §6.2 and §9.5 require. */
+/**
+ * V001__init.sql, applied by the real MigrationRunner, runs on SQLite and its FTS5 search behaves
+ * as ROADMAP §6.2 and §9.5 require.
+ */
 class MigrationV001Test {
 
-  private Connection db;
+  private Database database;
 
   @BeforeEach
   void migrate() throws Exception {
-    db = DriverManager.getConnection("jdbc:sqlite::memory:");
-    try (Statement st = db.createStatement()) {
-      st.execute("PRAGMA foreign_keys = ON");
-      for (String sql : statements(load("V001__init.sql"))) {
-        st.execute(sql);
-      }
-      st.execute(
-          "INSERT INTO subject(id, name, color, created_at) VALUES (1, 'Bases de datos',"
-              + " '#F59E0B', '2026-12-19T00:00:00Z')");
-      st.execute(
-          "INSERT INTO lesson(id, subject_id, title, audio_path, duration_ms, status, created_at)"
-              + " VALUES (1, 1, 'Clase 12 · Normalización', 'a.m4a', 3600000, 'READY',"
-              + " '2026-12-19T00:00:00Z')");
-    }
+    database = Database.inMemory(Clock.systemUTC());
+    exec(
+        "INSERT INTO subject(id, name, color, created_at) VALUES (1, 'Bases de datos',"
+            + " '#F59E0B', '2026-12-19T00:00:00Z')");
+    exec(
+        "INSERT INTO lesson(id, subject_id, title, audio_path, duration_ms, status, created_at)"
+            + " VALUES (1, 1, 'Clase 12 · Normalización', 'a.m4a', 3600000, 'READY',"
+            + " '2026-12-19T00:00:00Z')");
   }
 
   @AfterEach
-  void close() throws SQLException {
-    db.close();
+  void close() {
+    database.close();
   }
 
   @Test
@@ -118,50 +113,28 @@ class MigrationV001Test {
   }
 
   private void exec(String sql) throws SQLException {
-    try (Statement st = db.createStatement()) {
-      st.execute(sql);
+    try {
+      database.read(c -> {
+        try (Statement st = c.createStatement()) {
+          st.execute(sql);
+        }
+        return null;
+      });
+    } catch (DataAccessException e) {
+      throw (SQLException) e.getCause();
     }
   }
 
-  private List<String> strings(String sql) throws SQLException {
-    List<String> out = new ArrayList<>();
-    try (Statement st = db.createStatement();
-        ResultSet rs = st.executeQuery(sql)) {
-      while (rs.next()) {
-        out.add(rs.getString(1));
+  private List<String> strings(String sql) {
+    return database.read(c -> {
+      List<String> out = new ArrayList<>();
+      try (Statement st = c.createStatement();
+          ResultSet rs = st.executeQuery(sql)) {
+        while (rs.next()) {
+          out.add(rs.getString(1));
+        }
       }
-    }
-    return out;
-  }
-
-  private static String load(String name) throws IOException {
-    try (InputStream in =
-        MigrationV001Test.class.getResourceAsStream("/dev/voxnote/db/migrations/" + name)) {
-      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-    }
-  }
-
-  /** Splits a migration into statements; trigger bodies (BEGIN … END;) stay whole. */
-  static List<String> statements(String script) {
-    List<String> out = new ArrayList<>();
-    StringBuilder current = new StringBuilder();
-    boolean inTrigger = false;
-    for (String raw : script.split("\n")) {
-      String line = raw.replaceAll("--.*$", "").strip();
-      if (line.isEmpty()) {
-        continue;
-      }
-      current.append(line).append('\n');
-      if (line.toUpperCase(java.util.Locale.ROOT).startsWith("CREATE TRIGGER")) {
-        inTrigger = true;
-      }
-      boolean ends = inTrigger ? line.equalsIgnoreCase("END;") : line.endsWith(";");
-      if (ends) {
-        out.add(current.toString());
-        current.setLength(0);
-        inTrigger = false;
-      }
-    }
-    return out;
+      return out;
+    });
   }
 }
