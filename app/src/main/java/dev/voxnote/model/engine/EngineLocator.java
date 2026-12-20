@@ -1,5 +1,6 @@
 package dev.voxnote.model.engine;
 
+import dev.voxnote.model.AppHome;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -8,8 +9,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Finds an engine binary: the {@code voxnote.engines} system property, then {@code engines/} next
- * to the app, then the CMake build trees of a development checkout.
+ * Finds an engine binary: the {@code voxnote.engines} system property, then {@code engines/} in the
+ * install folder ({@link AppHome}), then the CMake build trees of a development checkout.
  */
 public final class EngineLocator {
 
@@ -42,6 +43,7 @@ public final class EngineLocator {
     if (prop != null && !prop.isBlank()) {
       candidates.add(Path.of(prop).resolve(exe));
     }
+    candidates.add(AppHome.dir().resolve("engines").resolve(exe));
     Path cwd = Path.of("").toAbsolutePath();
     candidates.add(cwd.resolve("engines").resolve(exe));
     // Development: walk up to the repo root and look in the build trees.

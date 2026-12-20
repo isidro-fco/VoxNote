@@ -161,7 +161,13 @@ public final class AppContext implements AutoCloseable {
 
     FfmpegService ffmpeg =
         new FfmpegService(
-            FfmpegService.locate(Path.of("").toAbsolutePath()).orElse(Path.of("ffmpeg")));
+            FfmpegService.locate(dev.voxnote.model.AppHome.dir()).orElse(Path.of("ffmpeg")));
+    LOG.info(
+        "Install folder: {}; voxnote-asr: {}; voxnote-llm: {}; ffmpeg: {}",
+        dev.voxnote.model.AppHome.dir(),
+        EngineLocator.find("voxnote-asr").map(Path::toString).orElse("no encontrado"),
+        EngineLocator.find("voxnote-llm").map(Path::toString).orElse("no encontrado"),
+        ffmpeg.binary());
     asrEngine =
         EngineSupervisor.withDefaults(
             "voxnote-asr",
