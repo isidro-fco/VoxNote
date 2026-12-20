@@ -1,0 +1,7 @@
+add_executable(voxnote-llm src/main.cpp)
+target_link_libraries(voxnote-llm PRIVATE voxnote_common)
+if(VOXNOTE_WITH_LLAMA)
+  target_link_libraries(voxnote-llm PRIVATE llama)
+  target_compile_definitions(voxnote-llm PRIVATE VOXNOTE_WITH_LLAMA=1)
+endif()
+install(TARGETS voxnote-llm RUNTIME DESTINATION bin)

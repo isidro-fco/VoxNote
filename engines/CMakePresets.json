@@ -1,0 +1,63 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "VOXNOTE_BUILD_TESTS": "ON" }
+    },
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" }
+    },
+    {
+      "name": "windows-cpu-release",
+      "displayName": "Windows · CPU · Release",
+      "inherits": "windows-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "windows-vulkan-release",
+      "displayName": "Windows · Vulkan · Release",
+      "inherits": "windows-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "VOXNOTE_VULKAN": "ON" }
+    },
+    {
+      "name": "linux-cpu-debug",
+      "displayName": "Linux · CPU · Debug",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "linux-cpu-release",
+      "displayName": "Linux · CPU · Release",
+      "inherits": "linux-cpu-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "linux-vulkan-release",
+      "displayName": "Linux · Vulkan · Release",
+      "inherits": "linux-cpu-release",
+      "cacheVariables": { "VOXNOTE_VULKAN": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-cpu-release", "configurePreset": "windows-cpu-release" },
+    { "name": "windows-vulkan-release", "configurePreset": "windows-vulkan-release" },
+    { "name": "linux-cpu-debug", "configurePreset": "linux-cpu-debug" },
+    { "name": "linux-cpu-release", "configurePreset": "linux-cpu-release" },
+    { "name": "linux-vulkan-release", "configurePreset": "linux-vulkan-release" }
+  ],
+  "testPresets": [
+    { "name": "windows-cpu-release", "configurePreset": "windows-cpu-release", "output": { "outputOnFailure": true } },
+    { "name": "linux-cpu-debug", "configurePreset": "linux-cpu-debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-cpu-release", "configurePreset": "linux-cpu-release", "output": { "outputOnFailure": true } }
+  ]
+}

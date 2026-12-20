@@ -1,0 +1,7 @@
+add_executable(voxnote-asr src/main.cpp)
+target_link_libraries(voxnote-asr PRIVATE voxnote_common)
+if(VOXNOTE_WITH_WHISPER)
+  target_link_libraries(voxnote-asr PRIVATE whisper)
+  target_compile_definitions(voxnote-asr PRIVATE VOXNOTE_WITH_WHISPER=1)
+endif()
+install(TARGETS voxnote-asr RUNTIME DESTINATION bin)
