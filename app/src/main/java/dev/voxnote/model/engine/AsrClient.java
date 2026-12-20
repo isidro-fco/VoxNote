@@ -1,8 +1,11 @@
 package dev.voxnote.model.engine;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.voxnote.model.domain.ComputeDevice;
 import dev.voxnote.model.domain.Device;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -68,7 +71,15 @@ public final class AsrClient {
    * DEVICE_UNAVAILABLE or OUT_OF_MEMORY are skipped (automatic fallback, ROADMAP §7.5). Reuses the
    * loaded model when nothing changed and the engine did not restart.
    */
-  public synchronized Loaded load(Path model, List<Device> preference, int threads) {
+  public Loaded load(Path model, List<Device> preference, int threads) {
+    return load(model, preference, threads, 0);
+  }
+
+  /**
+   * Like {@link #load(Path, List, int)}, on the graphics card {@code gpuIndex} when VULKAN is
+   * tried. {@code threads <= 0} lets the engine choose (ROADMAP §8.1).
+   */
+  public synchronized Loaded load(Path model, List<Device> preference, int threads, int gpuIndex) {
     EngineClient client = supervisor.client();
     if (loaded != null
         && loadedOn == client
@@ -82,7 +93,13 @@ public final class AsrClient {
       ObjectNode cmd = EngineClient.command("load_model");
       cmd.put("model_path", model.toAbsolutePath().toString());
       cmd.put("device", device.name());
-      cmd.putObject("options").put("threads", threads);
+      ObjectNode options = cmd.putObject("options");
+      if (threads > 0) {
+        options.put("threads", threads);
+      }
+      if (device == Device.VULKAN) {
+        options.put("gpu_index", gpuIndex);
+      }
       try {
         EngineEvent e = await(client.send(cmd));
         loaded = new Loaded(model, device, e.text("device_name"), i > 0);
@@ -154,6 +171,21 @@ public final class AsrClient {
           client.sendNoReply(c);
         };
     return new Transcription(result, cancel);
+  }
+
+  /** The devices the engine can use (command {@code probe}); starts the engine if needed. */
+  public List<ComputeDevice> probe() {
+    EngineEvent e = await(supervisor.client().send(EngineClient.command("probe")));
+    List<ComputeDevice> devices = new ArrayList<>();
+    for (JsonNode d : e.body().path("devices")) {
+      devices.add(
+          new ComputeDevice(
+              Device.valueOf(d.path("type").asText()),
+              d.path("name").asText(),
+              d.hasNonNull("memory_mb") ? d.get("memory_mb").asLong() : null,
+              d.hasNonNull("index") ? d.get("index").asInt() : null));
+    }
+    return devices;
   }
 
   /** Frees the model's memory. */

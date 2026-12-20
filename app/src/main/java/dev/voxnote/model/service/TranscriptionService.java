@@ -17,6 +17,8 @@ import java.nio.file.Path;
 import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -34,6 +36,8 @@ public final class TranscriptionService implements JobRunner {
   private final ImportService imports;
   private final Supplier<AsrSettings> settings;
   private final LessonEvents events;
+  private final Consumer<String> notices;
+  private final AtomicBoolean fallbackNoticed = new AtomicBoolean();
 
   public TranscriptionService(
       LessonRepository lessons,
@@ -44,6 +48,23 @@ public final class TranscriptionService implements JobRunner {
       ImportService imports,
       Supplier<AsrSettings> settings,
       LessonEvents events) {
+    this(lessons, segments, queue, asr, ffmpeg, imports, settings, events, msg -> {});
+  }
+
+  /**
+   * @param notices short messages for the user (a toast), e.g. the automatic device fallback
+   */
+  public TranscriptionService(
+      LessonRepository lessons,
+      SegmentRepository segments,
+      JobQueue queue,
+      AsrClient asr,
+      FfmpegService ffmpeg,
+      ImportService imports,
+      Supplier<AsrSettings> settings,
+      LessonEvents events,
+      Consumer<String> notices) {
+    this.notices = notices;
     this.lessons = lessons;
     this.segments = segments;
     this.queue = queue;
@@ -109,7 +130,11 @@ public final class TranscriptionService implements JobRunner {
             context::isCancelled);
         Files.deleteIfExists(wav.resolveSibling("lesson-" + lessonId + "-replay.m4a"));
       }
-      AsrClient.Loaded loaded = asr.load(s.model(), s.devices(), s.threads());
+      AsrClient.Loaded loaded = asr.load(s.model(), s.devices(), s.threads(), s.gpuIndex());
+      // ROADMAP §7.5: tell the user once per session that the graphics card was skipped.
+      if (loaded.fellBack() && fallbackNoticed.compareAndSet(false, true)) {
+        notices.accept("La tarjeta gráfica no está disponible; se transcribe con el procesador.");
+      }
       if (context.isCancelled()) {
         throw new CancellationException();
       }

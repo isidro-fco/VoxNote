@@ -8,8 +8,8 @@ import dev.voxnote.model.engine.AsrClient;
 import dev.voxnote.model.engine.EngineLocator;
 import dev.voxnote.model.engine.EngineSupervisor;
 import dev.voxnote.model.engine.OsEngineProcess;
-import dev.voxnote.model.service.AsrModelFinder;
 import dev.voxnote.model.service.AsrSettings;
+import dev.voxnote.model.service.ModelService;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ class FixturesWerIT {
     }
     assumeTrue(!wavs.isEmpty(), "run tools/fixtures/fetch.py first");
 
-    AsrSettings settings = AsrModelFinder.find(AppPaths.detect());
+    AsrSettings settings = ModelService.installed(AppPaths.detect());
     StringBuilder report = new StringBuilder();
     report.append("# WER · ").append(settings.modelId()).append(" · CPU\n\n");
     report.append(

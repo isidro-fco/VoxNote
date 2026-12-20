@@ -5,6 +5,9 @@ import dev.voxnote.controller.LessonController;
 import dev.voxnote.controller.MainController;
 import dev.voxnote.controller.Navigator;
 import dev.voxnote.model.AppPaths;
+import dev.voxnote.model.catalog.HttpDownloader;
+import dev.voxnote.model.catalog.ModelCatalog;
+import dev.voxnote.model.catalog.ModelManager;
 import dev.voxnote.model.domain.JobKind;
 import dev.voxnote.model.engine.AsrClient;
 import dev.voxnote.model.engine.EngineLocator;
@@ -24,13 +27,14 @@ import dev.voxnote.model.repository.sqlite.SqliteJobRepository;
 import dev.voxnote.model.repository.sqlite.SqliteLessonRepository;
 import dev.voxnote.model.repository.sqlite.SqliteNoteRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSegmentRepository;
+import dev.voxnote.model.repository.sqlite.SqliteSettingRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSubjectRepository;
-import dev.voxnote.model.service.AsrModelFinder;
 import dev.voxnote.model.service.BookmarkService;
 import dev.voxnote.model.service.ImportService;
 import dev.voxnote.model.service.LessonEvents;
 import dev.voxnote.model.service.LessonService;
 import dev.voxnote.model.service.LibraryService;
+import dev.voxnote.model.service.ModelService;
 import dev.voxnote.model.service.NoteService;
 import dev.voxnote.model.service.PlaybackService;
 import dev.voxnote.model.service.SearchService;
@@ -40,6 +44,7 @@ import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.FxDispatcher;
 import dev.voxnote.model.state.HomeState;
 import dev.voxnote.model.state.LessonState;
+import dev.voxnote.model.state.ModelsState;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -47,6 +52,8 @@ import java.time.Duration;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,6 +84,14 @@ public final class AppContext implements AutoCloseable {
   private final LessonState lessonState;
   private final PlaybackService playback;
   private final Navigator navigator;
+  private final ModelsState modelsState;
+  private final ModelService models;
+  private final ExecutorService modelWork =
+      Executors.newSingleThreadExecutor(
+          Thread.ofPlatform().daemon().name("voxnote-models").factory());
+  private final ExecutorService probeWork =
+      Executors.newSingleThreadExecutor(
+          Thread.ofPlatform().daemon().name("voxnote-probe").factory());
   private boolean started;
 
   private AppContext(AppPaths paths, Database db, AudioPlayer player) {
@@ -111,6 +126,17 @@ public final class AppContext implements AutoCloseable {
                                 () -> new IOException("No se encontró el motor voxnote-asr")))
                     .start(),
             status -> LOG.info("voxnote-asr: {}", status));
+    AsrClient asrClient = new AsrClient(asrEngine);
+    modelsState = new ModelsState(FxDispatcher.fx());
+    models =
+        new ModelService(
+            new ModelManager(paths, ModelCatalog.bundled(), new HttpDownloader("VoxNote")),
+            new SqliteSettingRepository(db),
+            modelsState,
+            asrClient::probe,
+            modelWork,
+            probeWork,
+            app::toast);
     subjects = new SubjectService(subjectRepo);
     imports = new ImportService(lessons, queue, ffmpeg, paths, events);
     transcription =
@@ -118,11 +144,12 @@ public final class AppContext implements AutoCloseable {
             lessons,
             segments,
             queue,
-            new AsrClient(asrEngine),
+            asrClient,
             ffmpeg,
             imports,
-            () -> AsrModelFinder.find(paths),
-            events);
+            models::asrSettings,
+            events,
+            app::toast);
     queue.register(JobKind.PREPARE_AUDIO, imports).register(JobKind.TRANSCRIBE, transcription);
 
     bookmarks = new SqliteBookmarkRepository(db);
@@ -172,6 +199,7 @@ public final class AppContext implements AutoCloseable {
     }
     started = true;
     home.reload();
+    models.refresh();
     queue.start();
   }
 
@@ -220,9 +248,15 @@ public final class AppContext implements AutoCloseable {
     return app;
   }
 
+  ModelsState modelsState() {
+    return modelsState;
+  }
+
   @Override
   public void close() {
     playback.close(); // stores the listening position
+    modelWork.shutdownNow(); // a download in progress keeps its partial file and resumes later
+    probeWork.shutdownNow();
     queue.close(); // cancels the running job; it resumes on the next start
     asrEngine.close();
     db.close();

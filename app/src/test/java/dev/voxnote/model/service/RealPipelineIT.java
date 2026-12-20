@@ -46,7 +46,7 @@ class RealPipelineIT {
         System.getProperty("voxnote.it.models", "").isBlank()
             ? AppPaths.detect()
             : new AppPaths(Path.of(System.getProperty("voxnote.it.models")));
-    AsrSettings settings = AsrModelFinder.find(models);
+    AsrSettings settings = ModelService.installed(models);
     Path engine = EngineLocator.find("voxnote-asr").orElseThrow();
     Path ffmpegBin = FfmpegService.locate(null).orElseThrow();
 
