@@ -26,7 +26,8 @@ public final class Navigator {
     LESSON,
     BOOKMARKS,
     SEARCH,
-    SETTINGS
+    SETTINGS,
+    LIVE
   }
 
   private final Callback<Class<?>, Object> controllerFactory;
@@ -38,6 +39,7 @@ public final class Navigator {
   private LessonController lesson;
   private Parent soonView;
   private Parent settingsView;
+  private Parent liveView;
   private SettingsController settings;
 
   public Navigator(Callback<Class<?>, Object> controllerFactory) {
@@ -69,6 +71,14 @@ public final class Navigator {
     show(Screen.HOME, homeView);
   }
 
+  /** Opens the live recording screen (ROADMAP §9.4). */
+  public void openLive() {
+    if (liveView == null) {
+      liveView = load(loader("live.fxml"));
+    }
+    show(Screen.LIVE, liveView);
+  }
+
   /** Opens a lesson and starts "Repasar clase" (the exam notice in Inicio). */
   public void openLessonForReview(long lessonId) {
     openLesson(lessonId);
@@ -94,6 +104,7 @@ public final class Navigator {
     switch (screen) {
       case HOME -> goHome();
       case LESSON -> throw new IllegalArgumentException("Use openLesson(id)");
+      case LIVE -> openLive();
       case SETTINGS -> {
         if (settingsView == null) {
           FXMLLoader loader = loader("settings.fxml");
@@ -126,6 +137,7 @@ public final class Navigator {
       case BOOKMARKS -> "Marcadores";
       case SEARCH -> "Buscar en todas las clases";
       case SETTINGS -> "Configuración";
+      case LIVE -> "Clase en vivo";
     };
   }
 

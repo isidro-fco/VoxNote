@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.control.RecordDot?>
 <?import dev.voxnote.view.layout.BsCol?>
 <?import dev.voxnote.view.layout.BsContainer?>
 <?import dev.voxnote.view.layout.BsRow?>
@@ -52,13 +53,24 @@
       </BsCol>
       <BsCol fx:id="recordCol" xs="12" lg="4">
         <VBox styleClass="record-card" VBox.vgrow="ALWAYS">
-          <Label styleClass="eyebrow" text="EN VIVO"/>
-          <Label styleClass="card-title" text="Grabar clase en vivo"/>
-          <Label styleClass="card-text" text="El texto aparece mientras el profesor habla."/>
+          <HBox styleClass="live-status">
+            <RecordDot fx:id="homeRecordDot"/>
+            <Label fx:id="recordEyebrow" styleClass="eyebrow" text="EN VIVO"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="recordTimer" styleClass="live-timer, record-timer"/>
+          </HBox>
+          <Label fx:id="recordTitle" styleClass="card-title" text="Grabar clase en vivo" wrapText="true"/>
+          <Label fx:id="recordText" styleClass="card-text" wrapText="true"
+                 text="El texto aparece mientras el profesor habla."/>
           <Region VBox.vgrow="ALWAYS"/>
-          <Button styleClass="btn, btn-danger, record-button" text="Próximamente" disable="true">
-            <graphic><Icon glyph="MIC" size="16"/></graphic>
-          </Button>
+          <HBox spacing="8">
+            <Button fx:id="recordButton" styleClass="btn, btn-danger, record-button" text="Grabar"
+                    onAction="#onRecord" accessibleText="Grabar clase en vivo (Ctrl+R)">
+              <graphic><Icon glyph="MIC" size="16"/></graphic>
+            </Button>
+            <Button fx:id="liveViewButton" styleClass="btn, btn-default, btn-sm, record-view"
+                    text="Ver en vivo" onAction="#onOpenLive"/>
+          </HBox>
         </VBox>
       </BsCol>
     </BsRow>

@@ -11,4 +11,10 @@ public final class HomeControllerAccess {
   public static String examMessage(List<ExamReminder> exams) {
     return HomeController.examMessage(exams);
   }
+
+  /** Starts a recording as if the dialog was accepted. */
+  public static void record(Navigator navigator, String subject, String language) {
+    navigator.withHome(
+        h -> h.doRecord(new dev.voxnote.view.dialog.ImportDialog.Choice(subject, language)));
+  }
 }

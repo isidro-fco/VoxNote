@@ -279,3 +279,22 @@
 /* .alert-warning tints every child; the button keeps its own colours. */
 .exam-notice .btn-primary,
 .exam-notice .btn-primary .text { -fx-text-fill: -vx-ivory; -fx-fill: -vx-ivory; }
+
+/* ---- Clase en vivo (ROADMAP §9.4) ---- */
+.record-dot { -fx-background-color: -vx-rec; -fx-background-radius: 999px; }
+.live-status { -fx-alignment: center-left; -fx-spacing: 8px; }
+.live-status-text { -fx-font-size: 13px; -fx-text-fill: -vx-rec; -fx-font-weight: bold; }
+.live-timer { -fx-font-size: 13px; -fx-text-fill: -vx-muted; -fx-font-family: "JetBrains Mono"; }
+.record-card .live-timer { -fx-text-fill: -vx-sand; }
+.record-card .record-view { -fx-text-fill: -vx-chocolate; }
+.live-actions { -fx-alignment: center-right; -fx-spacing: 10px; }
+.bp-xs .live-actions, .bp-sm .live-actions, .bp-md .live-actions { -fx-alignment: center-left; }
+.live-meter-panel { -fx-spacing: 8px; -fx-padding: 14px 18px; }
+.live-meter-row { -fx-alignment: center-left; -fx-spacing: 10px; }
+.level-bar > .bar { -fx-background-color: -vx-sage; -fx-background-insets: 0; -fx-background-radius: 999px; }
+.level-bar > .track { -fx-background-color: -vx-cream; -fx-background-radius: 999px; }
+.live-partial { -fx-font-size: 14px; -fx-font-style: italic; -fx-text-fill: -vx-muted; -fx-padding: 4px 6px; }
+.live-side { -fx-spacing: 10px; }
+.live-side { -fx-padding: 18px; }
+.record-card .eyebrow { -fx-text-fill: -vx-ginger-light; }
+.bp-xs .live .segment-list, .bp-sm .live .segment-list { -fx-pref-height: 260px; }

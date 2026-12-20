@@ -38,11 +38,30 @@ public final class ImportDialog {
   private ImportDialog() {}
 
   public static Optional<Choice> show(Window owner, int fileCount, List<Subject> subjects) {
+    return show(
+        owner,
+        "Importar clases",
+        fileCount == 1 ? "Vas a importar 1 archivo" : "Vas a importar " + fileCount + " archivos",
+        "Importar",
+        subjects);
+  }
+
+  /** Subject and language of a class about to be recorded live (ROADMAP §9.4). */
+  public static Optional<Choice> showForRecording(Window owner, List<Subject> subjects) {
+    return show(
+        owner,
+        "Grabar clase en vivo",
+        "¿De qué materia es la clase?",
+        "Empezar a grabar",
+        subjects);
+  }
+
+  private static Optional<Choice> show(
+      Window owner, String title, String header, String okText, List<Subject> subjects) {
     Dialog<Choice> dialog = new Dialog<>();
     dialog.initOwner(owner);
-    dialog.setTitle("Importar clases");
-    dialog.setHeaderText(
-        fileCount == 1 ? "Vas a importar 1 archivo" : "Vas a importar " + fileCount + " archivos");
+    dialog.setTitle(title);
+    dialog.setHeaderText(header);
     if (owner != null && owner.getScene() != null) {
       dialog.getDialogPane().getStylesheets().setAll(owner.getScene().getStylesheets());
     }
@@ -70,7 +89,7 @@ public final class ImportDialog {
     row.setPrefWidth(460);
     dialog.getDialogPane().setContent(row);
 
-    ButtonType importType = new ButtonType("Importar", ButtonBar.ButtonData.OK_DONE);
+    ButtonType importType = new ButtonType(okText, ButtonBar.ButtonData.OK_DONE);
     ButtonType cancelType = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
     dialog.getDialogPane().getButtonTypes().setAll(cancelType, importType);
     Node ok = dialog.getDialogPane().lookupButton(importType);

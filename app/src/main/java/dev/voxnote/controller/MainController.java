@@ -3,6 +3,7 @@ package dev.voxnote.controller;
 import dev.voxnote.model.domain.Subject;
 import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.HomeState;
+import dev.voxnote.model.state.LiveState;
 import dev.voxnote.view.control.Toast;
 import dev.voxnote.view.layout.Breakpoint;
 import dev.voxnote.view.layout.Responsive;
@@ -66,6 +67,7 @@ public final class MainController {
   private final HomeState home;
   private final AppState app;
   private final Navigator navigator;
+  private final LiveState live;
 
   /** True while the selection is changed from code, not by a click. */
   private boolean syncingNav;
@@ -73,7 +75,8 @@ public final class MainController {
   private SidebarMode mode;
   private boolean overlayOpen;
 
-  public MainController(HomeState home, AppState app, Navigator navigator) {
+  public MainController(HomeState home, AppState app, Navigator navigator, LiveState live) {
+    this.live = live;
     this.home = home;
     this.app = app;
     this.navigator = navigator;
@@ -164,7 +167,12 @@ public final class MainController {
       navigator.open(Navigator.Screen.SEARCH);
       e.consume();
     } else if (e.getCode() == KeyCode.R) {
-      app.toast("La grabación en vivo llega pronto.");
+      closeOverlay();
+      if (live.isActive()) {
+        navigator.openLive(); // back to the recording in progress
+      } else {
+        navigator.withHome(HomeController::startRecording);
+      }
       e.consume();
     }
   }

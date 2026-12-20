@@ -116,6 +116,31 @@ class ScreenshotsTest {
     assertThat(file).exists();
   }
 
+  /** Clase en vivo (Fase 5) and the record card in Inicio while recording. */
+  @ParameterizedTest
+  @ValueSource(ints = {560, 700, 900, 1100, 1300, 1600})
+  void liveScreen(int width) throws Exception {
+    Path file =
+        Fx.call(() -> {
+          try {
+            LiveScreenTest.Open home = LiveScreenTest.open(width);
+            LiveScreenTest.recording(home.ctx());
+            home.layout();
+            home.layout();
+            write(home.scene().snapshot(null), "home-recording-" + width + ".png");
+            LiveScreenTest.Open o = LiveScreenTest.open(width);
+            LiveScreenTest.recording(o.ctx());
+            o.ctx().navigator().openLive();
+            o.layout();
+            o.layout();
+            return write(o.scene().snapshot(null), "live-" + width + ".png");
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+    assertThat(file).exists();
+  }
+
   private static Path write(WritableImage image, String name) throws IOException {
     return Png.write(image, OUT.resolve(name));
   }

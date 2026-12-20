@@ -4,11 +4,15 @@ import dev.voxnote.model.domain.LessonStatus;
 import dev.voxnote.model.domain.Subject;
 import dev.voxnote.model.media.FfmpegService;
 import dev.voxnote.model.service.ImportService;
+import dev.voxnote.model.service.LiveSessionService;
 import dev.voxnote.model.service.SubjectService;
 import dev.voxnote.model.service.TranscriptionService;
+import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.ExamReminder;
 import dev.voxnote.model.state.HomeState;
 import dev.voxnote.model.state.LessonCard;
+import dev.voxnote.model.state.LiveState;
+import dev.voxnote.view.control.RecordDot;
 import dev.voxnote.view.control.SegmentCell;
 import dev.voxnote.view.dialog.ImportDialog;
 import dev.voxnote.view.layout.Breakpoint;
@@ -46,6 +50,9 @@ public final class HomeController {
   private final ImportService imports;
   private final TranscriptionService transcription;
   private final Navigator navigator;
+  private final LiveState live;
+  private final LiveSessionService liveService;
+  private final AppState app;
 
   @FXML private VBox dropZone;
   @FXML private Label messageLabel;
@@ -60,6 +67,13 @@ public final class HomeController {
   @FXML private ListView<dev.voxnote.model.domain.Segment> segmentList;
   @FXML private Label emptyLabel;
   @FXML private BsRow resumeRow;
+  @FXML private RecordDot homeRecordDot;
+  @FXML private Label recordEyebrow;
+  @FXML private Label recordTimer;
+  @FXML private Label recordTitle;
+  @FXML private Label recordText;
+  @FXML private Button recordButton;
+  @FXML private Button liveViewButton;
 
   private final PauseTransition hideMessage = new PauseTransition(Duration.seconds(8));
 
@@ -68,8 +82,14 @@ public final class HomeController {
       SubjectService subjects,
       ImportService imports,
       TranscriptionService transcription,
-      Navigator navigator) {
+      Navigator navigator,
+      LiveState live,
+      LiveSessionService liveService,
+      AppState app) {
     this.navigator = navigator;
+    this.live = live;
+    this.liveService = liveService;
+    this.app = app;
     this.state = state;
     this.subjects = subjects;
     this.imports = imports;
@@ -146,6 +166,8 @@ public final class HomeController {
     state.recent().addListener((ListChangeListener<LessonCard>) c -> renderCards());
     renderCards();
 
+    bindRecordCard();
+
     // Drag and drop
     dropZone.setOnDragOver(this::onDragOver);
     dropZone.setOnDragExited(e -> dropZone.pseudoClassStateChanged(DRAG_OVER, false));
@@ -154,6 +176,111 @@ public final class HomeController {
 
   private static final javafx.css.PseudoClass DRAG_OVER =
       javafx.css.PseudoClass.getPseudoClass("drag-over");
+
+  // ---- live recording card (ROADMAP §9.4) ----
+
+  private void bindRecordCard() {
+    homeRecordDot.activeProperty().bind(live.recordingProperty());
+    javafx.beans.value.ObservableValue<Boolean> active =
+        Bindings.createBooleanBinding(
+            live::isActive, live.recordingProperty(), live.savingProperty());
+    recordTimer.visibleProperty().bind(live.recordingProperty());
+    recordTimer
+        .textProperty()
+        .bind(
+            Bindings.createStringBinding(
+                () -> SegmentCell.formatTime(live.elapsedMsProperty().get()),
+                live.elapsedMsProperty()));
+    recordEyebrow
+        .textProperty()
+        .bind(
+            Bindings.createStringBinding(
+                () -> live.recordingProperty().get() ? "GRABANDO" : "EN VIVO",
+                live.recordingProperty()));
+    recordTitle
+        .textProperty()
+        .bind(
+            Bindings.createStringBinding(
+                () -> live.isActive() ? live.titleProperty().get() : "Grabar clase en vivo",
+                live.recordingProperty(),
+                live.savingProperty(),
+                live.titleProperty()));
+    recordText
+        .textProperty()
+        .bind(
+            Bindings.createStringBinding(
+                () -> recordCardText(live), // last phrase while recording
+                live.recordingProperty(),
+                live.savingProperty(),
+                live.partialProperty(),
+                live.segments()));
+    recordButton
+        .textProperty()
+        .bind(
+            Bindings.createStringBinding(
+                () ->
+                    live.savingProperty().get()
+                        ? "Guardando…"
+                        : live.recordingProperty().get() ? "Detener" : "Grabar",
+                live.recordingProperty(),
+                live.savingProperty()));
+    recordButton.disableProperty().bind(live.savingProperty());
+    liveViewButton.visibleProperty().bind((javafx.beans.binding.BooleanBinding) active);
+    liveViewButton.managedProperty().bind(liveViewButton.visibleProperty());
+  }
+
+  static String recordCardText(LiveState live) {
+    if (live.savingProperty().get()) {
+      return "Guardando la clase con su audio…";
+    }
+    if (!live.recordingProperty().get()) {
+      return "El texto aparece mientras el profesor habla.";
+    }
+    if (!live.partialProperty().get().isEmpty()) {
+      return live.partialProperty().get();
+    }
+    if (!live.segments().isEmpty()) {
+      return live.segments().getLast().text();
+    }
+    return "Escuchando…";
+  }
+
+  @FXML
+  private void onRecord() {
+    if (live.recordingProperty().get()) {
+      liveService.stop(false);
+    } else {
+      startRecording();
+    }
+  }
+
+  @FXML
+  private void onOpenLive() {
+    navigator.openLive();
+  }
+
+  /** Asks for subject and language, then starts recording (also Ctrl+R). */
+  void startRecording() {
+    if (live.isActive()) {
+      navigator.openLive();
+      return;
+    }
+    ImportDialog.showForRecording(dropZone.getScene().getWindow(), subjects.list())
+        .ifPresent(this::doRecord);
+  }
+
+  /** Package-private for tests. */
+  void doRecord(ImportDialog.Choice choice) {
+    try {
+      Subject subject = subjects.findOrCreate(choice.subjectName());
+      liveService.start(subject.id(), choice.languageCode());
+    } catch (IllegalArgumentException | IllegalStateException ex) {
+      app.toast(ex.getMessage());
+      return;
+    }
+    state.reload();
+    navigator.openLive();
+  }
 
   @FXML
   private void onChooseFiles() {

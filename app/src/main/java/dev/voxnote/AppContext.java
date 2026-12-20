@@ -2,6 +2,7 @@ package dev.voxnote;
 
 import dev.voxnote.controller.HomeController;
 import dev.voxnote.controller.LessonController;
+import dev.voxnote.controller.LiveController;
 import dev.voxnote.controller.MainController;
 import dev.voxnote.controller.Navigator;
 import dev.voxnote.controller.SettingsController;
@@ -22,6 +23,7 @@ import dev.voxnote.model.jobs.JobQueue;
 import dev.voxnote.model.media.AudioPlayer;
 import dev.voxnote.model.media.FfmpegService;
 import dev.voxnote.model.media.FxAudioPlayer;
+import dev.voxnote.model.media.MicCapture;
 import dev.voxnote.model.repository.BookmarkRepository;
 import dev.voxnote.model.repository.LessonRepository;
 import dev.voxnote.model.repository.NoteRepository;
@@ -41,6 +43,7 @@ import dev.voxnote.model.service.ImportService;
 import dev.voxnote.model.service.LessonEvents;
 import dev.voxnote.model.service.LessonService;
 import dev.voxnote.model.service.LibraryService;
+import dev.voxnote.model.service.LiveSessionService;
 import dev.voxnote.model.service.ModelService;
 import dev.voxnote.model.service.NoteService;
 import dev.voxnote.model.service.PlaybackService;
@@ -53,6 +56,7 @@ import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.FxDispatcher;
 import dev.voxnote.model.state.HomeState;
 import dev.voxnote.model.state.LessonState;
+import dev.voxnote.model.state.LiveState;
 import dev.voxnote.model.state.ModelsState;
 import dev.voxnote.model.state.StudyState;
 import dev.voxnote.view.dialog.ConfirmDialog;
@@ -104,6 +108,10 @@ public final class AppContext implements AutoCloseable {
   private final AppPaths paths;
   private final ModelsState modelsState;
   private final ModelService models;
+  private final EngineSupervisor liveEngine;
+  private final LiveState liveState;
+  private final LiveSessionService live;
+  private volatile LiveSessionService.SourceFactory micSource = MicCapture::open;
   private final ExecutorService modelWork =
       Executors.newSingleThreadExecutor(
           Thread.ofPlatform().daemon().name("voxnote-models").factory());
@@ -206,6 +214,39 @@ public final class AppContext implements AutoCloseable {
             studyState);
     transcription.setAfterTranscription(studyAi::queueAfterTranscription);
     ReviewService review = new ReviewService(study, studyState);
+    // Live recording has its own voxnote-asr process: a file being transcribed never delays it.
+    liveEngine =
+        EngineSupervisor.withDefaults(
+            "voxnote-asr-live",
+            () ->
+                OsEngineProcess.launcher(
+                        EngineLocator.find("voxnote-asr")
+                            .orElseThrow(
+                                () -> new IOException("No se encontró el motor voxnote-asr")))
+                    .start(),
+            status -> LOG.info("voxnote-asr (live): {}", status));
+    liveState = new LiveState(FxDispatcher.fx());
+    live =
+        new LiveSessionService(
+            lessons,
+            segments,
+            subjectRepo,
+            bookmarks,
+            queue,
+            new AsrClient(liveEngine),
+            liveEngine::stop,
+            ffmpeg,
+            imports,
+            transcription,
+            models::liveAsrSettings,
+            models::polishSettings,
+            paths,
+            () -> micSource.open(),
+            events,
+            liveState,
+            Clock.systemUTC(),
+            ZoneId.systemDefault());
+    live.setAfterTranscription(studyAi::queueAfterTranscription);
     queue
         .register(JobKind.PREPARE_AUDIO, imports)
         .register(JobKind.TRANSCRIBE, transcription)
@@ -235,10 +276,15 @@ public final class AppContext implements AutoCloseable {
     lessonService.setStudy(study, studyState, models::llmInstalled);
 
     navigator = new Navigator(this::createController);
-    controllers.put(MainController.class, () -> new MainController(home, app, navigator));
+    controllers.put(
+        MainController.class, () -> new MainController(home, app, navigator, liveState));
     controllers.put(
         HomeController.class,
-        () -> new HomeController(home, subjects, imports, transcription, navigator));
+        () ->
+            new HomeController(
+                home, subjects, imports, transcription, navigator, liveState, live, app));
+    controllers.put(
+        LiveController.class, () -> new LiveController(liveState, live, app, navigator));
     controllers.put(
         SettingsController.class,
         () ->
@@ -293,6 +339,7 @@ public final class AppContext implements AutoCloseable {
       return;
     }
     started = true;
+    live.recover(); // a recording cut by a crash keeps its audio
     home.reload();
     models.refresh();
     queue.start();
@@ -363,17 +410,39 @@ public final class AppContext implements AutoCloseable {
     return models;
   }
 
+  LiveState liveState() {
+    return liveState;
+  }
+
+  LiveSessionService live() {
+    return live;
+  }
+
+  /** Replaces the microphone, for tests. */
+  void setMicSource(LiveSessionService.SourceFactory source) {
+    this.micSource = source;
+  }
+
   void setConfirmer(SettingsController.Confirmer confirmer) {
     this.confirmer = confirmer;
   }
 
   @Override
   public void close() {
+    if (live.isRecording()) {
+      live.stop(false); // what was recorded is saved; recover() finishes it if we exit first
+      try {
+        live.awaitIdle(10_000);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+    }
     playback.close(); // stores the listening position
     modelWork.shutdownNow(); // a download in progress keeps its partial file and resumes later
     probeWork.shutdownNow();
     queue.close(); // cancels the running job; it resumes on the next start
     asrEngine.close();
+    liveEngine.close();
     llmClient.close();
     llmEngine.close();
     db.close();

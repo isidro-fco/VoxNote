@@ -103,10 +103,10 @@ public final class LiveState {
   /** The recording is saved (or failed: {@code text} says why). */
   public void finished(String text) {
     fx.execute(() -> {
+      message.set(text == null ? "" : text); // first: listeners of saving read it
       recording.set(false);
-      saving.set(false);
       ready.set(false);
-      message.set(text == null ? "" : text);
+      saving.set(false);
     });
   }
 

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import dev.voxnote.view.control.Icon?>
+<?import dev.voxnote.view.control.RecordDot?>
+<?import dev.voxnote.view.layout.BsCol?>
+<?import dev.voxnote.view.layout.BsContainer?>
+<?import dev.voxnote.view.layout.BsRow?>
+
+<!-- Clase en vivo (ROADMAP §9.4, §10.5): text as the teacher speaks, marks and stop. -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="dev.voxnote.controller.LiveController"
+            fx:id="liveScroll" styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+  <BsContainer fluid="true" styleClass="live" spacing="20">
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="7">
+        <VBox spacing="6">
+          <HBox styleClass="live-status">
+            <RecordDot fx:id="recordDot"/>
+            <Label fx:id="statusLabel" styleClass="live-status-text"/>
+            <Label fx:id="timerLabel" styleClass="live-timer"/>
+          </HBox>
+          <Label fx:id="titleLabel" styleClass="lesson-title" wrapText="true"/>
+          <Label fx:id="subjectLabel" styleClass="card-text"/>
+        </VBox>
+      </BsCol>
+      <BsCol xs="12" lg="5">
+        <HBox styleClass="live-actions">
+          <Button fx:id="markButton" styleClass="btn, btn-default" text="Marcar momento"
+                  onAction="#onMark" accessibleText="Marcar este momento (Espacio)">
+            <graphic><Icon glyph="BOOKMARK_OUTLINE" size="16"/></graphic>
+          </Button>
+          <Button fx:id="stopButton" styleClass="btn, btn-danger, stop-button" text="Detener"
+                  onAction="#onStop" accessibleText="Detener la grabación">
+            <graphic><Icon glyph="PAUSE" size="16"/></graphic>
+          </Button>
+        </HBox>
+      </BsCol>
+    </BsRow>
+
+    <VBox styleClass="panel, live-meter-panel">
+      <HBox styleClass="live-meter-row">
+        <Icon glyph="MIC" size="16"/>
+        <ProgressBar fx:id="levelBar" styleClass="level-bar" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                     accessibleText="Nivel del micrófono"/>
+      </HBox>
+      <Label fx:id="deviceLabel" styleClass="tier-details" wrapText="true"/>
+    </VBox>
+
+    <Label fx:id="messageLabel" styleClass="alert, alert-info" wrapText="true" maxWidth="Infinity"
+           visible="false" managed="false"/>
+
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="8">
+        <VBox styleClass="panel, transcript-panel" VBox.vgrow="ALWAYS">
+          <Label styleClass="eyebrow" text="TRANSCRIPCIÓN EN VIVO"/>
+          <ListView fx:id="segmentList" styleClass="segment-list" prefHeight="420"/>
+          <Label fx:id="partialLabel" styleClass="live-partial" wrapText="true"/>
+        </VBox>
+      </BsCol>
+      <BsCol xs="12" lg="4">
+        <VBox styleClass="panel, live-side" VBox.vgrow="ALWAYS">
+          <Label styleClass="card-title" text="Al terminar"/>
+          <CheckBox fx:id="polishCheck" wrapText="true"
+                    text="Pulir el texto con el nivel Máxima (tarda más, pero es más preciso)"/>
+          <Label fx:id="polishHint" styleClass="tier-details" wrapText="true"/>
+          <Label styleClass="card-text" wrapText="true"
+                 text="La clase se guarda con su audio y, si tienes el modelo de resumen, se resume sola."/>
+          <Region prefHeight="8"/>
+          <Label fx:id="marksLabel" styleClass="card-title"/>
+          <Label styleClass="tier-details" wrapText="true"
+                 text="Espacio marca el momento actual; Ctrl+R vuelve a esta pantalla."/>
+        </VBox>
+      </BsCol>
+    </BsRow>
+  </BsContainer>
+</ScrollPane>
