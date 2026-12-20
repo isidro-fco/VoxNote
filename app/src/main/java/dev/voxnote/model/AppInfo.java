@@ -18,11 +18,12 @@ public final class AppInfo {
           new String[] {"whisper.cpp", "MIT"},
           new String[] {"llama.cpp", "MIT"},
           new String[] {"FFmpeg", "LGPL-2.1+"},
-          new String[] {"OpenJFX", "GPL-2.0 con Classpath Exception"},
+          new String[] {"Runtime de Java (OpenJDK) y OpenJFX", "GPL-2.0 con Classpath Exception"},
           new String[] {"Apache PDFBox", "Apache-2.0"},
           new String[] {"SQLite JDBC", "Apache-2.0"},
           new String[] {"Jackson", "Apache-2.0"},
-          new String[] {"BootstrapFX", "MIT"},
+          new String[] {"BootstrapFX y SLF4J", "MIT"},
+          new String[] {"Logback", "LGPL-2.1"},
           new String[] {"Plus Jakarta Sans y JetBrains Mono", "SIL OFL 1.1"},
           new String[] {"Modelos Whisper (OpenAI) y Qwen3", "MIT y Apache-2.0"});
 

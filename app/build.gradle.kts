@@ -190,9 +190,20 @@ val stageContent by tasks.registering(Sync::class) {
     if (ffmpegDir.isPresent) {
         into("ffmpeg") { from(ffmpegDir) { include("ffmpeg$exe", "*.dll", "LICENSE*", "*.txt") } }
     }
+    // Full license texts of everything shipped (THIRD_PARTY_NOTICES.md lists which applies where).
     into("legal") {
         from(rootProject.file("LICENSE"))
         from(rootProject.file("THIRD_PARTY_NOTICES.md"))
+        from(rootProject.file("packaging/licenses")) { into("licenses") }
+        from(rootProject.file("engines/third_party/whisper.cpp/LICENSE")) { into("licenses"); rename { "MIT-whisper.cpp.txt" } }
+        from(rootProject.file("engines/third_party/llama.cpp/LICENSE")) { into("licenses"); rename { "MIT-llama.cpp.txt" } }
+        from(rootProject.file("app/src/main/resources/dev/voxnote/fonts")) { include("OFL-*.txt"); into("licenses") }
+    }
+    configurations.runtimeClasspath.get().files.forEach { jar ->
+        into("legal/java/${jar.name.removeSuffix(".jar")}") {
+            from(zipTree(jar)) { include("META-INF/LICENSE*", "META-INF/NOTICE*") }
+            includeEmptyDirs = false
+        }
     }
     val asr = asrDir.map { File(it, "voxnote-asr$exe") }
     val llm = llmDir.map { File(it, "voxnote-llm$exe") }
