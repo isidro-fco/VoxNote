@@ -5,6 +5,7 @@ module dev.voxnote.app {
   requires javafx.media;
   requires org.kordamp.bootstrapfx.core;
   requires com.fasterxml.jackson.databind;
+  requires java.net.http;
   requires java.sql;
   requires org.xerial.sqlitejdbc;
   requires org.slf4j;

@@ -49,6 +49,23 @@ class MvcArchitectureTest {
           .dependOnClassesThat()
           .resideInAPackage("javafx.scene.media");
 
+  /** CLAUDE.md: no network at runtime except in the model manager. */
+  @ArchTest
+  static final ArchRule onlyTheModelManagerUsesTheNetwork =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("dev.voxnote.model.catalog")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("java.net.http..", "javax.net..")
+          .orShould()
+          .callMethod(java.net.URL.class, "openConnection")
+          .orShould()
+          .callMethod(java.net.URL.class, "openStream")
+          .orShould()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName("java.net.Socket");
+
   @ArchTest
   static final ArchRule viewOnlyBindsToState =
       noClasses()
