@@ -25,10 +25,12 @@ public final class FxAudioPlayer implements AudioPlayer {
 
   @Override
   public void open(Path file, Listener listener) {
+    // Reset on the caller's thread, so a seek() right after open() is not lost.
+    ready = false;
+    pendingSeek = -1;
+    position = 0;
     fx(() -> {
-      dispose();
-      ready = false;
-      position = 0;
+      disposePlayer();
       if (!Files.isRegularFile(file)) {
         listener.onError("No se encontró el audio de la clase.");
         return;
@@ -121,12 +123,12 @@ public final class FxAudioPlayer implements AudioPlayer {
 
   @Override
   public void close() {
-    fx(this::dispose);
-  }
-
-  private void dispose() {
     ready = false;
     pendingSeek = -1;
+    fx(this::disposePlayer);
+  }
+
+  private void disposePlayer() {
     if (player != null) {
       player.dispose();
       player = null;
