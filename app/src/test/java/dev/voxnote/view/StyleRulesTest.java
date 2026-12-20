@@ -36,6 +36,9 @@ class StyleRulesTest {
   void screensUseTheBootstrapGridWithoutFixedColumnWidths() throws IOException {
     for (Path file : files("fxml", ".fxml")) {
       String fxml = Files.readString(file);
+      if (file.getFileName().toString().equals("main.fxml")) {
+        continue; // the window shell; its screens come through fx:include
+      }
       assertThat(fxml).as("%s must use BsContainer/BsRow/BsCol", file).contains("<BsRow");
       assertThat(Pattern.compile("<BsCol[^>]*prefWidth=").matcher(fxml).find())
           .as("fixed width on a column in %s", file)

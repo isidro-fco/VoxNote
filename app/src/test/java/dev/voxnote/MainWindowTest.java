@@ -99,9 +99,41 @@ class MainWindowTest {
     });
   }
 
+  @Test
+  void anEmptyLibraryShowsTheEmptyStateAndNoTranscriptPanel() throws Exception {
+    Fx.run(() -> {
+      try {
+        Scene scene = VoxNoteApp.createMainScene(DemoData.empty(), 1300, 800);
+        scene.getRoot().applyCss();
+        scene.getRoot().layout();
+        assertThat(scene.lookup("#emptyLabel").isVisible()).isTrue();
+        assertThat(scene.lookup("#transcriptRow").isVisible()).isFalse();
+        assertThat(((BsRow) scene.lookup("#resumeRow")).getChildren()).isEmpty();
+      } catch (java.io.IOException e) {
+        throw new java.io.UncheckedIOException(e);
+      }
+    });
+  }
+
+  @Test
+  void theTranscriptPanelShowsTheLessonInProgress() throws Exception {
+    Fx.run(() -> {
+      Scene scene = load(1300);
+      assertThat(scene.lookup("#transcriptRow").isVisible()).isTrue();
+      assertThat(((javafx.scene.control.Label) scene.lookup("#shownTitle")).getText())
+          .isEqualTo("Clase 12 · Normalización");
+      assertThat(((javafx.scene.control.Label) scene.lookup("#shownStatus")).getText())
+          .isEqualTo("Transcribiendo · 3 párrafos");
+      assertThat(((javafx.scene.control.ListView<?>) scene.lookup("#segmentList")).getItems())
+          .hasSize(3);
+      assertThat(scene.lookup("#cancelButton").isVisible()).isTrue();
+      assertThat(scene.lookup("#resumeButton").isVisible()).isFalse();
+    });
+  }
+
   private static Scene load(int width) {
     try {
-      Scene scene = VoxNoteApp.createMainScene(AppContext.create(), width, 800);
+      Scene scene = VoxNoteApp.createMainScene(DemoData.filled(), width, 800);
       scene.getRoot().applyCss();
       scene.getRoot().layout();
       return scene;

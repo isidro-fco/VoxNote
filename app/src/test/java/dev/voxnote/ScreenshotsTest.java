@@ -32,7 +32,7 @@ class ScreenshotsTest {
     Path file =
         Fx.call(() -> {
           try {
-            Scene scene = VoxNoteApp.createMainScene(AppContext.create(), width, 800);
+            Scene scene = VoxNoteApp.createMainScene(DemoData.filled(), width, 800);
             scene.getRoot().applyCss();
             scene.getRoot().layout();
             return write(scene.snapshot(null), "main-" + width + ".png");

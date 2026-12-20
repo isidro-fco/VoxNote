@@ -270,16 +270,12 @@ class TranscriptionFlowTest {
     assertThat(started.await(20, TimeUnit.SECONDS)).isTrue();
     Wait.until(Duration.ofSeconds(5), () -> first.segments.countByLesson(id) == 1);
     first.queue.close();
-
-    // Simulate a hard close: restore the job as RUNNING in the stored data.
-    first.db.write(c -> {
-      try (var st =
-          c.prepareStatement(
-              "UPDATE job SET status='RUNNING' WHERE lesson_id=? AND kind='TRANSCRIBE'")) {
-        st.setLong(1, id);
-        return st.executeUpdate();
-      }
-    });
+    // Closing the app is not a cancel: the work waits for the next start.
+    assertThat(first.jobs.findByLesson(id))
+        .filteredOn(j -> j.kind() == JobKind.TRANSCRIBE)
+        .extracting(j -> j.status())
+        .containsExactly(JobStatus.QUEUED);
+    assertThat(first.lessons.findById(id).orElseThrow().status()).isEqualTo(LessonStatus.QUEUED);
     first.close();
 
     App second =

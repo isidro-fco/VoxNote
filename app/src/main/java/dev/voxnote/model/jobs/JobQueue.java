@@ -38,6 +38,7 @@ public final class JobQueue implements AutoCloseable {
   private final LinkedBlockingDeque<Long> queue = new LinkedBlockingDeque<>();
   private final Object lock = new Object();
 
+  private volatile boolean shuttingDown;
   private Thread worker;
   private long runningId = 0;
   private Context runningContext;
@@ -112,6 +113,21 @@ public final class JobQueue implements AutoCloseable {
     return true;
   }
 
+  /**
+   * Cancels every unfinished job of a lesson.
+   *
+   * @return true if one was cancelled
+   */
+  public boolean cancelLesson(long lessonId) {
+    boolean any = false;
+    for (Job job : jobs.findByLesson(lessonId)) {
+      if (!job.status().isFinished()) {
+        any |= cancel(job.id());
+      }
+    }
+    return any;
+  }
+
   /** The job running now, if any. */
   public long runningJobId() {
     synchronized (lock) {
@@ -173,6 +189,9 @@ public final class JobQueue implements AutoCloseable {
         runningContext = null;
       }
     }
+    if (outcome == JobStatus.CANCELED && shuttingDown) {
+      outcome = JobStatus.QUEUED; // resumes on the next start
+    }
     if (outcome == JobStatus.DONE) {
       jobs.updateProgress(job.id(), 1.0);
     }
@@ -190,9 +209,13 @@ public final class JobQueue implements AutoCloseable {
     }
   }
 
-  /** Stops the worker, cancelling the running job; queued jobs stay queued for the next start. */
+  /**
+   * Stops the worker. The running job is stopped and, like the queued ones, stays QUEUED for the
+   * next start.
+   */
   @Override
   public void close() {
+    shuttingDown = true;
     synchronized (lock) {
       if (runningContext != null) {
         runningContext.cancel();
@@ -221,6 +244,11 @@ public final class JobQueue implements AutoCloseable {
     @Override
     public boolean isCancelled() {
       return cancelled;
+    }
+
+    @Override
+    public boolean isShuttingDown() {
+      return shuttingDown;
     }
 
     @Override

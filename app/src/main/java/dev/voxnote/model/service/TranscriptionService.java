@@ -82,6 +82,11 @@ public final class TranscriptionService implements JobRunner {
     return queue.cancel(jobId);
   }
 
+  /** Cancels whatever work a lesson has queued or running; the segments obtained are kept. */
+  public boolean cancelLesson(long lessonId) {
+    return queue.cancelLesson(lessonId);
+  }
+
   @Override
   public void run(Job job, JobContext context) throws Exception {
     long lessonId = Objects.requireNonNull(job.lessonId(), "lessonId");
@@ -144,7 +149,7 @@ public final class TranscriptionService implements JobRunner {
       setStatus(lessonId, LessonStatus.READY);
       Files.deleteIfExists(wav);
     } catch (CancellationException e) {
-      setStatus(lessonId, LessonStatus.CANCELED);
+      setStatus(lessonId, context.isShuttingDown() ? LessonStatus.QUEUED : LessonStatus.CANCELED);
       throw e;
     } catch (Exception e) {
       setStatus(lessonId, LessonStatus.FAILED);

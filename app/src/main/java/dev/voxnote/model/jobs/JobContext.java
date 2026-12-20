@@ -6,6 +6,12 @@ public interface JobContext {
   /** True once the job was asked to stop. */
   boolean isCancelled();
 
+  /**
+   * True when the stop comes from the app closing, not from the user: the job goes back to the
+   * queue and runs again from the start on the next launch.
+   */
+  boolean isShuttingDown();
+
   /** Reports progress in [0, 1]; stored and passed to listeners. */
   void progress(double ratio);
 

@@ -42,3 +42,35 @@
 
 .resume-card { -fx-spacing: 8px; -fx-padding: 18px; -fx-min-height: 120px; }
 .subject-dot { -fx-min-width: 10px; -fx-min-height: 10px; -fx-max-width: 10px; -fx-max-height: 10px; -fx-background-radius: 999px; }
+
+.drop-zone:drag-over { -fx-background-color: -vx-peach; -fx-border-color: -vx-cinnamon; }
+
+.home-message { -fx-font-size: 13px; }
+
+/* ---- Home: transcript of the lesson in progress ---- */
+.transcript-panel { -fx-spacing: 12px; -fx-padding: 18px; }
+.transcript-header { -fx-spacing: 8px; -fx-alignment: center-left; }
+.transcript-status { -fx-font-size: 12px; -fx-text-fill: -vx-muted; }
+.segment-list {
+  -fx-background-color: -vx-ivory;
+  -fx-background-insets: 0;
+  -fx-border-color: -vx-sand;
+  -fx-border-radius: 10px;
+  -fx-background-radius: 10px;
+  -fx-padding: 4px;
+}
+.segment-list .list-cell { -fx-background-color: transparent; -fx-padding: 8px 10px; }
+.segment-list .list-cell:filled:hover { -fx-background-color: -vx-cream; -fx-background-radius: 8px; }
+.segment-text { -fx-font-size: 14px; -fx-text-fill: -vx-ink; -fx-line-spacing: 2px; }
+
+/* ---- Home: lesson cards ---- */
+.resume-card { -fx-cursor: hand; }
+.resume-card:hover { -fx-border-color: -vx-ginger; }
+.card-head { -fx-alignment: center-left; }
+.card-subject { -fx-font-size: 12px; -fx-text-fill: -vx-muted; }
+
+/* ---- Dialogs ---- */
+.vx-dialog { -fx-background-color: -vx-cream; }
+.vx-dialog > .header-panel { -fx-background-color: -vx-peach; }
+.vx-dialog > .header-panel .label { -fx-font-size: 15px; -fx-text-fill: -vx-ink; }
+.field-label { -fx-font-size: 12px; -fx-text-fill: -vx-muted; }

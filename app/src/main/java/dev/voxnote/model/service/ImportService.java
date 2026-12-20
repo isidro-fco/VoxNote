@@ -114,7 +114,7 @@ public final class ImportService implements JobRunner {
               context::isCancelled);
       lessons.updateAudio(lessonId, playback.toString(), "", prepared.durationMs());
     } catch (java.util.concurrent.CancellationException e) {
-      setStatus(lessonId, LessonStatus.CANCELED);
+      setStatus(lessonId, context.isShuttingDown() ? LessonStatus.QUEUED : LessonStatus.CANCELED);
       throw e;
     } catch (Exception e) {
       setStatus(lessonId, LessonStatus.FAILED);

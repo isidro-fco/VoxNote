@@ -33,6 +33,7 @@ public final class VoxNoteApp extends Application {
     stage.setMinHeight(MIN_HEIGHT);
     stage.setScene(scene);
     stage.show();
+    context.start();
   }
 
   @Override
