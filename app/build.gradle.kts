@@ -1,0 +1,76 @@
+import java.time.Duration
+
+plugins {
+    application
+    alias(libs.plugins.javafx)
+    alias(libs.plugins.spotless)
+}
+
+group = "dev.voxnote"
+version = "0.1.0-SNAPSHOT"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+        vendor = JvmVendorSpec.ADOPTIUM
+    }
+}
+
+javafx {
+    version = libs.versions.javafx.get()
+    modules = listOf("javafx.controls", "javafx.fxml", "javafx.media")
+}
+
+application {
+    mainModule = "dev.voxnote.app"
+    mainClass = "dev.voxnote.VoxNoteApp"
+    applicationDefaultJvmArgs = listOf("-Xmx512m", "-XX:+UseSerialGC")
+}
+
+dependencies {
+    implementation(libs.bootstrapfx)
+    implementation(libs.jackson.databind)
+    implementation(libs.sqlite.jdbc)
+    implementation(libs.slf4j.api)
+    runtimeOnly(libs.logback.classic)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.assertj)
+    testImplementation(libs.archunit)
+    testImplementation(libs.testfx.junit5)
+    testRuntimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.monocle)
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-requires-automatic", "-Xlint:-exports", "-Xlint:-missing-explicit-ctor"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+    // UI tests run without a display through Monocle's headless Glass platform.
+    systemProperty("glass.platform", "Monocle")
+    systemProperty("monocle.platform", "Headless")
+    systemProperty("prism.order", "sw")
+    systemProperty("prism.text", "t2k")
+    systemProperty("testfx.headless", "true")
+    jvmArgs(
+        "--enable-native-access=ALL-UNNAMED",
+        "--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
+        "--add-exports=javafx.graphics/com.sun.glass.ui.delegate=ALL-UNNAMED",
+        "--add-opens=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
+    )
+    timeout = Duration.ofMinutes(5)
+}
+
+spotless {
+    java {
+        target("src/**/*.java")
+        googleJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}

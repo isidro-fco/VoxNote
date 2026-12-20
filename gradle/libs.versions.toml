@@ -1,0 +1,30 @@
+[versions]
+javafx = "25.0.5"
+bootstrapfx = "0.4.0"
+jackson = "2.23.1"
+sqlite = "3.55.0.0"
+slf4j = "2.0.20"
+logback = "1.6.10"
+junit = "6.1.3"
+assertj = "3.27.7"
+archunit = "1.5.1"
+testfx = "4.0.18"
+monocle = "21.0.2"
+
+[libraries]
+bootstrapfx = { module = "org.kordamp.bootstrapfx:bootstrapfx-core", version.ref = "bootstrapfx" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+testfx-junit5 = { module = "org.testfx:testfx-junit5", version.ref = "testfx" }
+monocle = { module = "org.testfx:openjfx-monocle", version.ref = "monocle" }
+
+[plugins]
+javafx = { id = "org.openjfx.javafxplugin", version = "0.1.0" }
+spotless = { id = "com.diffplug.spotless", version = "8.12.0" }
