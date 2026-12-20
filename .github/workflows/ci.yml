@@ -112,3 +112,33 @@ jobs:
       - name: Test (Catch2; Linux sees lavapipe as a Vulkan device)
         working-directory: engines
         run: ctest --preset ${{ matrix.preset }}
+
+  engines-llm:
+    name: voxnote-llm con llama.cpp (${{ matrix.preset }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            preset: windows-llm-cpu-release
+          - os: ubuntu-24.04
+            preset: linux-llm-cpu-release
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Install Ninja
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Configure
+        working-directory: engines
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        working-directory: engines
+        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Test (Catch2 + --version)
+        working-directory: engines
+        run: ctest --preset ${{ matrix.preset }}

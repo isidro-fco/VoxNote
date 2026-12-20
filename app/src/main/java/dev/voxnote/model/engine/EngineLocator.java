@@ -21,6 +21,14 @@ public final class EngineLocator {
           "linux-cpu-release",
           "linux-cpu-debug");
 
+  /** voxnote-llm with llama.cpp lives in its own build trees (ADR-003). */
+  private static final List<String> LLM_PRESETS =
+      List.of(
+          "windows-llm-vulkan-release",
+          "windows-llm-cpu-release",
+          "linux-llm-vulkan-release",
+          "linux-llm-cpu-release");
+
   private EngineLocator() {}
 
   /**
@@ -40,7 +48,7 @@ public final class EngineLocator {
     for (Path dir = cwd; dir != null; dir = dir.getParent()) {
       Path build = dir.resolve("engines").resolve("build");
       if (Files.isDirectory(build)) {
-        for (String preset : DEV_PRESETS) {
+        for (String preset : "llm".equals(sub) ? LLM_PRESETS : DEV_PRESETS) {
           candidates.add(build.resolve(preset).resolve(sub).resolve(exe));
         }
         break;

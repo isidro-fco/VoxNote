@@ -44,8 +44,13 @@ if(VOXNOTE_WITH_LLAMA)
   if(VOXNOTE_BUILD_ASR)
     message(FATAL_ERROR "llama.cpp and whisper.cpp each bring ggml: configure voxnote-llm in its own build tree with -DVOXNOTE_BUILD_ASR=OFF (ADR-003)")
   endif()
+  set(LLAMA_BUILD_COMMON ON CACHE BOOL "" FORCE)  # json_schema_to_grammar
   set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+  set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
   set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
   set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+  set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
+  set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)  # no network in the engine
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
   add_subdirectory(${VOXNOTE_THIRD_PARTY}/llama.cpp ${CMAKE_BINARY_DIR}/llama.cpp EXCLUDE_FROM_ALL)
 endif()

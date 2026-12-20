@@ -1,3 +1,3 @@
-add_executable(voxnote_asr_tests segment_normalizer_tests.cpp wav_tests.cpp hardware_tests.cpp)
-target_link_libraries(voxnote_asr_tests PRIVATE voxnote_asr_core voxnote_common Catch2::Catch2WithMain)
+add_executable(voxnote_asr_tests segment_normalizer_tests.cpp wav_tests.cpp ${CMAKE_SOURCE_DIR}/common/hardware/hardware_tests.cpp)
+target_link_libraries(voxnote_asr_tests PRIVATE voxnote_asr_core voxnote_common voxnote_hardware Catch2::Catch2WithMain)
 catch_discover_tests(voxnote_asr_tests)

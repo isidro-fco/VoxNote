@@ -46,6 +46,32 @@
       "displayName": "Linux · Vulkan · Release",
       "inherits": "linux-cpu-release",
       "cacheVariables": { "VOXNOTE_VULKAN": "ON" }
+    },
+    {
+      "name": "llm",
+      "hidden": true,
+      "description": "voxnote-llm with llama.cpp, in its own build tree (ADR-003)",
+      "cacheVariables": { "VOXNOTE_BUILD_ASR": "OFF", "VOXNOTE_WITH_LLAMA": "ON" }
+    },
+    {
+      "name": "windows-llm-cpu-release",
+      "displayName": "Windows · LLM · CPU · Release",
+      "inherits": ["llm", "windows-cpu-release"]
+    },
+    {
+      "name": "windows-llm-vulkan-release",
+      "displayName": "Windows · LLM · Vulkan · Release",
+      "inherits": ["llm", "windows-vulkan-release"]
+    },
+    {
+      "name": "linux-llm-cpu-release",
+      "displayName": "Linux · LLM · CPU · Release",
+      "inherits": ["llm", "linux-cpu-release"]
+    },
+    {
+      "name": "linux-llm-vulkan-release",
+      "displayName": "Linux · LLM · Vulkan · Release",
+      "inherits": ["llm", "linux-vulkan-release"]
     }
   ],
   "buildPresets": [
@@ -53,13 +79,21 @@
     { "name": "windows-vulkan-release", "configurePreset": "windows-vulkan-release" },
     { "name": "linux-cpu-debug", "configurePreset": "linux-cpu-debug" },
     { "name": "linux-cpu-release", "configurePreset": "linux-cpu-release" },
-    { "name": "linux-vulkan-release", "configurePreset": "linux-vulkan-release" }
+    { "name": "linux-vulkan-release", "configurePreset": "linux-vulkan-release" },
+    { "name": "windows-llm-cpu-release", "configurePreset": "windows-llm-cpu-release" },
+    { "name": "windows-llm-vulkan-release", "configurePreset": "windows-llm-vulkan-release" },
+    { "name": "linux-llm-cpu-release", "configurePreset": "linux-llm-cpu-release" },
+    { "name": "linux-llm-vulkan-release", "configurePreset": "linux-llm-vulkan-release" }
   ],
   "testPresets": [
     { "name": "windows-cpu-release", "configurePreset": "windows-cpu-release", "output": { "outputOnFailure": true } },
     { "name": "linux-cpu-debug", "configurePreset": "linux-cpu-debug", "output": { "outputOnFailure": true } },
     { "name": "linux-cpu-release", "configurePreset": "linux-cpu-release", "output": { "outputOnFailure": true } },
     { "name": "windows-vulkan-release", "configurePreset": "windows-vulkan-release", "output": { "outputOnFailure": true } },
-    { "name": "linux-vulkan-release", "configurePreset": "linux-vulkan-release", "output": { "outputOnFailure": true } }
+    { "name": "linux-vulkan-release", "configurePreset": "linux-vulkan-release", "output": { "outputOnFailure": true } },
+    { "name": "windows-llm-cpu-release", "configurePreset": "windows-llm-cpu-release", "output": { "outputOnFailure": true } },
+    { "name": "windows-llm-vulkan-release", "configurePreset": "windows-llm-vulkan-release", "output": { "outputOnFailure": true } },
+    { "name": "linux-llm-cpu-release", "configurePreset": "linux-llm-cpu-release", "output": { "outputOnFailure": true } },
+    { "name": "linux-llm-vulkan-release", "configurePreset": "linux-llm-vulkan-release", "output": { "outputOnFailure": true } }
   ]
 }

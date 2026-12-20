@@ -1,9 +1,9 @@
-add_library(voxnote_asr_core STATIC src/segment_normalizer.cpp src/hardware.cpp)
+add_library(voxnote_asr_core STATIC src/segment_normalizer.cpp)
 target_include_directories(voxnote_asr_core PUBLIC src)
-target_link_libraries(voxnote_asr_core PUBLIC voxnote_common ggml)
+target_link_libraries(voxnote_asr_core PUBLIC voxnote_common)
 
 add_executable(voxnote-asr src/main.cpp)
-target_link_libraries(voxnote-asr PRIVATE voxnote_common voxnote_asr_core whisper)
+target_link_libraries(voxnote-asr PRIVATE voxnote_common voxnote_asr_core voxnote_hardware whisper)
 if(VOXNOTE_VULKAN)
   target_compile_definitions(voxnote-asr PRIVATE VOXNOTE_VULKAN=1)
 endif()

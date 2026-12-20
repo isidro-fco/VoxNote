@@ -39,6 +39,16 @@
     "tokens": {
       "type": "integer",
       "minimum": 0
+    },
+    "prompt_tokens": {
+      "description": "generate: tokens of the prompt after the chat template",
+      "type": "integer",
+      "minimum": 0
+    },
+    "ms": {
+      "description": "generate: wall time of prompt processing plus generation",
+      "type": "integer",
+      "minimum": 0
     }
   },
   "additionalProperties": false
