@@ -1,0 +1,19 @@
+# Registro de decisiones de arquitectura (ADR)
+
+Cada ADR documenta contexto, decisión, alternativas y consecuencias. Cambiar una decisión requiere un ADR nuevo que la reemplace.
+
+| ADR | Decisión | Estado |
+|---|---|---|
+| [001](001-interfaz-java-javafx-mvc.md) | Interfaz en Java 25 + JavaFX 25 con patrón MVC | Aceptada |
+| [002](002-motores-como-procesos-json-lines.md) | Motores de IA en C++ como procesos aparte, comunicados por JSON Lines | Aceptada |
+| [003](003-dos-motores-separados.md) | Dos motores separados: voxnote-asr y voxnote-llm | Aceptada |
+| [004](004-whisper-vulkan-y-openvino-npu.md) | whisper.cpp con Vulkan para archivos; OpenVINO GenAI para la NPU | Aceptada |
+| [005](005-llama-cpp-con-json-schema.md) | llama.cpp con Vulkan y salida restringida por JSON Schema | Aceptada |
+| [006](006-sqlite-fts5.md) | SQLite con FTS5 como única base de datos | Aceptada |
+| [007](007-ffmpeg-binario-lgpl.md) | FFmpeg como binario LGPL externo | Aceptada |
+| [008](008-windows-primero-ubuntu-despues.md) | Windows primero (v1.0), Ubuntu después (v1.1) | Aceptada |
+| [009](009-mit-y-modelos-descargados.md) | Código bajo MIT; modelos descargados, nunca incluidos | Aceptada |
+| [010](010-desarrollo-con-subagentes.md) | Desarrollo con subagentes de Claude Code, carpetas por agente e Issi como aprobador | Aceptada |
+| [011](011-solo-audio-en-v1.md) | En la v1 se reproduce solo audio; video sincronizado al backlog | Aceptada |
+| [012](012-sin-blanco-puro-paleta-del-gato.md) | Sin blanco puro en la interfaz; paleta del gato como tokens CSS | Aceptada |
+| [013](013-bootstrap-obligatorio.md) | Bootstrap obligatorio: BootstrapFX + cuadrícula propia de 12 columnas | Aceptada |
