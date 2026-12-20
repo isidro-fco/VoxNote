@@ -9,6 +9,7 @@ import dev.voxnote.model.jobs.JobContext;
 import dev.voxnote.model.jobs.JobQueue;
 import dev.voxnote.model.jobs.JobRunner;
 import dev.voxnote.model.media.FfmpegService;
+import dev.voxnote.model.media.WaveformBuilder;
 import dev.voxnote.model.repository.LessonRepository;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -16,6 +17,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Imports audio and video files: creates the lessons and queues their work (ROADMAP §9.2). Also
@@ -23,6 +26,8 @@ import java.util.Objects;
  * transcription is queued.
  */
 public final class ImportService implements JobRunner {
+
+  private static final Logger LOG = LoggerFactory.getLogger(ImportService.class);
 
   /**
    * Import options.
@@ -112,7 +117,11 @@ public final class ImportService implements JobRunner {
                 events.onProgress(lessonId, r);
               },
               context::isCancelled);
-      lessons.updateAudio(lessonId, playback.toString(), "", prepared.durationMs());
+      lessons.updateAudio(
+          lessonId,
+          playback.toString(),
+          buildPeaks(prepared.wav(), lessonId),
+          prepared.durationMs());
     } catch (java.util.concurrent.CancellationException e) {
       setStatus(lessonId, context.isShuttingDown() ? LessonStatus.QUEUED : LessonStatus.CANCELED);
       throw e;
@@ -123,6 +132,18 @@ public final class ImportService implements JobRunner {
     }
     setStatus(lessonId, LessonStatus.QUEUED);
     queue.submit(lessonId, JobKind.TRANSCRIBE);
+  }
+
+  /** Writes the waveform peaks; a failure only costs the drawing, so it is not fatal. */
+  private String buildPeaks(Path wav, long lessonId) {
+    Path file = paths.media(lessonId).resolve("peaks.bin");
+    try {
+      WaveformBuilder.write(WaveformBuilder.fromWav(wav), file);
+      return file.toString();
+    } catch (Exception e) {
+      LOG.warn("Could not build the waveform of lesson {}", lessonId, e);
+      return "";
+    }
   }
 
   /** Removes a lesson's media folder and temporary WAV. */

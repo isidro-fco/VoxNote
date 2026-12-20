@@ -22,4 +22,30 @@ public interface LessonEvents {
   default void onFailed(long lessonId, String message) {}
 
   LessonEvents NONE = new LessonEvents() {};
+
+  /** Sends every event to each listener, in order. */
+  static LessonEvents all(LessonEvents... listeners) {
+    java.util.List<LessonEvents> list = java.util.List.of(listeners);
+    return new LessonEvents() {
+      @Override
+      public void onLessonChanged(Lesson lesson) {
+        list.forEach(l -> l.onLessonChanged(lesson));
+      }
+
+      @Override
+      public void onSegment(Segment segment) {
+        list.forEach(l -> l.onSegment(segment));
+      }
+
+      @Override
+      public void onProgress(long lessonId, double ratio) {
+        list.forEach(l -> l.onProgress(lessonId, ratio));
+      }
+
+      @Override
+      public void onFailed(long lessonId, String message) {
+        list.forEach(l -> l.onFailed(lessonId, message));
+      }
+    };
+  }
 }

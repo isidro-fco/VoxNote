@@ -1,5 +1,8 @@
 package dev.voxnote.arch;
 
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -21,15 +24,30 @@ class MvcArchitectureTest {
           .resideInAnyPackage("dev.voxnote.view..", "dev.voxnote.controller..")
           .allowEmptyShould(true);
 
+  /**
+   * The model never touches the scene graph. {@code javafx.scene.media} is not part of it (a
+   * MediaPlayer is not a node), so it is allowed, but only in {@code model.media}.
+   */
   @ArchTest
   static final ArchRule modelDoesNotTouchSceneGraph =
       noClasses()
           .that()
           .resideInAPackage("dev.voxnote.model..")
           .should()
-          .dependOnClassesThat()
-          .resideInAnyPackage("javafx.scene..", "javafx.stage..", "javafx.fxml..", "javafx.css..")
+          .dependOnClassesThat(
+              resideInAnyPackage(
+                      "javafx.scene..", "javafx.stage..", "javafx.fxml..", "javafx.css..")
+                  .and(not(resideInAPackage("javafx.scene.media"))))
           .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule onlyModelMediaPlaysAudio =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("dev.voxnote.model.media")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("javafx.scene.media");
 
   @ArchTest
   static final ArchRule viewOnlyBindsToState =

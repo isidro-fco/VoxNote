@@ -1,0 +1,236 @@
+package dev.voxnote.model.service;
+
+import dev.voxnote.model.AppPaths;
+import dev.voxnote.model.domain.Bookmark;
+import dev.voxnote.model.domain.Lesson;
+import dev.voxnote.model.domain.Note;
+import dev.voxnote.model.domain.Peaks;
+import dev.voxnote.model.domain.Segment;
+import dev.voxnote.model.domain.Subject;
+import dev.voxnote.model.media.FfmpegService;
+import dev.voxnote.model.media.WaveformBuilder;
+import dev.voxnote.model.repository.LessonRepository;
+import dev.voxnote.model.repository.SegmentRepository;
+import dev.voxnote.model.repository.SubjectRepository;
+import dev.voxnote.model.state.LessonDetails;
+import dev.voxnote.model.state.LessonState;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * The lesson screen's use cases (ROADMAP §9.5): open a lesson with its transcript, bookmarks and
+ * notes; correct a paragraph; mark; take notes; search. Results land in {@link LessonState}.
+ */
+public final class LessonService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(LessonService.class);
+  private static final DateTimeFormatter DATE =
+      DateTimeFormatter.ofPattern("d MMM yyyy", Locale.of("es", "MX"));
+
+  private final LessonRepository lessons;
+  private final SegmentRepository segments;
+  private final SubjectRepository subjects;
+  private final BookmarkService bookmarks;
+  private final NoteService notes;
+  private final SearchService search;
+  private final PlaybackService playback;
+  private final FfmpegService ffmpeg;
+  private final AppPaths paths;
+  private final LessonState state;
+  private final ZoneId zone;
+
+  public LessonService(
+      LessonRepository lessons,
+      SegmentRepository segments,
+      SubjectRepository subjects,
+      BookmarkService bookmarks,
+      NoteService notes,
+      SearchService search,
+      PlaybackService playback,
+      FfmpegService ffmpeg,
+      AppPaths paths,
+      LessonState state,
+      ZoneId zone) {
+    this.lessons = lessons;
+    this.segments = segments;
+    this.subjects = subjects;
+    this.bookmarks = bookmarks;
+    this.notes = notes;
+    this.search = search;
+    this.playback = playback;
+    this.ffmpeg = ffmpeg;
+    this.paths = paths;
+    this.state = state;
+    this.zone = zone;
+  }
+
+  /** Loads a lesson into the state and its audio into the player, at the last position. */
+  public LessonDetails open(long lessonId) {
+    Lesson lesson =
+        lessons
+            .findById(lessonId)
+            .orElseThrow(() -> new IllegalArgumentException("No existe la clase"));
+    Optional<Subject> subject =
+        subjects.findAll().stream().filter(s -> s.id() == lesson.subjectId()).findFirst();
+    Peaks peaks = readPeaks(lesson);
+    LessonDetails details =
+        new LessonDetails(
+            lesson.id(),
+            lesson.title(),
+            lesson.subjectId(),
+            subject.map(Subject::name).orElse(""),
+            subject.map(Subject::color).orElse(Subject.PALETTE.getFirst()),
+            meta(lesson, subject.map(Subject::name).orElse("")),
+            lesson.status(),
+            lesson.durationMs(),
+            lesson.lastPositionMs(),
+            peaks,
+            segments.findByLesson(lessonId),
+            bookmarks.list(lessonId),
+            notes.list(lessonId));
+    state.open(details);
+    if (!lesson.audioPath().isEmpty()) {
+      playback.load(
+          lessonId, Path.of(lesson.audioPath()), lesson.durationMs(), lesson.lastPositionMs());
+      if (peaks.isEmpty()) {
+        Thread.ofVirtual().name("voxnote-peaks").start(() -> buildPeaks(lesson));
+      }
+    }
+    return details;
+  }
+
+  /** Leaves the lesson: stores the position and releases the audio. */
+  public void close() {
+    playback.unload();
+    state.close();
+  }
+
+  /** Saves a corrected paragraph (double click → edit, ROADMAP §9.5). */
+  public Segment editSegment(long segmentId, String text) {
+    String clean = text == null ? "" : text.strip().replaceAll("\\s+", " ");
+    if (clean.isEmpty()) {
+      throw new IllegalArgumentException("El párrafo no puede quedar vacío.");
+    }
+    Segment current =
+        state
+            .segment(segmentId)
+            .orElseThrow(() -> new IllegalArgumentException("No existe el párrafo"));
+    segments.updateText(segmentId, clean);
+    Segment fixed =
+        new Segment(
+            current.id(),
+            current.lessonId(),
+            current.idx(),
+            current.startMs(),
+            current.endMs(),
+            clean,
+            true);
+    state.replaceSegment(fixed);
+    return fixed;
+  }
+
+  public Optional<Bookmark> toggleBookmark(Segment segment) {
+    Optional<Bookmark> result = bookmarks.toggle(segment);
+    state.setBookmarks(segment.lessonId(), bookmarks.list(segment.lessonId()));
+    return result;
+  }
+
+  public Optional<Bookmark> toggleExam(Segment segment) {
+    Optional<Bookmark> result = bookmarks.toggleExam(segment);
+    state.setBookmarks(segment.lessonId(), bookmarks.list(segment.lessonId()));
+    return result;
+  }
+
+  public void deleteBookmark(long lessonId, long bookmarkId) {
+    bookmarks.delete(bookmarkId);
+    state.setBookmarks(lessonId, bookmarks.list(lessonId));
+  }
+
+  public Note addNote(long lessonId, long atMs, String text) {
+    Note note = notes.add(lessonId, atMs, text);
+    state.setNotes(lessonId, notes.list(lessonId));
+    return note;
+  }
+
+  public Note updateNote(long lessonId, long noteId, String text) {
+    Note note = notes.update(noteId, text);
+    state.setNotes(lessonId, notes.list(lessonId));
+    return note;
+  }
+
+  public void deleteNote(long lessonId, long noteId) {
+    notes.delete(noteId);
+    state.setNotes(lessonId, notes.list(lessonId));
+  }
+
+  /** Filters the paragraphs of the open lesson; a blank query shows them all. */
+  public int search(long lessonId, String query) {
+    List<Long> ids = search.searchLesson(lessonId, query);
+    state.setSearch(query, ids);
+    return ids.size();
+  }
+
+  /** "Bases de datos · 20 dic 2026 · 52 min". */
+  String meta(Lesson lesson, String subjectName) {
+    Instant when = lesson.recordedAt() != null ? lesson.recordedAt() : lesson.createdAt();
+    String date = DATE.format(when.atZone(zone)).replace(".", "");
+    StringBuilder sb = new StringBuilder();
+    if (!subjectName.isEmpty()) {
+      sb.append(subjectName).append(" · ");
+    }
+    sb.append(date);
+    if (lesson.durationMs() > 0) {
+      sb.append(" · ").append(minutes(lesson.durationMs()));
+    }
+    return sb.toString();
+  }
+
+  /** 3_120_000 → "52 min"; 4_000_000 → "1 h 06 min". */
+  static String minutes(long ms) {
+    long min = Math.max(1, Math.round(ms / 60_000.0));
+    return min < 60 ? min + " min" : String.format("%d h %02d min", min / 60, min % 60);
+  }
+
+  private static Peaks readPeaks(Lesson lesson) {
+    if (lesson.peaksPath() == null || lesson.peaksPath().isEmpty()) {
+      return Peaks.EMPTY;
+    }
+    try {
+      return WaveformBuilder.read(Path.of(lesson.peaksPath()));
+    } catch (Exception e) {
+      LOG.warn("Unreadable waveform for lesson {}", lesson.id(), e);
+      return Peaks.EMPTY;
+    }
+  }
+
+  /** Lessons prepared before the waveform existed get it the first time they are opened. */
+  private void buildPeaks(Lesson lesson) {
+    Path wav = paths.tmp().resolve("peaks-" + lesson.id() + ".wav");
+    Path scratch = paths.tmp().resolve("peaks-" + lesson.id() + ".m4a");
+    try {
+      ffmpeg.prepare(Path.of(lesson.audioPath()), wav, scratch, r -> {}, () -> false);
+      Peaks peaks = WaveformBuilder.fromWav(wav);
+      Path file = paths.media(lesson.id()).resolve("peaks.bin");
+      WaveformBuilder.write(peaks, file);
+      lessons.updateAudio(lesson.id(), lesson.audioPath(), file.toString(), lesson.durationMs());
+      state.setPeaks(lesson.id(), peaks);
+    } catch (Exception e) {
+      LOG.warn("Could not build the waveform of lesson {}", lesson.id(), e);
+    } finally {
+      try {
+        Files.deleteIfExists(wav);
+        Files.deleteIfExists(scratch);
+      } catch (java.io.IOException ignored) {
+        // best effort
+      }
+    }
+  }
+}
