@@ -1,0 +1,33 @@
+name: Tarea
+description: Tarea de una fase del roadmap, asignada a un agente
+labels: []
+body:
+  - type: input
+    id: fase
+    attributes:
+      label: Fase
+      placeholder: fase-1
+    validations:
+      required: true
+  - type: dropdown
+    id: agente
+    attributes:
+      label: Agente asignado
+      options: [arquitecto, ui-javafx, modelo-datos, integracion, motor-asr, motor-llm, qa, revisor-ux, release-devops, oss-docs]
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Secciones del ROADMAP y ADR relacionados
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      value: |
+        - [ ]
+    validations:
+      required: true

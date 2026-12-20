@@ -1,0 +1,28 @@
+name: Error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      value: |
+        1.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de VoxNote y sistema operativo
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "%LOCALAPPDATA%\\VoxNote\\logs (sin audios ni datos privados)"
+      render: text
