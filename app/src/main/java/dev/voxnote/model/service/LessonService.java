@@ -3,17 +3,22 @@ package dev.voxnote.model.service;
 import dev.voxnote.model.AppPaths;
 import dev.voxnote.model.domain.Bookmark;
 import dev.voxnote.model.domain.Lesson;
+import dev.voxnote.model.domain.LessonStatus;
 import dev.voxnote.model.domain.Note;
 import dev.voxnote.model.domain.Peaks;
 import dev.voxnote.model.domain.Segment;
 import dev.voxnote.model.domain.Subject;
+import dev.voxnote.model.domain.Summary;
 import dev.voxnote.model.media.FfmpegService;
 import dev.voxnote.model.media.WaveformBuilder;
 import dev.voxnote.model.repository.LessonRepository;
 import dev.voxnote.model.repository.SegmentRepository;
+import dev.voxnote.model.repository.StudyRepository;
 import dev.voxnote.model.repository.SubjectRepository;
 import dev.voxnote.model.state.LessonDetails;
 import dev.voxnote.model.state.LessonState;
+import dev.voxnote.model.state.StudyState;
+import dev.voxnote.model.study.SummaryJson;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -22,6 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,6 +52,9 @@ public final class LessonService {
   private final AppPaths paths;
   private final LessonState state;
   private final ZoneId zone;
+  private StudyRepository study;
+  private StudyState studyState;
+  private BooleanSupplier studyAvailable = () -> false;
 
   public LessonService(
       LessonRepository lessons,
@@ -70,6 +79,13 @@ public final class LessonService {
     this.paths = paths;
     this.state = state;
     this.zone = zone;
+  }
+
+  /** Also loads the lesson's summary and review cards into {@code state} when a lesson opens. */
+  public void setStudy(StudyRepository study, StudyState state, BooleanSupplier available) {
+    this.study = study;
+    this.studyState = state;
+    this.studyAvailable = available;
   }
 
   /** Loads a lesson into the state and its audio into the player, at the last position. */
@@ -97,6 +113,7 @@ public final class LessonService {
             bookmarks.list(lessonId),
             notes.list(lessonId));
     state.open(details);
+    openStudy(lesson);
     if (!lesson.audioPath().isEmpty()) {
       playback.load(
           lessonId, Path.of(lesson.audioPath()), lesson.durationMs(), lesson.lastPositionMs());
@@ -107,10 +124,31 @@ public final class LessonService {
     return details;
   }
 
+  private void openStudy(Lesson lesson) {
+    if (study == null) {
+      return;
+    }
+    Summary summary =
+        study.findSummary(lesson.id()).map(s -> SummaryJson.read(s.json())).orElse(null);
+    StudyState.Status status;
+    if (lesson.status() == LessonStatus.SUMMARIZING) {
+      status = StudyState.Status.QUEUED;
+    } else if (summary != null) {
+      status = StudyState.Status.READY;
+    } else {
+      status =
+          studyAvailable.getAsBoolean() ? StudyState.Status.NONE : StudyState.Status.UNAVAILABLE;
+    }
+    studyState.open(lesson.id(), status, summary, study.findQuiz(lesson.id()));
+  }
+
   /** Leaves the lesson: stores the position and releases the audio. */
   public void close() {
     playback.unload();
     state.close();
+    if (studyState != null) {
+      studyState.close();
+    }
   }
 
   /** Saves a corrected paragraph (double click → edit, ROADMAP §9.5). */

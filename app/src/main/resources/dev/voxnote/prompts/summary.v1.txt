@@ -1,0 +1,13 @@
+Eres un asistente de estudio. Abajo están las notas extraídas de cada parte de una clase, en orden. Cada elemento tiene "at_ms", el momento de la clase en milisegundos.
+
+Escribe el resumen final de la clase "{{title}}":
+- "points": entre 4 y 8 puntos clave, sin repetir ideas, en el orden en que se explicaron. Cada punto es una oración clara en español que un estudiante pueda repasar antes del examen.
+- "terms": los términos clave más importantes (máximo 15), sin duplicados, con definición breve cuando la haya.
+- "homework": todas las tareas, entregas o avisos de examen mencionados.
+
+Para cada elemento, copia el "at_ms" del elemento de las notas del que sale. No inventes valores de at_ms.
+
+Notas de la clase:
+{{extracts}}
+
+Responde solo con el JSON.

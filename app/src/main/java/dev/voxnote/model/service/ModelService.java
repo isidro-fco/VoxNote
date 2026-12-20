@@ -41,6 +41,9 @@ public final class ModelService {
   static final String KEY_DEVICE = "asr.device";
   static final String KEY_THREADS = "asr.threads";
 
+  /** Context of the study AI in tokens; no UI, for machines with little memory. */
+  static final String KEY_LLM_CONTEXT = "llm.context";
+
   private static final Logger LOG = LoggerFactory.getLogger(ModelService.class);
   private static final List<PrecisionTier> FALLBACK_ORDER =
       List.of(PrecisionTier.BALANCED, PrecisionTier.FAST, PrecisionTier.MAX);
@@ -336,6 +339,8 @@ public final class ModelService {
           settings.put(KEY_TIER, m.tier().id());
         }
         state.setPreferences(tier(), deviceMode(), threads());
+      } else if (m.kind() == ModelKind.LLM) {
+        notices.accept(m.name() + " quedó instalado: ya puedes generar resúmenes y repasos.");
       }
     } catch (ModelException e) {
       LOG.warn("Download of {} failed: {}", m.id(), e.getMessage());
@@ -370,6 +375,83 @@ public final class ModelService {
     };
   }
 
+  // --- study AI model (LLM) ---
+
+  /** The study AI model of the catalog, if any. */
+  public Optional<ModelInfo> llmModel() {
+    return catalog.all().stream().filter(m -> m.kind() == ModelKind.LLM).findFirst();
+  }
+
+  /** Whether summaries and reviews can be generated (the LLM is installed). */
+  public boolean llmInstalled() {
+    return llmModel().map(manager::isInstalled).orElse(false);
+  }
+
+  /**
+   * What the study AI uses, or empty when its model is not installed. Runs on a job thread: a
+   * hand-copied model is verified before its first use.
+   */
+  public Optional<LlmSettings> llmSettings() {
+    return llmModel()
+        .filter(this::ensureVerified)
+        .map(m ->
+            new LlmSettings(
+                m.id(),
+                manager.pathOf(m),
+                deviceMode().asrPreference(),
+                threads(),
+                settings
+                    .get(KEY_LLM_CONTEXT)
+                    .map(ModelService::parseContext)
+                    .orElse(LlmSettings.DEFAULT_CONTEXT)));
+  }
+
+  private static int parseContext(String value) {
+    try {
+      return Math.clamp(Integer.parseInt(value), 2048, 32_768);
+    } catch (NumberFormatException e) {
+      return LlmSettings.DEFAULT_CONTEXT;
+    }
+  }
+
+  /** Queues the download (or resume) of the study AI model; the user confirmed size and license. */
+  public void downloadLlm() {
+    llmModel().filter(m -> !manager.isInstalled(m)).ifPresent(this::queueDownload);
+  }
+
+  public void pauseLlm() {
+    llmModel().ifPresent(m -> stop(m, false));
+  }
+
+  public void cancelLlm() {
+    llmModel()
+        .ifPresent(m -> {
+          stop(m, true);
+          if (!running.containsKey(m.id())) {
+            try {
+              manager.discardPartial(m);
+            } catch (IOException e) {
+              LOG.warn("Could not delete the partial download of {}", m.id(), e);
+            }
+            state.put(idle(m, ""));
+          }
+        });
+  }
+
+  public void removeLlm() throws IOException {
+    ModelInfo m = llmModel().orElseThrow();
+    manager.remove(m);
+    state.put(idle(m, ""));
+  }
+
+  private void stop(ModelInfo m, boolean discard) {
+    Stop stop = running.get(m.id());
+    if (stop != null) {
+      stop.discard().set(discard);
+      stop.requested().set(true);
+    }
+  }
+
   /** Pauses a level's downloads; the partial files are kept to resume. */
   public void pause(PrecisionTier tier) {
     forEachOfTier(tier, false);
@@ -397,11 +479,7 @@ public final class ModelService {
     // The VAD rides along with the first download; stop it too if it is still going.
     catalog.vad().ifPresent(models::add);
     for (ModelInfo m : models) {
-      Stop stop = running.get(m.id());
-      if (stop != null) {
-        stop.discard().set(discard);
-        stop.requested().set(true);
-      }
+      stop(m, discard);
     }
   }
 

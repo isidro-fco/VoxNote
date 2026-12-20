@@ -103,3 +103,12 @@ tasks.register<JavaExec>("exportLogos") {
     args(rootProject.file("docs/design/logo").absolutePath)
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
+
+// The LLM output schemas are the contract (contracts/llm); the app ships them as resources so
+// voxnote-llm can turn them into a grammar.
+tasks.processResources {
+    from(rootProject.file("contracts/llm")) {
+        include("*.schema.json")
+        into("dev/voxnote/contracts/llm")
+    }
+}

@@ -39,6 +39,9 @@ public final class TranscriptionService implements JobRunner {
   private final Consumer<String> notices;
   private final AtomicBoolean fallbackNoticed = new AtomicBoolean();
 
+  /** Queues the study AI after a transcription; true if it did (the lesson keeps working). */
+  private volatile java.util.function.LongPredicate afterTranscription = id -> false;
+
   public TranscriptionService(
       LessonRepository lessons,
       SegmentRepository segments,
@@ -82,6 +85,11 @@ public final class TranscriptionService implements JobRunner {
             .ifPresent(l -> setStatus(l.id(), LessonStatus.CANCELED));
       }
     });
+  }
+
+  /** Called with the lesson id when a transcription ends; returns true if it queued more work. */
+  public void setAfterTranscription(java.util.function.LongPredicate hook) {
+    this.afterTranscription = hook;
   }
 
   /** Queues a (re)transcription of a lesson whose audio is ready, e.g. "Continuar". */
@@ -170,9 +178,11 @@ public final class TranscriptionService implements JobRunner {
       }
       lessons.updateTranscription(
           lessonId, s.modelId(), loaded.device(), result.detectedLanguage());
-      // Phase 4 queues SUMMARIZE here; until then the lesson is ready after transcription.
-      setStatus(lessonId, LessonStatus.READY);
       Files.deleteIfExists(wav);
+      // Summary and review come next when the study model is installed (ROADMAP §9.2).
+      if (!afterTranscription.test(lessonId)) {
+        setStatus(lessonId, LessonStatus.READY);
+      }
     } catch (CancellationException e) {
       setStatus(lessonId, context.isShuttingDown() ? LessonStatus.QUEUED : LessonStatus.CANCELED);
       throw e;

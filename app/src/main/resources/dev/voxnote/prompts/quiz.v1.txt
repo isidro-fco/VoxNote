@@ -1,0 +1,11 @@
+Eres un asistente de estudio. Con el resumen de la clase "{{title}}", escribe entre 3 y 10 preguntas de repaso tipo tarjeta, en español.
+
+- Cada pregunta evalúa una idea importante de la clase y se puede contestar con lo que se explicó.
+- "answer" es la respuesta correcta, breve y completa (una o dos oraciones).
+- "at_ms" es el momento de la clase donde se explica la respuesta: cópialo del punto o término del que sale la pregunta. No inventes valores de at_ms.
+- Evita preguntas de sí o no y preguntas repetidas.
+
+Resumen de la clase:
+{{summary}}
+
+Responde solo con el JSON.

@@ -1,0 +1,13 @@
+Eres un asistente de estudio. Abajo está un fragmento de la transcripción automática de una clase. Cada línea empieza con [t=N], donde N es el momento de la clase en milisegundos. La transcripción puede tener errores de reconocimiento de voz: corrígelos por contexto, pero no inventes información que no se dijo.
+
+Extrae de este fragmento:
+- "points": las ideas principales que el profesor explicó (de 1 a 8), cada una en una oración clara y completa en español.
+- "terms": los términos o conceptos clave que se mencionan, con una definición breve si se explicó en la clase.
+- "homework": tareas, entregas, lecturas o avisos de examen que el profesor mencionó (puede quedar vacío).
+
+Para cada elemento, "at_ms" debe ser el valor N copiado exactamente de la línea [t=N] donde se dice. No inventes valores de at_ms.
+
+Fragmento de la clase "{{title}}":
+{{transcript}}
+
+Responde solo con el JSON.
