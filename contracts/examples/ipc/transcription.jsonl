@@ -2,7 +2,7 @@
 {"v":1,"id":"h1","event":"ready","version":"0.1.0","engine":"asr","backends":["CPU","VULKAN"],"devices":[{"type":"CPU","name":"Intel(R) Core(TM) Ultra 5 225H"},{"type":"VULKAN","name":"Intel(R) Arc(TM) 130T GPU","memory_mb":8192}]}
 {"v":1,"id":"a1","cmd":"load_model","model_path":"/models/asr/whisper-small-q5_1.bin","device":"VULKAN","options":{"threads":6}}
 {"v":1,"id":"a1","event":"model_loaded","device":"VULKAN","device_name":"Intel(R) Arc(TM) 130T GPU","ms":812}
-{"v":1,"id":"t7","cmd":"transcribe","wav_path":"/tmp/12.wav","language":"es","vad":true,"beam_size":5}
+{"v":1,"id":"t7","cmd":"transcribe","wav_path":"/tmp/12.wav","language":"es","vad":true,"vad_model_path":"/models/vad/silero-v5.1.2.bin","beam_size":5}
 {"v":1,"id":"t7","event":"progress","ratio":0.24}
 {"v":1,"id":"t7","event":"segment","idx":31,"start_ms":750000,"end_ms":758400,"text":"La primera forma normal pide…"}
 {"v":1,"id":"t7","event":"done","segments":412,"detected_language":"es","rtf":0.08}

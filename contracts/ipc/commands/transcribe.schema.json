@@ -41,6 +41,10 @@
       "type": "boolean",
       "default": true
     },
+    "vad_model_path": {
+      "$ref": "../common.schema.json#/$defs/path",
+      "description": "Silero VAD model (ggml). Without it, vad is ignored and the whole audio is transcribed."
+    },
     "beam_size": {
       "type": "integer",
       "minimum": 1,
