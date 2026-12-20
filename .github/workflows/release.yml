@@ -1,7 +1,8 @@
 name: Release
 
-# Builds the Windows MSI (ROADMAP Fase 7, ADR-018). A tag v* publishes it as a GitHub release with
-# its SHA-256; running it by hand only uploads the MSI as a workflow artifact.
+# Builds the Windows MSI (ROADMAP Fase 7, ADR-018) and the Ubuntu 24.04 DEB (Fase 8, ADR-019). A tag
+# v* publishes both as a GitHub release with their SHA-256; running it by hand only uploads them as
+# workflow artifacts.
 on:
   push:
     tags: ["v*"]
@@ -114,9 +115,66 @@ jobs:
           name: voxnote-msi
           path: app/build/jpackage/installer/
 
+  deb:
+    name: DEB para Ubuntu 24.04
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Ninja, Vulkan headers, glslc, lavapipe and the jpackage tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libvulkan-dev glslc mesa-vulkan-drivers fakeroot
+
+      - name: Build voxnote-asr (Vulkan, falls back to CPU at run time)
+        working-directory: engines
+        run: |
+          cmake --preset linux-vulkan-release
+          cmake --build --preset linux-vulkan-release
+          ctest --preset linux-vulkan-release --output-on-failure
+
+      - name: Build voxnote-llm (Vulkan)
+        working-directory: engines
+        run: |
+          cmake --preset linux-llm-vulkan-release
+          cmake --build --preset linux-llm-vulkan-release
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tests and DEB
+        run: >
+          ./gradlew :app:check :app:jpackageInstaller --console=plain
+          -Pvoxnote.asrDir=$PWD/engines/build/linux-vulkan-release/asr
+          -Pvoxnote.llmDir=$PWD/engines/build/linux-llm-vulkan-release/llm
+
+      - name: Clean install, smoke test and removal
+        run: |
+          deb=$(ls app/build/jpackage/installer/*.deb)
+          dpkg-deb -f "$deb" Package Version Depends
+          sudo apt-get install -y "./$deb"
+          /opt/voxnote/lib/engines/voxnote-asr --version
+          /opt/voxnote/lib/engines/voxnote-llm --version
+          test -x /opt/voxnote/bin/VoxNote
+          grep -q StartupWMClass=dev.voxnote.VoxNoteApp /usr/share/applications/voxnote-VoxNote.desktop
+          sudo apt-get remove -y voxnote
+          test ! -e /opt/voxnote/bin/VoxNote
+
+      - name: SHA-256
+        run: |
+          cd app/build/jpackage/installer
+          for f in *.deb; do sha256sum "$f" > "$f.sha256"; cat "$f.sha256"; done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxnote-deb
+          path: app/build/jpackage/installer/
+
   publish:
     name: Publicar release
-    needs: msi
+    needs: [msi, deb]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:
@@ -125,15 +183,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: voxnote-msi
+          pattern: voxnote-*
+          merge-multiple: true
           path: dist
       - name: Release notes from CHANGELOG.md
         run: |
           ver="${GITHUB_REF_NAME#v}"
           awk -v v="$ver" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
           echo "" >> notes.md
-          echo "**SHA-256:** \`$(cat dist/*.sha256)\`" >> notes.md
+          echo "**SHA-256:**" >> notes.md
+          echo "" >> notes.md
+          for f in dist/*.sha256; do echo "- \`$(cat "$f")\`" >> notes.md; done
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.msi dist/*.sha256 --title "VoxNote $GITHUB_REF_NAME" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" dist/*.msi dist/*.deb dist/*.sha256 --title "VoxNote $GITHUB_REF_NAME" --notes-file notes.md
