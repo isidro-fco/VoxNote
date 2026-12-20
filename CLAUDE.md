@@ -1,0 +1,48 @@
+# CLAUDE.md — reglas del proyecto VoxNote
+
+Reglas para todos los agentes (sesión principal y subagentes de `.claude/agents/`). El plan completo está en `ROADMAP.md`.
+
+## Antes de empezar una tarea
+
+- Lee la sección del `ROADMAP.md` que toca la tarea y el ADR relacionado en `docs/adr/`.
+- **Contratos primero:** ningún agente implementa un mensaje IPC, una salida del LLM ni una tabla que no exista en `contracts/` o en `app/src/main/resources/dev/voxnote/db/migrations/`. Si falta, pídelo al agente `arquitecto`.
+- **Propiedad de carpetas:** cada agente edita solo sus carpetas (ROADMAP §12.2). Si necesitas un cambio fuera de ellas, pídelo al agente líder.
+
+## Commits y ramas
+
+- Un commit por funcionalidad terminada, con el formato `tipo:descripcion` en español y minúsculas, sin espacio después de los dos puntos. Tipos: `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `build`, `ci`, `chore`, `perf`. Ejemplo: `feat:traduccion con ia`.
+- **Nunca** agregues líneas `Co-Authored-By` ni firmas de herramientas en commits o PR.
+- Ramas `feat/<fase>-<tarea>`. PR pequeños (< 400 líneas cuando se pueda). `main` solo recibe PR aprobados por Issi (squash merge).
+
+## Código
+
+- Código y comentarios en **inglés**; textos de la interfaz y documentación de usuario en **español de México**, con tildes.
+- Java: formato con Spotless (Google Java Format). `./gradlew :app:spotlessApply` antes de hacer commit.
+- C++: C++20, `engines/.clang-format` (Google, 100 columnas).
+- MVC estricto (ROADMAP §5.1), verificado con ArchUnit:
+  - `model` no importa `view` ni `controller` ni toca nodos JavaFX.
+  - `view` solo se enlaza a `model/state`; nunca llama servicios, repositorios ni procesos.
+  - `controller` llama servicios; nada de SQL ni `ProcessBuilder`.
+- Interfaz: Bootstrap obligatorio (ROADMAP §10.8). Cada pantalla se arma con `BsContainer`/`BsRow`/`BsCol` y clases de BootstrapFX. Sin anchos fijos en columnas de contenido. **Prohibido el blanco puro**: usa los tokens de `css/tokens.css`.
+- Las fuentes SemiBold/ExtraBold se registran como familias propias: usa `-fx-font-family: "Plus Jakarta Sans ExtraBold"` (y su `> .text`), no `-fx-font-weight: 800`.
+- Nada de red en tiempo de ejecución, salvo en `ModelManager`.
+- Prohibido subir pesos de modelos, audios privados o secretos.
+
+## Comandos
+
+| Qué | Comando |
+|---|---|
+| Ejecutar la app | `./gradlew :app:run` |
+| Pruebas de la app (ArchUnit, TestFX sin pantalla, contratos) | `./gradlew :app:check` |
+| Capturas en los 6 anchos | `./gradlew :app:test --tests dev.voxnote.ScreenshotsTest` → `app/build/screens/` |
+| Motores (Linux) | `cd engines && cmake --preset linux-cpu-debug && cmake --build --preset linux-cpu-debug && ctest --preset linux-cpu-debug` |
+| Motores (Windows) | `cd engines && cmake --preset windows-cpu-release && cmake --build --preset windows-cpu-release` |
+| Submódulos | `git submodule update --init --depth 1` |
+
+El JDK 25 se descarga solo (toolchain de Gradle) si no está instalado.
+
+## Antes de terminar
+
+- `./gradlew :app:check` en verde; si tocaste motores, `ctest` en verde.
+- Si cambiaste la interfaz, revisa las capturas de `app/build/screens/`.
+- Reporta: archivos cambiados, pruebas corridas y pendientes.
