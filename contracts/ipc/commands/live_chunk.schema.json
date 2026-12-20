@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://voxnote.dev/contracts/ipc/commands/live_chunk.schema.json",
-  "title": "Transcribes one live phrase; emits partial or final segment events.",
+  "title": "Transcribes one live phrase (ROADMAP §9.4). offset_ms is where the phrase starts in the recording; segments come back already shifted. final=false is an update of a phrase still being spoken (segments marked partial); the phrase's final chunk replaces them. Ends with done.",
   "x-engines": [
     "asr"
   ],
@@ -32,6 +32,14 @@
     },
     "final": {
       "type": "boolean"
+    },
+    "language": {
+      "description": "ISO code of the class language; null or absent to detect it.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z]{2,3}$"
     }
   },
   "additionalProperties": false

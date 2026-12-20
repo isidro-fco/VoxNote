@@ -11,8 +11,12 @@
 {"v":1,"id":"t8","cmd":"transcribe","wav_path":"/tmp/13.wav","language":null}
 {"v":1,"id":"c1","cmd":"cancel","target_id":"t8"}
 {"v":1,"id":"t8","event":"canceled","target_id":"t8"}
-{"v":1,"id":"l1","cmd":"live_chunk","wav_path":"/tmp/live-0001.wav","offset_ms":12000,"final":false}
+{"v":1,"id":"l1","cmd":"live_chunk","wav_path":"/tmp/live-0001.wav","offset_ms":12000,"final":false,"language":"es"}
 {"v":1,"id":"l1","event":"segment","idx":0,"start_ms":12000,"end_ms":15800,"text":"Hoy vemos","partial":true}
+{"v":1,"id":"l1","event":"done","segments":1,"ms":640}
+{"v":1,"id":"l2","cmd":"live_chunk","wav_path":"/tmp/live-0001.wav","offset_ms":12000,"final":true,"language":"es"}
+{"v":1,"id":"l2","event":"segment","idx":0,"start_ms":12000,"end_ms":17400,"text":"Hoy vemos la normalización.","partial":false}
+{"v":1,"id":"l2","event":"done","segments":1,"ms":910}
 {"v":1,"id":"a2","cmd":"load_model","model_path":"/models/asr/missing.bin","device":"NPU"}
 {"v":1,"id":"a2","event":"error","code":"MODEL_NOT_FOUND","message":"No existe /models/asr/missing.bin","retryable":false}
 {"v":1,"id":"u1","cmd":"unload"}

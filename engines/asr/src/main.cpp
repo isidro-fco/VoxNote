@@ -39,14 +39,19 @@ struct Run {
   int next_idx = 0;
   int last_percent = -1;
   const std::atomic<bool>* cancel = nullptr;
+  /// Live phrases: where the phrase starts in the recording, and whether it is a partial update.
+  int64_t offset_ms = 0;
+  std::optional<bool> partial;
+  bool report_progress = true;
 
   void emit_segments(const std::vector<TimedText>& segments) {
     for (const TimedText& s : segments) {
       json e = make_event(id, "segment");
       e["idx"] = next_idx++;
-      e["start_ms"] = s.start_ms;
-      e["end_ms"] = s.end_ms;
+      e["start_ms"] = s.start_ms + offset_ms;
+      e["end_ms"] = s.end_ms + offset_ms;
       e["text"] = s.text;
+      if (partial) e["partial"] = *partial;
       emit(e);
     }
   }
@@ -65,7 +70,7 @@ void on_new_segment(whisper_context* ctx, whisper_state*, int n_new, void* user)
 
 void on_progress(whisper_context*, whisper_state*, int percent, void* user) {
   auto* run = static_cast<Run*>(user);
-  if (percent != run->last_percent && percent < 100) {
+  if (run->report_progress && percent != run->last_percent && percent < 100) {
     run->last_percent = percent;
     json e = make_event(run->id, "progress");
     e["ratio"] = std::clamp(percent, 0, 100) / 100.0;
@@ -92,6 +97,7 @@ class AsrEngine {
     auto h = base_handlers("asr", compiled_backends(), probe);
     h["load_model"] = [this](const Command& c, const Emit& emit) { return load_model(c, emit); };
     h["transcribe"] = [this](const Command& c, const Emit& emit) { return transcribe(c, emit); };
+    h["live_chunk"] = [this](const Command& c, const Emit& emit) { return transcribe(c, emit); };
     h["cancel"] = [this](const Command& c, const Emit& emit) { return cancel(c, emit); };
     h["unload"] = [this](const Command& c, const Emit& emit) {
       if (busy_) {
@@ -203,8 +209,11 @@ class AsrEngine {
   }
 
   /// Runs whisper, emitting progress and segments. Returns the final event (done, canceled, error).
+  /// A live_chunk is a short phrase cut by the app's VAD (ROADMAP §9.4): no VAD, no beam search,
+  /// no context from earlier phrases, and times shifted by offset_ms.
   json run_transcription(const json& body, const Emit& emit) {
     const std::string id = body.at("id").get<std::string>();
+    const bool live = body.value("cmd", "") == "live_chunk";
     std::vector<float> samples;
     try {
       samples = read_wav_16k_mono(body.value("wav_path", ""));
@@ -215,8 +224,8 @@ class AsrEngine {
     if (auto it = body.find("language"); it != body.end() && it->is_string()) {
       language = it->get<std::string>();
     }
-    const int beam = body.value("beam_size", 5);
-    const std::string vad_model = body.value("vad_model_path", "");
+    const int beam = live ? 1 : body.value("beam_size", 5);
+    const std::string vad_model = live ? "" : body.value("vad_model_path", "");
 
     whisper_full_params p = whisper_full_default_params(beam > 1 ? WHISPER_SAMPLING_BEAM_SEARCH
                                                                  : WHISPER_SAMPLING_GREEDY);
@@ -228,14 +237,25 @@ class AsrEngine {
     p.print_special = false;
     p.print_timestamps = false;
     p.beam_search.beam_size = beam;
-    if (body.value("vad", true) && std::filesystem::is_regular_file(vad_model)) {
+    if (live) {
+      p.no_context = true;  // each phrase stands alone: no hallucinated carry-over
+      // Whisper encodes 30 s windows (1500 frames, 50 per second). A phrase of a few seconds only
+      // needs its own length plus margin: several times faster, which keeps the live delay low.
+      const int frames = static_cast<int>(samples.size() * 50 / kSampleRate) + 64;
+      p.audio_ctx = std::clamp(frames, 256, 1500);
+    } else if (body.value("vad", true) && std::filesystem::is_regular_file(vad_model)) {
       p.vad = true;
       p.vad_model_path = vad_model.c_str();
     } else if (body.value("vad", true)) {
       std::cerr << "voxnote-asr: VAD requested without vad_model_path; transcribing everything\n";
     }
 
-    Run run{id, emit, SegmentNormalizer{}, 0, -1, &cancel_};
+    Run run{id, emit, SegmentNormalizer{}, 0, -1, &cancel_, 0, std::nullopt, true};
+    if (live) {
+      run.offset_ms = body.value("offset_ms", int64_t{0});
+      run.partial = !body.value("final", true);
+      run.report_progress = false;
+    }
     p.new_segment_callback = on_new_segment;
     p.new_segment_callback_user_data = &run;
     p.progress_callback = on_progress;
@@ -258,6 +278,12 @@ class AsrEngine {
     if (rc != 0) {
       return make_error(id, ErrorCode::Internal,
                         "whisper_full falló con código " + std::to_string(rc), true);
+    }
+    if (live) {
+      json done = make_event(id, "done");
+      done["segments"] = run.next_idx;
+      done["ms"] = static_cast<int64_t>(seconds * 1000);
+      return done;
     }
     json progress = make_event(id, "progress");
     progress["ratio"] = 1.0;
