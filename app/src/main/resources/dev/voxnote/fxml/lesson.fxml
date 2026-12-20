@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
@@ -19,6 +20,7 @@
 <?import dev.voxnote.view.control.Icon?>
 <?import dev.voxnote.view.control.TranscriptListView?>
 <?import dev.voxnote.view.control.WaveformView?>
+<?import dev.voxnote.view.control.SummaryView?>
 <?import dev.voxnote.view.layout.BsCol?>
 <?import dev.voxnote.view.layout.BsContainer?>
 <?import dev.voxnote.view.layout.BsRow?>
@@ -138,11 +140,11 @@
       <BsCol fx:id="studyCol" xs="12" lg="4" xxl="3">
         <VBox fx:id="studyPanel" styleClass="panel, study-panel">
           <HBox fx:id="studyHeader" styleClass="study-tabs">
-            <ToggleButton fx:id="tabSummary" styleClass="tab-button" text="Resumen"
+            <ToggleButton fx:id="tabSummary" styleClass="tab-button" minWidth="-Infinity" text="Resumen"
                           toggleGroup="$studyTabs"/>
-            <ToggleButton fx:id="tabNotes" styleClass="tab-button" text="Mis notas"
+            <ToggleButton fx:id="tabNotes" styleClass="tab-button" minWidth="-Infinity" text="Notas"
                           toggleGroup="$studyTabs" selected="true"/>
-            <ToggleButton fx:id="tabReview" styleClass="tab-button" text="Repaso"
+            <ToggleButton fx:id="tabReview" styleClass="tab-button" minWidth="-Infinity" text="Repaso"
                           toggleGroup="$studyTabs"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="collapseButton" styleClass="btn, btn-default, btn-sm" text="Ocultar"
@@ -150,10 +152,23 @@
           </HBox>
           <StackPane fx:id="studyBody" VBox.vgrow="ALWAYS">
             <VBox fx:id="summaryPane" styleClass="study-pane" visible="false">
+              <VBox fx:id="summaryStatus" styleClass="study-status">
+                <Label fx:id="summaryStatusTitle" styleClass="card-title" wrapText="true"/>
+                <Label fx:id="summaryStatusText" styleClass="card-text" wrapText="true"/>
+                <ProgressBar fx:id="summaryProgress" styleClass="study-progress" maxWidth="Infinity"/>
+                <HBox styleClass="note-actions">
+                  <Button fx:id="summaryAction" styleClass="btn, btn-primary, btn-sm"
+                          onAction="#onSummaryAction"/>
+                  <Button fx:id="summaryCancel" styleClass="btn, btn-default, btn-sm" text="Cancelar"
+                          onAction="#onCancelSummary"/>
+                </HBox>
+              </VBox>
+              <ScrollPane fx:id="summaryScroll" styleClass="study-scroll" fitToWidth="true"
+                          hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <SummaryView fx:id="summaryView"/>
+              </ScrollPane>
               <Label styleClass="eyebrow" text="TUS MARCADORES"/>
-              <ListView fx:id="bookmarkList" styleClass="study-list" VBox.vgrow="ALWAYS"/>
-              <Label styleClass="card-text, study-soon"
-                     text="El resumen con puntos clave y términos se generará aquí con la IA local."/>
+              <ListView fx:id="bookmarkList" styleClass="study-list" prefHeight="170" minHeight="90"/>
             </VBox>
             <VBox fx:id="notesPane" styleClass="study-pane">
               <ListView fx:id="noteList" styleClass="study-list" VBox.vgrow="ALWAYS"/>
@@ -167,9 +182,42 @@
               </HBox>
             </VBox>
             <VBox fx:id="reviewPane" styleClass="study-pane" visible="false">
-              <Label styleClass="card-title" text="Repaso"/>
-              <Label styleClass="card-text" wrapText="true"
-                     text="Aquí repasarás la clase con tarjetas de pregunta y respuesta generadas con la IA local."/>
+              <VBox fx:id="reviewIntro" styleClass="study-status">
+                <Label styleClass="card-title" text="Repaso"/>
+                <Label fx:id="reviewIntroText" styleClass="card-text" wrapText="true"/>
+                <HBox styleClass="note-actions">
+                  <Button fx:id="reviewStart" styleClass="btn, btn-primary, btn-sm"
+                          text="Empezar repaso" onAction="#onReview"/>
+                </HBox>
+              </VBox>
+              <VBox fx:id="reviewCard" styleClass="review-card">
+                <HBox alignment="CENTER_LEFT">
+                  <Label fx:id="reviewCounter" styleClass="eyebrow"/>
+                  <Region HBox.hgrow="ALWAYS"/>
+                  <Button fx:id="reviewMinute" styleClass="time-link" minWidth="-Infinity" onAction="#onReviewMinute"/>
+                </HBox>
+                <Label fx:id="reviewQuestion" styleClass="review-question" wrapText="true"/>
+                <Label fx:id="reviewAnswer" styleClass="review-answer" wrapText="true"/>
+                <HBox styleClass="note-actions">
+                  <Button fx:id="reviewReveal" styleClass="btn, btn-primary, btn-sm"
+                          text="Mostrar respuesta" onAction="#onReveal"/>
+                  <Button fx:id="reviewAgain" styleClass="btn, btn-default, btn-sm"
+                          text="Repasar otra vez" onAction="#onAgain"/>
+                  <Button fx:id="reviewKnown" styleClass="btn, btn-success, btn-sm"
+                          text="La sabía" onAction="#onKnown"/>
+                </HBox>
+              </VBox>
+              <VBox fx:id="reviewResult" styleClass="review-card">
+                <Label styleClass="eyebrow" text="RESULTADO"/>
+                <Label fx:id="reviewScore" styleClass="review-question" wrapText="true"/>
+                <Label fx:id="reviewScoreText" styleClass="card-text" wrapText="true"/>
+                <HBox styleClass="note-actions">
+                  <Button fx:id="reviewRetryMissed" styleClass="btn, btn-primary, btn-sm"
+                          text="Repasar las que fallé" onAction="#onRetryMissed"/>
+                  <Button styleClass="btn, btn-default, btn-sm" text="Repasar todo de nuevo"
+                          onAction="#onReview"/>
+                </HBox>
+              </VBox>
             </VBox>
           </StackPane>
         </VBox>

@@ -54,6 +54,8 @@
 .segment-list {
   -fx-background-color: -vx-ivory;
   -fx-background-insets: 0;
+  -fx-min-width: 54px;
+  -fx-alignment: center;
   -fx-border-color: -vx-sand;
   -fx-border-radius: 10px;
   -fx-background-radius: 10px;
@@ -117,12 +119,12 @@
 .back-button { -fx-graphic-text-gap: 6px; }
 .player-time { -fx-min-width: 48px; }
 
-.mobile-tabs, .study-tabs { -fx-spacing: 4px; -fx-alignment: center-left; }
+.mobile-tabs, .study-tabs { -fx-spacing: 2px; -fx-alignment: center-left; }
 .tab-button {
   -fx-background-color: transparent;
   -fx-background-radius: 8px;
   -fx-text-fill: -vx-muted;
-  -fx-padding: 7px 12px;
+  -fx-padding: 7px 9px;
   -fx-min-height: 36px;
   -fx-font-size: 13px;
   -fx-cursor: hand;
@@ -220,3 +222,53 @@
 .device-line { -fx-font-size: 13px; }
 .device-ok { -fx-text-fill: -vx-sage-dark; }
 .device-muted { -fx-text-fill: -vx-muted; }
+
+/* ---- Resumen y Repaso (Fase 4) ---- */
+.study-status {
+  -fx-spacing: 8px;
+  -fx-padding: 14px;
+  -fx-background-color: -vx-cream;
+  -fx-background-radius: 12px;
+  -fx-border-color: -vx-sand;
+  -fx-border-radius: 12px;
+}
+.study-progress { -fx-accent: -vx-cinnamon; }
+.study-scroll, .study-scroll > .viewport { -fx-background-color: transparent; }
+.study-scroll { -fx-padding: 0; -fx-background-insets: 0; }
+.summary-view { -fx-padding: 2px 6px 6px 0; }
+.summary-section { -fx-spacing: 6px; }
+.summary-row { -fx-padding: 4px 0; }
+.summary-text { -fx-text-fill: -vx-ink; -fx-font-size: 14px; }
+.summary-term, .summary-term > .text { -fx-font-family: "Plus Jakarta Sans SemiBold"; }
+.summary-detail { -fx-text-fill: -vx-muted; -fx-font-size: 13px; }
+.time-link, .time-link > .text { -fx-font-family: "Plus Jakarta Sans SemiBold"; }
+.time-link {
+  -fx-background-color: -vx-peach;
+  -fx-background-insets: 0;
+  -fx-background-radius: 6px;
+  -fx-text-fill: -vx-cinnamon-dark;
+  -fx-padding: 2px 8px;
+  -fx-font-size: 12px;
+  -fx-cursor: hand;
+}
+.time-link:hover { -fx-background-color: -vx-sand; }
+.time-link:focused { -fx-border-color: -vx-cinnamon; -fx-border-radius: 6px; }
+.review-card {
+  -fx-spacing: 12px;
+  -fx-padding: 18px;
+  -fx-background-color: -vx-cream;
+  -fx-background-radius: 14px;
+  -fx-border-color: -vx-sand;
+  -fx-border-radius: 14px;
+}
+.review-question, .review-question > .text {
+  -fx-font-family: "Plus Jakarta Sans SemiBold";
+}
+.review-question { -fx-font-size: 17px; -fx-text-fill: -vx-ink; }
+.review-answer {
+  -fx-font-size: 15px;
+  -fx-text-fill: -vx-ink;
+  -fx-padding: 10px 12px;
+  -fx-background-color: -vx-peach;
+  -fx-background-radius: 10px;
+}

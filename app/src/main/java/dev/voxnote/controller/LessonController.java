@@ -4,14 +4,19 @@ import dev.voxnote.model.domain.Bookmark;
 import dev.voxnote.model.domain.BookmarkTag;
 import dev.voxnote.model.domain.LessonStatus;
 import dev.voxnote.model.domain.Note;
+import dev.voxnote.model.domain.QuizItem;
 import dev.voxnote.model.domain.Segment;
 import dev.voxnote.model.service.LessonService;
 import dev.voxnote.model.service.PlaybackService;
+import dev.voxnote.model.service.ReviewService;
+import dev.voxnote.model.service.StudyAiService;
 import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.LessonState;
+import dev.voxnote.model.state.StudyState;
 import dev.voxnote.model.state.StudyTab;
 import dev.voxnote.view.control.Icon;
 import dev.voxnote.view.control.SegmentCell;
+import dev.voxnote.view.control.SummaryView;
 import dev.voxnote.view.control.TimedCell;
 import dev.voxnote.view.control.TranscriptListView;
 import dev.voxnote.view.control.WaveformView;
@@ -32,6 +37,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -60,6 +66,9 @@ public final class LessonController {
   private final PlaybackService playback;
   private final AppState app;
   private final Navigator navigator;
+  private final StudyState study;
+  private final StudyAiService studyAi;
+  private final ReviewService review;
 
   @FXML private ScrollPane lessonScroll;
   @FXML private Label crumbSubject;
@@ -100,6 +109,29 @@ public final class LessonController {
   @FXML private ListView<Note> noteList;
   @FXML private Label newNoteLabel;
   @FXML private TextArea noteField;
+  @FXML private VBox summaryStatus;
+  @FXML private Label summaryStatusTitle;
+  @FXML private Label summaryStatusText;
+  @FXML private ProgressBar summaryProgress;
+  @FXML private Button summaryAction;
+  @FXML private Button summaryCancel;
+  @FXML private ScrollPane summaryScroll;
+  @FXML private SummaryView summaryView;
+  @FXML private VBox reviewIntro;
+  @FXML private Label reviewIntroText;
+  @FXML private Button reviewStart;
+  @FXML private VBox reviewCard;
+  @FXML private Label reviewCounter;
+  @FXML private Button reviewMinute;
+  @FXML private Label reviewQuestion;
+  @FXML private Label reviewAnswer;
+  @FXML private Button reviewReveal;
+  @FXML private Button reviewAgain;
+  @FXML private Button reviewKnown;
+  @FXML private VBox reviewResult;
+  @FXML private Label reviewScore;
+  @FXML private Label reviewScoreText;
+  @FXML private Button reviewRetryMissed;
 
   private final PauseTransition searchDelay = new PauseTransition(Duration.millis(200));
   private final EventHandler<KeyEvent> pressed = this::onKeyPressed;
@@ -116,12 +148,18 @@ public final class LessonController {
       LessonService lessons,
       PlaybackService playback,
       AppState app,
-      Navigator navigator) {
+      Navigator navigator,
+      StudyState study,
+      StudyAiService studyAi,
+      ReviewService review) {
     this.state = state;
     this.lessons = lessons;
     this.playback = playback;
     this.app = app;
     this.navigator = navigator;
+    this.study = study;
+    this.studyAi = studyAi;
+    this.review = review;
   }
 
   @FXML
@@ -130,6 +168,8 @@ public final class LessonController {
     bindPlayer();
     bindTranscript();
     bindStudyPanel();
+    bindSummary();
+    bindReview();
     lessonScroll
         .sceneProperty()
         .addListener((obs, old, scene) -> {
@@ -213,9 +253,220 @@ public final class LessonController {
     navigator.goHome();
   }
 
+  // ---- summary and review (ROADMAP §9.3, §10.5) ----
+
+  private void bindSummary() {
+    summaryView.summaryProperty().bind(study.summaryProperty());
+    summaryView.setOnSeek(this::seekTo);
+    summaryProgress.progressProperty().bind(study.progressProperty());
+    summaryScroll.visibleProperty().bind(study.summaryProperty().isNotNull());
+    summaryScroll.managedProperty().bind(summaryScroll.visibleProperty());
+    study.statusProperty().addListener((obs, old, now) -> renderSummaryStatus());
+    study.messageProperty().addListener((obs, old, now) -> renderSummaryStatus());
+    study.stepProperty().addListener((obs, old, now) -> renderSummaryStatus());
+    renderSummaryStatus();
+  }
+
+  private void renderSummaryStatus() {
+    StudyState.Status s = study.statusProperty().get();
+    String message = study.messageProperty().get();
+    boolean show = s != StudyState.Status.READY || !message.isEmpty();
+    setShown(summaryStatus, show);
+    boolean busy = s == StudyState.Status.QUEUED || s == StudyState.Status.GENERATING;
+    setShown(summaryProgress, busy);
+    setShown(summaryCancel, busy);
+    setShown(summaryAction, !busy);
+    if (s == StudyState.Status.QUEUED) {
+      summaryProgress.progressProperty().unbind();
+      summaryProgress.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
+    } else if (!summaryProgress.progressProperty().isBound()) {
+      summaryProgress.progressProperty().bind(study.progressProperty());
+    }
+    switch (s) {
+      case UNAVAILABLE -> {
+        summaryStatusTitle.setText("Resumen y repaso con IA local");
+        summaryStatusText.setText(
+            "Descarga el modelo «Resumen y repaso (IA)» en Configuración para obtener los puntos"
+                + " clave, los términos y las preguntas de repaso. Todo se procesa en tu equipo.");
+        summaryAction.setText("Ir a Configuración");
+      }
+      case NONE -> {
+        summaryStatusTitle.setText("Esta clase aún no tiene resumen");
+        summaryStatusText.setText(
+            "Genera los puntos clave, los términos y las preguntas de repaso con la IA local.");
+        summaryAction.setText("Generar resumen");
+      }
+      case QUEUED -> {
+        summaryStatusTitle.setText("Resumen en espera");
+        summaryStatusText.setText("Empezará cuando termine el trabajo en curso.");
+      }
+      case GENERATING -> {
+        summaryStatusTitle.setText("Generando resumen…");
+        summaryStatusText.setText(study.stepProperty().get());
+      }
+      case FAILED -> {
+        summaryStatusTitle.setText("No se pudo generar el resumen");
+        summaryStatusText.setText(message.isEmpty() ? "Inténtalo de nuevo." : message);
+        summaryAction.setText("Reintentar");
+      }
+      case READY -> {
+        summaryStatusTitle.setText("No se pudo actualizar el resumen");
+        summaryStatusText.setText(message + " Se conserva el resumen anterior.");
+        summaryAction.setText("Reintentar");
+      }
+    }
+  }
+
+  private static void setShown(Node node, boolean shown) {
+    node.setVisible(shown);
+    node.setManaged(shown);
+  }
+
+  @FXML
+  private void onSummaryAction() {
+    if (study.statusProperty().get() == StudyState.Status.UNAVAILABLE) {
+      navigator.open(Navigator.Screen.SETTINGS);
+      return;
+    }
+    try {
+      studyAi.generate(state.getLessonId());
+    } catch (IllegalStateException | IllegalArgumentException e) {
+      app.toast(e.getMessage());
+    }
+  }
+
+  @FXML
+  private void onCancelSummary() {
+    studyAi.cancel(state.getLessonId());
+  }
+
+  private void bindReview() {
+    Runnable render = this::renderReview;
+    study.reviewingProperty().addListener((obs, old, now) -> render.run());
+    study.indexProperty().addListener((obs, old, now) -> render.run());
+    study.revealedProperty().addListener((obs, old, now) -> render.run());
+    study.finishedProperty().addListener((obs, old, now) -> render.run());
+    study.quiz().addListener((ListChangeListener<Object>) c -> render.run());
+    study.statusProperty().addListener((obs, old, now) -> render.run());
+    renderReview();
+  }
+
+  private void renderReview() {
+    boolean reviewing = study.reviewingProperty().get();
+    boolean finished = study.finishedProperty().get();
+    setShown(reviewIntro, !reviewing);
+    setShown(reviewCard, reviewing && !finished);
+    setShown(reviewResult, reviewing && finished);
+    int cards = study.quiz().size();
+    if (!reviewing) {
+      setShown(reviewStart, cards > 0);
+      reviewIntroText.setText(
+          cards > 0
+              ? cards
+                  + " preguntas de esta clase. Contesta en tu cabeza, mira la respuesta y"
+                  + " marca si la sabías."
+              : switch (study.statusProperty().get()) {
+                case QUEUED, GENERATING -> "Las preguntas de repaso se están preparando.";
+                case UNAVAILABLE ->
+                    "Descarga el modelo «Resumen y repaso (IA)» en Configuración para repasar con"
+                        + " tarjetas.";
+                default ->
+                    "Genera el resumen en la pestaña Resumen para obtener preguntas de repaso.";
+              });
+      return;
+    }
+    if (finished) {
+      int total = study.deck().size();
+      int known = study.knownProperty().get();
+      reviewScore.setText("Sabías " + known + " de " + total);
+      int missed = study.again().size();
+      reviewScoreText.setText(
+          missed == 0
+              ? "¡Muy bien! Las sabías todas."
+              : missed == 1
+                  ? "Te queda 1 pregunta por repasar."
+                  : "Te quedan " + missed + " preguntas por repasar.");
+      setShown(reviewRetryMissed, missed > 0);
+      return;
+    }
+    QuizItem card = study.currentCard();
+    if (card == null) {
+      return;
+    }
+    boolean revealed = study.revealedProperty().get();
+    reviewCounter.setText(
+        "PREGUNTA " + (study.indexProperty().get() + 1) + " DE " + study.deck().size());
+    reviewQuestion.setText(card.question());
+    reviewAnswer.setText(card.answer());
+    reviewMinute.setText(SegmentCell.formatTime(card.atMs()));
+    reviewMinute.setAccessibleText(
+        "Escuchar la explicación en " + SegmentCell.formatTime(card.atMs()));
+    setShown(reviewAnswer, revealed);
+    setShown(reviewReveal, !revealed);
+    setShown(reviewAgain, revealed);
+    setShown(reviewKnown, revealed);
+  }
+
+  /** "Repasar clase": opens the Repaso tab and starts a round with every card. */
   @FXML
   private void onReview() {
-    app.toast("El repaso con IA llega pronto.");
+    if (mobileTabBar.isVisible()) {
+      mobileTabs.selectToggle(mobileReview); // on phones the study panel is a tab of its own
+    }
+    if (study.quiz().isEmpty()) {
+      state.setTab(StudyTab.REVIEW);
+      return;
+    }
+    try {
+      review.start(state.getLessonId());
+      state.setTab(StudyTab.REVIEW);
+      if (studyCollapsed) {
+        onToggleStudy();
+      }
+    } catch (IllegalStateException e) {
+      app.toast(e.getMessage());
+    }
+  }
+
+  @FXML
+  private void onReveal() {
+    review.reveal();
+  }
+
+  @FXML
+  private void onKnown() {
+    answer(true);
+  }
+
+  @FXML
+  private void onAgain() {
+    answer(false);
+  }
+
+  private void answer(boolean knewIt) {
+    QuizItem card = study.currentCard();
+    if (card != null) {
+      review.answer(card, knewIt);
+    }
+  }
+
+  @FXML
+  private void onRetryMissed() {
+    review.retryMissed(java.util.List.copyOf(study.again()));
+  }
+
+  @FXML
+  private void onReviewMinute() {
+    QuizItem card = study.currentCard();
+    if (card != null) {
+      seekTo(card.atMs());
+    }
+  }
+
+  private void seekTo(long ms) {
+    playback.seek(ms);
+    follow = true;
+    transcript.scrollToActive();
   }
 
   // ---- player ----
@@ -402,7 +653,7 @@ public final class LessonController {
         .textProperty()
         .bind(
             Bindings.createStringBinding(
-                () -> "Mis notas (" + state.notes().size() + ")", state.notes()));
+                () -> "Notas (" + state.notes().size() + ")", state.notes()));
     noteField.setOnKeyPressed(e -> {
       if (e.getCode() == KeyCode.ENTER && e.isControlDown()) {
         onSaveNote();

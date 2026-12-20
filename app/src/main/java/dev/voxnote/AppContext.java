@@ -16,6 +16,7 @@ import dev.voxnote.model.domain.JobKind;
 import dev.voxnote.model.engine.AsrClient;
 import dev.voxnote.model.engine.EngineLocator;
 import dev.voxnote.model.engine.EngineSupervisor;
+import dev.voxnote.model.engine.LlmClient;
 import dev.voxnote.model.engine.OsEngineProcess;
 import dev.voxnote.model.jobs.JobQueue;
 import dev.voxnote.model.media.AudioPlayer;
@@ -25,6 +26,7 @@ import dev.voxnote.model.repository.BookmarkRepository;
 import dev.voxnote.model.repository.LessonRepository;
 import dev.voxnote.model.repository.NoteRepository;
 import dev.voxnote.model.repository.SegmentRepository;
+import dev.voxnote.model.repository.StudyRepository;
 import dev.voxnote.model.repository.sqlite.Database;
 import dev.voxnote.model.repository.sqlite.SqliteBookmarkRepository;
 import dev.voxnote.model.repository.sqlite.SqliteJobRepository;
@@ -32,6 +34,7 @@ import dev.voxnote.model.repository.sqlite.SqliteLessonRepository;
 import dev.voxnote.model.repository.sqlite.SqliteNoteRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSegmentRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSettingRepository;
+import dev.voxnote.model.repository.sqlite.SqliteStudyRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSubjectRepository;
 import dev.voxnote.model.service.BookmarkService;
 import dev.voxnote.model.service.ImportService;
@@ -41,7 +44,9 @@ import dev.voxnote.model.service.LibraryService;
 import dev.voxnote.model.service.ModelService;
 import dev.voxnote.model.service.NoteService;
 import dev.voxnote.model.service.PlaybackService;
+import dev.voxnote.model.service.ReviewService;
 import dev.voxnote.model.service.SearchService;
+import dev.voxnote.model.service.StudyAiService;
 import dev.voxnote.model.service.SubjectService;
 import dev.voxnote.model.service.TranscriptionService;
 import dev.voxnote.model.state.AppState;
@@ -49,6 +54,7 @@ import dev.voxnote.model.state.FxDispatcher;
 import dev.voxnote.model.state.HomeState;
 import dev.voxnote.model.state.LessonState;
 import dev.voxnote.model.state.ModelsState;
+import dev.voxnote.model.state.StudyState;
 import dev.voxnote.view.dialog.ConfirmDialog;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -82,6 +88,11 @@ public final class AppContext implements AutoCloseable {
   private final NoteRepository notes;
   private final JobQueue queue;
   private final EngineSupervisor asrEngine;
+  private final EngineSupervisor llmEngine;
+  private final LlmClient llmClient;
+  private final StudyState studyState;
+  private final StudyRepository study;
+  private final StudyAiService studyAi;
   private final SubjectService subjects;
   private final ImportService imports;
   private final TranscriptionService transcription;
@@ -167,7 +178,42 @@ public final class AppContext implements AutoCloseable {
             models::asrSettings,
             events,
             app::toast);
-    queue.register(JobKind.PREPARE_AUDIO, imports).register(JobKind.TRANSCRIBE, transcription);
+    llmEngine =
+        EngineSupervisor.withDefaults(
+            "voxnote-llm",
+            () ->
+                OsEngineProcess.launcher(
+                        EngineLocator.find("voxnote-llm")
+                            .orElseThrow(
+                                () -> new IOException("No se encontró el motor voxnote-llm")))
+                    .start(),
+            status -> LOG.info("voxnote-llm: {}", status));
+    llmClient = new LlmClient(llmEngine, Duration.ofSeconds(60)); // §7.5: free RAM when idle
+    studyState = new StudyState(FxDispatcher.fx());
+    study = new SqliteStudyRepository(db);
+    studyAi =
+        new StudyAiService(
+            lessons,
+            segments,
+            study,
+            queue,
+            llmClient,
+            models::llmSettings,
+            asrClient::unload, // never Whisper and the LLM at once (§11.2)
+            events,
+            studyState);
+    transcription.setAfterTranscription(studyAi::queueAfterTranscription);
+    ReviewService review = new ReviewService(study, studyState);
+    queue
+        .register(JobKind.PREPARE_AUDIO, imports)
+        .register(JobKind.TRANSCRIBE, transcription)
+        .register(JobKind.SUMMARIZE, studyAi);
+    // The Resumen tab offers to generate once the study model gets installed.
+    modelsState
+        .entries()
+        .addListener(
+            (javafx.collections.MapChangeListener<String, ModelsState.Entry>)
+                c -> studyState.setAvailable(models.llmInstalled()));
 
     bookmarks = new SqliteBookmarkRepository(db);
     notes = new SqliteNoteRepository(db);
@@ -185,6 +231,7 @@ public final class AppContext implements AutoCloseable {
             paths,
             lessonState,
             ZoneId.systemDefault());
+    lessonService.setStudy(study, studyState, models::llmInstalled);
 
     navigator = new Navigator(this::createController);
     controllers.put(MainController.class, () -> new MainController(home, app, navigator));
@@ -201,7 +248,9 @@ public final class AppContext implements AutoCloseable {
                 (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok)));
     controllers.put(
         LessonController.class,
-        () -> new LessonController(lessonState, lessonService, playback, app, navigator));
+        () ->
+            new LessonController(
+                lessonState, lessonService, playback, app, navigator, studyState, studyAi, review));
   }
 
   /** The app's real context, with its data under {@link AppPaths#detect()}. */
@@ -293,6 +342,14 @@ public final class AppContext implements AutoCloseable {
     return app;
   }
 
+  StudyState studyState() {
+    return studyState;
+  }
+
+  StudyRepository study() {
+    return study;
+  }
+
   AppPaths paths() {
     return paths;
   }
@@ -316,6 +373,8 @@ public final class AppContext implements AutoCloseable {
     probeWork.shutdownNow();
     queue.close(); // cancels the running job; it resumes on the next start
     asrEngine.close();
+    llmClient.close();
+    llmEngine.close();
     db.close();
   }
 }

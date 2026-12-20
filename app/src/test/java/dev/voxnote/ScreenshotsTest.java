@@ -59,6 +59,44 @@ class ScreenshotsTest {
     assertThat(file).exists();
   }
 
+  /** Resumen tab (Fase 4). */
+  @ParameterizedTest
+  @ValueSource(ints = {560, 900, 1100, 1300, 1600})
+  void summaryTab(int width) throws Exception {
+    Path file =
+        Fx.call(() -> {
+          LessonScreenTest.Open o = LessonScreenTest.open(width);
+          String tab = width < 768 ? "#mobileSummary" : "#tabSummary";
+          ((javafx.scene.control.ToggleButton) o.find(tab)).fire();
+          return snap(o, "summary-" + width + ".png");
+        });
+    assertThat(file).exists();
+  }
+
+  /** Repaso tab with an answer shown (Fase 4). */
+  @ParameterizedTest
+  @ValueSource(ints = {560, 900, 1300, 1600})
+  void reviewTab(int width) throws Exception {
+    Path file =
+        Fx.call(() -> {
+          LessonScreenTest.Open o = LessonScreenTest.open(width);
+          ((javafx.scene.control.Button) o.find("#reviewButton")).fire();
+          ((javafx.scene.control.Button) o.find("#reviewReveal")).fire();
+          return snap(o, "review-" + width + ".png");
+        });
+    assertThat(file).exists();
+  }
+
+  private static Path snap(LessonScreenTest.Open o, String name) {
+    try {
+      o.layout();
+      o.layout();
+      return write(o.scene().snapshot(null), name);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
   @ParameterizedTest
   @ValueSource(ints = {560, 700, 900, 1100, 1300, 1600})
   void settingsScreen(int width) throws Exception {

@@ -178,5 +178,47 @@ final class DemoData {
     ctx.bookmarks().insert(id, mark.id(), mark.startMs(), BookmarkTag.MARK);
     ctx.notes().insert(id, 44_000, "Preguntar si entra la definición formal con épsilon y delta.");
     ctx.notes().insert(id, 130_000, "Hacer tabla con los 3 tipos de discontinuidad.");
+    ctx.study()
+        .save(
+            id,
+            dev.voxnote.model.study.SummaryJson.write(demoSummary()),
+            "qwen3-4b-instruct-2507-q4_k_m",
+            dev.voxnote.model.study.Prompts.VERSION,
+            List.of(
+                dev.voxnote.model.domain.QuizItem.of(
+                    id,
+                    "¿Qué condición deben cumplir los límites laterales para que exista el límite?",
+                    "Tienen que coincidir: si son distintos, el límite no existe.",
+                    42_000),
+                dev.voxnote.model.domain.QuizItem.of(
+                    id,
+                    "¿Cuándo es continua una función en un punto?",
+                    "Cuando el límite existe y es igual al valor de la función en ese punto.",
+                    84_000),
+                dev.voxnote.model.domain.QuizItem.of(
+                    id,
+                    "¿Qué tipo de discontinuidad se arregla redefiniendo un solo punto?",
+                    "La removible.",
+                    126_000)));
+  }
+
+  /** The summary of the ready demo lesson, as the study AI would store it. */
+  static dev.voxnote.model.domain.Summary demoSummary() {
+    var t =
+        (java.util.function.BiFunction<String, Long, dev.voxnote.model.domain.Summary.TimedText>)
+            dev.voxnote.model.domain.Summary.TimedText::new;
+    return new dev.voxnote.model.domain.Summary(
+        List.of(
+            t.apply("El límite describe a qué valor se acerca una función cerca de un punto.", 0L),
+            t.apply("Lo que vale la función en el punto no importa para el límite.", 21_000L),
+            t.apply("El límite existe solo si los límites laterales coinciden.", 42_000L),
+            t.apply("Una función es continua si el límite existe y es igual a su valor.", 84_000L),
+            t.apply("Hay tres discontinuidades: removible, de salto y esencial.", 105_000L)),
+        List.of(
+            new dev.voxnote.model.domain.Summary.Term(
+                "Límite lateral", "El valor al que se acerca la función por un solo lado.", 42_000),
+            new dev.voxnote.model.domain.Summary.Term(
+                "Discontinuidad removible", "Se arregla redefiniendo un solo punto.", 126_000)),
+        List.of(t.apply("Ejercicios 1 al 12 de la sección 2.3.", 147_000L)));
   }
 }

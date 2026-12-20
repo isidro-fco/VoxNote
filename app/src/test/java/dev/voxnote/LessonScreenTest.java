@@ -184,7 +184,7 @@ class LessonScreenTest {
       ((javafx.scene.control.Button) o.find("#saveNoteButton")).fire();
       assertThat(o.state().notes()).extracting(n -> n.text()).contains("Repasar límites laterales");
       assertThat(o.state().notes().stream().filter(n -> n.atMs() == 47_000)).hasSize(1);
-      assertThat(((ToggleButton) o.find("#tabNotes")).getText()).isEqualTo("Mis notas (3)");
+      assertThat(((ToggleButton) o.find("#tabNotes")).getText()).isEqualTo("Notas (3)");
       // While typing, letters are text, not shortcuts.
       field.requestFocus();
       int marks = o.state().bookmarks().size();
