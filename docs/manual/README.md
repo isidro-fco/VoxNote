@@ -1,0 +1,173 @@
+# Manual de VoxNote 1.0
+
+VoxNote convierte tus clases en texto, resúmenes y tarjetas de repaso. Todo se procesa en tu computadora: tus audios, tus notas y la IA nunca salen de tu equipo. Solo se usa internet para descargar los modelos, una vez y con tu permiso.
+
+![Recorrido por VoxNote](../design/demo.gif)
+
+## Contenido
+
+1. [Instalar](#1-instalar)
+2. [Primer arranque](#2-primer-arranque)
+3. [Transcribir una clase](#3-transcribir-una-clase)
+4. [Grabar una clase en vivo](#4-grabar-una-clase-en-vivo)
+5. [Estudiar una clase](#5-estudiar-una-clase)
+6. [Resumen y repaso con IA](#6-resumen-y-repaso-con-ia)
+7. [Buscar y marcadores](#7-buscar-y-marcadores)
+8. [Exportar](#8-exportar)
+9. [Configuración y modelos](#9-configuración-y-modelos)
+10. [Atajos de teclado](#10-atajos-de-teclado)
+11. [Tus datos](#11-tus-datos)
+12. [Problemas frecuentes](#12-problemas-frecuentes)
+
+## 1. Instalar
+
+**Requisitos:** Windows 10 u 11 de 64 bits, 8 GB de memoria (16 GB recomendados para el resumen con IA) y unos 4 GB libres para los modelos.
+
+1. Descarga `VoxNote-1.0.0.msi` de la página de [versiones](https://github.com/isidro-fco/VoxNote/releases).
+2. Opcional: revisa que el archivo esté completo comparando su huella con la del archivo `.sha256` publicado junto a él. En PowerShell:
+   ```powershell
+   Get-FileHash .\VoxNote-1.0.0.msi -Algorithm SHA256
+   ```
+3. Abre el `.msi` y sigue los pasos. Puedes elegir la carpeta y si quieres un acceso directo en el escritorio. VoxNote queda en el menú Inicio, en la carpeta **VoxNote**.
+
+> Windows puede mostrar «Windows protegió tu PC» porque el instalador todavía no está firmado. Elige **Más información → Ejecutar de todas formas**.
+
+El instalador trae todo lo necesario: Java, los motores de transcripción y de IA, y FFmpeg. No hace falta instalar nada más.
+
+**Desinstalar:** Configuración de Windows → Aplicaciones → VoxNote → Desinstalar. Tus clases y modelos **no** se borran (ver [Tus datos](#11-tus-datos)).
+
+## 2. Primer arranque
+
+![Primer arranque](../design/screens/onboarding-1300.png)
+
+La primera vez, VoxNote te guía en 4 pasos:
+
+1. **Bienvenida:** qué hace la app y que todo es local.
+2. **Tu equipo:** qué aceleración encontró (tarjeta gráfica o procesador) y qué nivel de precisión te conviene.
+3. **Modelos:** descarga el modelo recomendado. Muestra su tamaño y su licencia antes de descargar. Si no tienes internet, puedes instalarlo después desde un archivo.
+4. **Tu primera materia:** escribe el nombre de una materia para empezar a ordenar tus clases.
+
+## 3. Transcribir una clase
+
+![Inicio](../design/screens/main-1300.png)
+
+1. En **Inicio**, arrastra uno o varios archivos a la zona punteada, pulsa **Elegir archivos** o usa **Ctrl+O**. Sirve casi cualquier audio o video: MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, MP4, MKV, MOV, WEBM y AVI.
+2. Elige la materia (o crea una nueva) y el idioma de la clase.
+3. El texto aparece mientras se transcribe. Puedes **Cancelar** o abrir la clase en cuanto haya texto.
+
+Las clases se transcriben una por una. Si cierras VoxNote a la mitad, la transcripción sigue desde donde se quedó la próxima vez que la abras.
+
+## 4. Grabar una clase en vivo
+
+![Clase en vivo](../design/screens/live-1300.png)
+
+1. En **Inicio**, pulsa **Grabar** en la tarjeta «Grabar clase en vivo» (o **Ctrl+R**).
+2. Elige la materia. El texto aparece unos 2 segundos después de que el profesor termina cada frase.
+3. Pulsa **Espacio** para marcar un momento importante.
+4. Pulsa **Detener** al terminar. VoxNote guarda el audio y la clase, y si tienes el modelo de IA, prepara el resumen. Puedes pedir que la clase se vuelva a transcribir con más precisión.
+
+Si la computadora se apaga a mitad de la grabación, al volver a abrir VoxNote se recupera lo grabado.
+
+## 5. Estudiar una clase
+
+![Clase transcrita](../design/screens/lesson-1300.png)
+
+- **Clic en un párrafo** y el audio salta a ese momento. El párrafo que suena se resalta.
+- **Doble clic** en un párrafo para corregir el texto.
+- **Marcadores:** marca un párrafo (**M**) o márcalo como **«Viene en el examen»** (**E**). Inicio te recuerda los de examen.
+- **Notas:** escribe notas ancladas al minuto que estás escuchando.
+- **Buscar en la clase:** el buscador del encabezado resalta las coincidencias.
+- **Velocidad:** de 0.75× a 2×. VoxNote recuerda dónde te quedaste en cada clase.
+
+## 6. Resumen y repaso con IA
+
+| Resumen | Repaso |
+|---|---|
+| ![Resumen](../design/screens/summary-1300.png) | ![Repaso](../design/screens/review-1300.png) |
+
+Necesitas el modelo **Resumen y repaso** (Configuración). Luego, en la pestaña **Resumen** de la clase, pulsa **Generar resumen**:
+
+- **Puntos clave**, **términos** y **tareas y avisos**, cada uno con el minuto donde se dijo: haz clic para escucharlo.
+- **Repasar clase** abre tarjetas de preguntas. Responde, voltea la tarjeta y marca si la sabías. Cada respuesta te lleva al minuto de la clase donde se explica.
+
+En una computadora sin tarjeta gráfica el resumen de una clase de una hora puede tardar varios minutos. Puedes seguir usando la app mientras tanto.
+
+## 7. Buscar y marcadores
+
+![Buscar](../design/screens/search-1300.png)
+
+- **Buscar** (menú o **Ctrl+Shift+F**): busca en todas tus transcripciones y notas, sin importar tildes ni mayúsculas. Los resultados se agrupan por clase; un clic te lleva al minuto exacto.
+- **Marcadores**: todos tus marcadores juntos, por materia y clase. Con **Solo examen** ves solo lo que viene en el examen.
+- **Materias**: en la barra lateral, haz clic en una materia para ver todas sus clases.
+
+## 8. Exportar
+
+En una clase, abre **Exportar** y elige el formato:
+
+| Formato | Qué incluye |
+|---|---|
+| **PDF de apuntes** | Portada, resumen, términos, tareas, tus notas, marcadores y la transcripción con sus minutos |
+| **Word (DOCX)** | La transcripción con un encabezado cada 5 minutos, lista para editar |
+| **Texto (TXT)** | Solo el texto |
+| **Subtítulos (SRT)** | Para ver el video de la clase con subtítulos |
+
+## 9. Configuración y modelos
+
+![Configuración](../design/screens/settings-1300.png)
+
+**Precisión de la transcripción:**
+
+| Nivel | Modelo | Tamaño | Cuándo usarlo |
+|---|---|---|---|
+| Rápida | Whisper base | 57 MB | Computadoras con poca memoria o para repasar rápido |
+| Balanceada (recomendada) | Whisper small | 181 MB | El equilibrio entre velocidad y precisión |
+| Máxima | Whisper large-v3-turbo | 547 MB | La más precisa; necesita más memoria y tarda más sin tarjeta gráfica |
+
+- **Resumen y repaso:** Qwen3 4B Instruct, 2.3 GB.
+- **¿Sin internet?** Con **Instalar desde archivo…** puedes instalar un modelo que ya tengas, por ejemplo en una USB. VoxNote lo reconoce por su huella SHA-256.
+- Las descargas se pueden pausar y reanudar.
+- **Tus datos:** muestra la carpeta de datos y cuánto ocupan los modelos y el audio.
+- **Acerca de:** versión y licencias.
+
+## 10. Atajos de teclado
+
+| Atajo | Acción |
+|---|---|
+| Espacio | Reproducir o pausar (en vivo: marcar el momento) |
+| ← / → | Atrás o adelante 10 s |
+| M | Marcar el párrafo activo |
+| E | Marcar «Viene en el examen» |
+| N | Nueva nota en el minuto actual |
+| [ / ] | Bajar o subir la velocidad |
+| Ctrl+F | Buscar en la clase |
+| Ctrl+Shift+F | Buscar en todas las clases |
+| Ctrl+O | Importar archivos |
+| Ctrl+R | Grabar en vivo |
+
+La lista completa está en Configuración → Atajos.
+
+## 11. Tus datos
+
+Todo se guarda en `%LOCALAPPDATA%\VoxNote` (en Linux, `~/.local/share/voxnote`):
+
+| Carpeta | Contenido |
+|---|---|
+| `voxnote.db` | Clases, transcripciones, notas, marcadores y resúmenes |
+| `media/` | El audio de cada clase |
+| `models/` | Los modelos descargados |
+| `logs/` | Registros de la última semana, útiles si reportas un error |
+
+Desinstalar VoxNote **no** borra esta carpeta. Para empezar de cero, bórrala a mano. Para respaldar tus clases, copia la carpeta completa con VoxNote cerrado.
+
+## 12. Problemas frecuentes
+
+| Problema | Qué hacer |
+|---|---|
+| «Falta el modelo de transcripción» | Ve a Configuración y descarga un nivel, o instálalo desde un archivo |
+| «No hay espacio suficiente en el disco» | Libera espacio; el mensaje dice cuánto hace falta |
+| «No se encontró el motor…» | Vuelve a instalar VoxNote; un antivirus pudo haber borrado un archivo |
+| La transcripción va lenta | Usa el nivel Balanceada o Rápida y actualiza el driver de tu tarjeta gráfica |
+| El micrófono no graba | Revisa en Windows → Privacidad → Micrófono que las apps de escritorio tengan permiso |
+| Un archivo no se importa | El mensaje dice el formato detectado; prueba convertirlo a MP3 o MP4 |
+
+Si encuentras un error, abre un *issue* en <https://github.com/isidro-fco/VoxNote/issues> y adjunta el archivo más reciente de `logs/` (no contiene tu audio ni tus transcripciones).
