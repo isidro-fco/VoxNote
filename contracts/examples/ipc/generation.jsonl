@@ -1,3 +1,6 @@
 {"v":1,"id":"g1","cmd":"generate","prompt":"Resume el bloque…","json_schema":{"type":"object"},"max_tokens":1024,"temperature":0.2}
+{"v":1,"id":"g1","event":"progress","ratio":0.5}
+{"v":1,"id":"g1","event":"progress","ratio":1}
 {"v":1,"id":"g1","event":"token","text":"{"}
+{"v":1,"id":"g1","event":"token","text":"\"points"}
 {"v":1,"id":"g1","event":"done","json":{"points":[],"terms":[],"homework":[]},"tokens":128,"prompt_tokens":2140,"ms":5200}
