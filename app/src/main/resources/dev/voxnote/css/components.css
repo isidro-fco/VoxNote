@@ -123,18 +123,8 @@
   -fx-min-width: 40px;
   -fx-min-height: 40px;
 }
-.dev-breakpoint {
-  -fx-font-family: "JetBrains Mono";
-  -fx-font-size: 11px;
-  -fx-font-weight: bold;
-  -fx-text-fill: -vx-sage-dark;
-  -fx-background-color: -vx-ivory;
-  -fx-border-color: -vx-sand;
-  -fx-background-radius: 999px;
-  -fx-border-radius: 999px;
-  -fx-padding: 4px 10px;
-}
-
+/* Without the top bar (wide windows) the screens keep a breathing space above. */
+.content-host:no-topbar { -fx-padding: 24px 0 0 0; }
 /* ---- Overlay scrim (sidebar opened on narrow windows) ---- */
 .scrim { -fx-background-color: rgba(46, 31, 22, 0.40); }
 

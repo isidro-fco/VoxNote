@@ -82,14 +82,13 @@
     <center>
       <BorderPane>
         <top>
-          <HBox styleClass="topbar">
+          <HBox styleClass="topbar" BsVisibility.hideAbove="SM">
             <Button fx:id="menuButton" styleClass="btn, btn-default, menu-button-icon"
                     onAction="#onToggleMenu" accessibleText="Abrir menú"
                     BsVisibility.hideAbove="SM">
               <graphic><Icon glyph="MENU" size="20"/></graphic>
             </Button>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="breakpointLabel" styleClass="dev-breakpoint"/>
           </HBox>
         </top>
         <center>

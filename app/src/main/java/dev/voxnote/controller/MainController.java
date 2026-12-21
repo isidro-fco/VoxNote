@@ -7,8 +7,6 @@ import dev.voxnote.model.state.LiveState;
 import dev.voxnote.view.control.Toast;
 import dev.voxnote.view.layout.Breakpoint;
 import dev.voxnote.view.layout.Responsive;
-import java.util.Locale;
-import javafx.beans.binding.Bindings;
 import javafx.collections.ListChangeListener;
 import javafx.collections.MapChangeListener;
 import javafx.css.PseudoClass;
@@ -48,13 +46,15 @@ public final class MainController {
   private static final PseudoClass COMPACT = PseudoClass.getPseudoClass("compact");
   private static final PseudoClass OVERLAY = PseudoClass.getPseudoClass("overlay");
 
+  /** On the content while the top bar (only the menu button, narrow windows) is hidden. */
+  private static final PseudoClass NO_TOPBAR = PseudoClass.getPseudoClass("no-topbar");
+
   @FXML private StackPane appRoot;
   @FXML private BorderPane shell;
   @FXML private VBox sidebar;
   @FXML private Region scrim;
   @FXML private StackPane overlayHost;
   @FXML private Button menuButton;
-  @FXML private Label breakpointLabel;
   @FXML private ToggleGroup navGroup;
   @FXML private VBox subjectList;
   @FXML private StackPane contentHost;
@@ -204,17 +204,6 @@ public final class MainController {
     Responsive responsive = Responsive.install(scene);
     responsive.currentBreakpointProperty().addListener((obs, old, bp) -> applyMode(modeFor(bp)));
     applyMode(modeFor(responsive.getCurrentBreakpoint()));
-    breakpointLabel
-        .textProperty()
-        .bind(
-            Bindings.createStringBinding(
-                () ->
-                    responsive.getCurrentBreakpoint().name().toLowerCase(Locale.ROOT)
-                        + " · "
-                        + Math.round(scene.getWidth())
-                        + " px",
-                scene.widthProperty(),
-                responsive.currentBreakpointProperty()));
   }
 
   private void applyMode(SidebarMode newMode) {
@@ -226,6 +215,7 @@ public final class MainController {
     sidebar.pseudoClassStateChanged(COMPACT, newMode == SidebarMode.COMPACT);
     setCompactLabelsShown(newMode != SidebarMode.COMPACT);
     shell.setLeft(newMode == SidebarMode.HIDDEN ? null : sidebar);
+    contentHost.pseudoClassStateChanged(NO_TOPBAR, newMode != SidebarMode.HIDDEN);
   }
 
   @FXML
