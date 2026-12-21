@@ -7,6 +7,7 @@ En la app instalada, el **texto íntegro** de cada licencia está en la carpeta 
 - `legal/licenses/`: textos completos de Apache-2.0, LGPL-2.1, GPL-2.0 con Classpath Exception, MIT de whisper.cpp y de llama.cpp, y SIL OFL 1.1 de las dos fuentes.
 - `legal/java/<librería>/META-INF/`: el `LICENSE` y el `NOTICE` que trae cada librería Java.
 - `ffmpeg/LICENSE-ffmpeg.txt` y `ffmpeg/SOURCE.txt`: licencia de FFmpeg y de dónde sale su código.
+- `yt-dlp/LICENSE` y `yt-dlp/THIRD_PARTY_LICENSES.txt`: licencia de yt-dlp y las de los componentes que trae su ejecutable.
 - `runtime/legal/`: licencias del runtime de Java (OpenJDK).
 
 ## Incluidos en el instalador
@@ -28,6 +29,11 @@ En la app instalada, el **texto íntegro** de cada licencia está en la carpeta 
 | llama.cpp (con ggml) | b13537 | MIT | `legal/licenses/MIT-llama.cpp.txt` | Motor de resúmenes `voxnote-llm` |
 | nlohmann/json | 3.12.0 | MIT | Encabezado de la licencia en su código, compilado dentro de los motores | JSON en los motores |
 | FFmpeg (compilación LGPL de BtbN/FFmpeg-Builds, sin componentes GPL; binario aparte) | 8.1.4 | LGPL-2.1 o posterior | `ffmpeg/LICENSE-ffmpeg.txt` | Convertir audio y video |
+| yt-dlp (ejecutable independiente; binario aparte) | 2026.12.12 | Unlicense; trae Python (PSF-2.0) y otras librerías, cada una con su licencia; en Linux incluye GNU Readline (GPL-3.0) | `yt-dlp/LICENSE` y `yt-dlp/THIRD_PARTY_LICENSES.txt` | Bajar el audio de un enlace (v1.2, ADR-020) |
+
+### yt-dlp y sus componentes
+
+VoxNote no enlaza yt-dlp: ejecuta su binario como un programa aparte, igual que FFmpeg (ADR-020). El ejecutable de yt-dlp empaqueta Python y varias librerías; sus licencias completas vienen en `yt-dlp/THIRD_PARTY_LICENSES.txt`, y el código de cada componente está en su proyecto original (los mantenedores de yt-dlp lo entregan si se les pide, según indica ese archivo). La versión y el SHA-256 del binario incluido están en `.github/workflows/release.yml`. "Actualizar descargador" en Configuración guarda una copia más nueva en la carpeta de datos (`tools/`).
 
 ### FFmpeg y la LGPL
 

@@ -1,6 +1,6 @@
-# Manual de VoxNote 1.1
+# Manual de VoxNote 1.2
 
-VoxNote convierte tus clases en texto, resúmenes y tarjetas de repaso. Todo se procesa en tu computadora: tus audios, tus notas y la IA nunca salen de tu equipo. Solo se usa internet para descargar los modelos, una vez y con tu permiso.
+VoxNote convierte tus clases en texto, resúmenes y tarjetas de repaso. Todo se procesa en tu computadora: tus audios, tus notas y la IA nunca salen de tu equipo. Solo se usa internet para descargar los modelos (una vez) y los enlaces que pegas, siempre que tú lo pidas.
 
 ![Recorrido por VoxNote](../design/demo.gif)
 
@@ -74,6 +74,14 @@ La primera vez, VoxNote te guía en 4 pasos:
 
 Las clases se transcriben una por una. Si cierras VoxNote a la mitad, la transcripción sigue desde donde se quedó la próxima vez que la abras.
 
+### Desde un enlace (YouTube y otros sitios)
+
+1. En **Inicio**, pega el enlace en «o pega el enlace de un video» y pulsa **Importar enlace** (o **Enter**). También puedes arrastrar el enlace desde el navegador a la zona punteada.
+2. Elige la materia. El idioma viene en **Detectar automáticamente** y la casilla **Traducir al español al terminar** viene marcada; cámbialos si quieres.
+3. VoxNote baja **solo el audio**, lo transcribe y, si lo pediste, lo traduce. El archivo descargado se borra en cuanto ya no hace falta.
+
+No se pueden bajar videos privados ni que piden iniciar sesión. Si un enlace que antes funcionaba deja de hacerlo, ve a **Configuración → Enlaces** y pulsa **Actualizar descargador**. Cada quien responde por lo que descarga: respeta los derechos de autor y los términos de cada sitio.
+
 ## 4. Grabar una clase en vivo
 
 ![Clase en vivo](../design/screens/live-1300.png)
@@ -95,6 +103,17 @@ Si la computadora se apaga a mitad de la grabación, al volver a abrir VoxNote s
 - **Notas:** escribe notas ancladas al minuto que estás escuchando.
 - **Buscar en la clase:** el buscador del encabezado resalta las coincidencias.
 - **Velocidad:** de 0.75× a 2×. VoxNote recuerda dónde te quedaste en cada clase.
+
+### Traducir al español
+
+![Clase traducida](../design/screens/translated-1300.png)
+
+Si la clase está en otro idioma, arriba de la transcripción aparece **Traducir al español**. Usa el mismo modelo de **Resumen y repaso** (Configuración) y trabaja sin internet.
+
+- Mientras traduce puedes seguir escuchando y leyendo la clase; los párrafos traducidos aparecen solos.
+- Elige cómo ver el texto: **Original**, **Español** o **Ambos** (la traducción va debajo de cada párrafo).
+- Si un párrafo no se pudo traducir, o lo corriges con doble clic, pulsa **Traducir lo que falta**: solo se traducen esos.
+- En una computadora sin tarjeta gráfica, traducir tarda más que resumir, porque la IA escribe todo el texto de nuevo.
 
 ## 6. Resumen y repaso con IA
 
@@ -127,6 +146,7 @@ En una clase, abre **Exportar** y elige el formato:
 | **Word (DOCX)** | La transcripción con un encabezado cada 5 minutos, lista para editar |
 | **Texto (TXT)** | Solo el texto |
 | **Subtítulos (SRT)** | Para ver el video de la clase con subtítulos |
+| **Texto en español (TXT)** y **Subtítulos en español (SRT)** | Lo mismo, con la traducción. Solo aparecen si la clase está traducida; un párrafo sin traducir sale en su idioma original |
 
 ## 9. Configuración y modelos
 
@@ -185,5 +205,8 @@ Desinstalar VoxNote **no** borra tus datos. Para empezar de cero, borra la carpe
 | La transcripción va lenta | Usa el nivel Balanceada o Rápida y actualiza el driver de tu tarjeta gráfica |
 | El micrófono no graba | Windows: revisa en Privacidad → Micrófono que las apps de escritorio tengan permiso. Linux: elige el micrófono en Configuración → Sonido → Entrada |
 | Un archivo no se importa | El mensaje dice el formato detectado; prueba convertirlo a MP3 o MP4 |
+| «El sitio rechazó la descarga» o un enlace deja de bajar | Configuración → Enlaces → **Actualizar descargador** y vuelve a intentarlo con **Continuar** |
+| «El video es privado o pide iniciar sesión» | VoxNote no baja esos videos; si tienes el archivo, impórtalo con **Elegir archivos** |
+| No aparece «Traducir al español» | La clase ya está en español, o falta el modelo de Resumen y repaso (Configuración) |
 
 Si encuentras un error, abre un *issue* en <https://github.com/isidro-fco/VoxNote/issues> y adjunta el archivo más reciente de la carpeta de registros (no contiene tu audio ni tus transcripciones).

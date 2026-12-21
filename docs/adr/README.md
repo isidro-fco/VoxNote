@@ -23,3 +23,4 @@ Cada ADR documenta contexto, decisión, alternativas y consecuencias. Cambiar un
 | [017](017-v1-completa-fase-6.md) | v1 completa: PDF con PDFBox, DOCX escrito a mano sin docx4j, búsqueda global FTS5 agrupada por clase, primer arranque en 4 pasos | Aceptada |
 | [018](018-instalador-windows-fase-7.md) | Instalador: jlink solo con módulos del JDK, librerías en la ruta de módulos, `voxnote.home`, MSVC estático, FFmpeg LGPL fijado; sin componente NPU en la v1.0 | Aceptada |
 | [019](019-linux-xdg-y-deb-fase-8.md) | Linux: rutas XDG, carpeta de datos movible al siguiente arranque, `.deb` con `.desktop` propio y FFmpeg del sistema; NPU fuera | Aceptada |
+| [020](020-enlaces-y-traduccion-v1-2.md) | v1.2: clases desde un enlace con yt-dlp incluido y actualizable; traducción al español con el LLM de estudio en lotes numerados | Aceptada |

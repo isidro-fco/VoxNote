@@ -25,7 +25,7 @@ Reglas para todos los agentes (sesión principal y subagentes de `.claude/agents
   - `controller` llama servicios; nada de SQL ni `ProcessBuilder`.
 - Interfaz: Bootstrap obligatorio (ROADMAP §10.8). Cada pantalla se arma con `BsContainer`/`BsRow`/`BsCol` y clases de BootstrapFX. Sin anchos fijos en columnas de contenido. **Prohibido el blanco puro**: usa los tokens de `css/tokens.css`.
 - Las fuentes SemiBold/ExtraBold se registran como familias propias: usa `-fx-font-family: "Plus Jakarta Sans ExtraBold"` (y su `> .text`), no `-fx-font-weight: 800`.
-- Nada de red en tiempo de ejecución, salvo en `ModelManager`.
+- Nada de red en tiempo de ejecución, salvo en `ModelManager` y en la descarga de un enlace que pega el usuario (`YtDlpDownloader`, ADR-020).
 - Prohibido subir pesos de modelos, audios privados o secretos.
 
 ## Comandos
@@ -44,9 +44,11 @@ Reglas para todos los agentes (sesión principal y subagentes de `.claude/agents
 | Descarga real de un modelo con pausa y reanudación (opcional, usa red) | `./gradlew :app:test --tests '*ModelDownloadIT' -Dvoxnote.it.download=true` |
 | Resumen y repaso con los motores reales (opcional, ~10 min en un i3) | `./gradlew :app:test --tests '*StudyAiRealIT' -Dvoxnote.it.media=/ruta/clase.mp4 [-Dvoxnote.it.context=6144]` → `app/build/reports/study.md` |
 | Grabación en vivo con el motor real, a ritmo de micrófono (opcional, tarda lo que el audio) | `./gradlew :app:test --tests '*LiveRealIT' -Dvoxnote.it.media=/ruta/clase.mp4 [-Dvoxnote.it.minutes=30]` → `app/build/reports/live.md` |
+| Descarga real de un enlace con yt-dlp (opcional, usa red) | `./gradlew :app:test --tests '*YtDlpRealIT' -Dvoxnote.it.link=<url> [-Dvoxnote.ytdlp=<bin>]` |
+| Enlace → transcripción → traducción con los motores reales (opcional, usa red) | `./gradlew :app:test --tests '*LinkTranslationRealIT' -Dvoxnote.it.translate=true -Dvoxnote.it.link=<url> [-Dvoxnote.ytdlp=<bin>] [-Dvoxnote.it.context=4096]` → `app/build/reports/translation.md` |
 | Micrófono real (opcional) | `./gradlew :app:test --tests '*MicCaptureIT' -Dvoxnote.it.mic=true` |
 | App empaquetada (carpeta ejecutable) | `./gradlew :app:jpackageImage` → `app/build/jpackage/image/VoxNote/` |
-| Instalador (MSI en Windows, DEB en Linux) | `./gradlew :app:jpackageInstaller -Pvoxnote.ffmpegDir=<carpeta>` (ver `packaging/README.md`) |
+| Instalador (MSI en Windows, DEB en Linux) | `./gradlew :app:jpackageInstaller -Pvoxnote.ytdlpDir=<carpeta> [-Pvoxnote.ffmpegDir=<carpeta>]` (ver `packaging/README.md`) |
 | WER con fixtures (opcional) | `python3 tools/fixtures/fetch.py && ./gradlew :app:test --tests '*FixturesWerIT' -Dvoxnote.it.fixtures=true` → `app/build/reports/wer.md` |
 
 Para transcribir, la app busca `voxnote-asr` en `engines/build/<preset>/asr/` y, para el resumen y repaso, `voxnote-llm` en `engines/build/<preset-llm>/llm/` (o ambos en `-Dvoxnote.engines=<carpeta>`). Los prompts del LLM viven en `app/src/main/resources/dev/voxnote/prompts/` con versión en el nombre (`summary.v1.txt`): si cambias uno, crea `v2` y sube `Prompts.VERSION`; la versión se guarda con cada resumen. Los esquemas de salida se copian de `contracts/llm/` al construir la app. Los modelos vienen del catálogo `app/src/main/resources/dev/voxnote/models/models.json` (contrato `contracts/models/catalog.schema.json`) y se instalan en `models/<kind>/<id>/<archivo>` dentro de la carpeta de datos (`~/.local/share/voxnote` en Linux, `%LOCALAPPDATA%\VoxNote` en Windows; en Linux la caché va en `~/.cache/voxnote` y los registros en `~/.local/state/voxnote`, ADR-019; la carpeta de datos se puede mover desde Configuración), desde Configuración (descarga con SHA-256 o "Instalar desde archivo"). Un archivo copiado a mano en su carpeta se verifica con su SHA-256 antes del primer uso. Para agregar un modelo al catálogo: URL fijada a una revisión, SHA-256, tamaño y licencia MIT o Apache-2.0 (ADR-009).

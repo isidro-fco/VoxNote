@@ -10,8 +10,8 @@ Aplicación de escritorio, de código abierto y **100 % local**, que transcribe 
 
 Desde [Releases](https://github.com/isidro-fco/VoxNote/releases):
 
-- **Windows 10/11 (64 bits):** `VoxNote-1.1.0.msi`. Trae todo lo necesario (Java, motores y FFmpeg).
-- **Ubuntu 24.04 y derivadas** (Zorin OS 18, Linux Mint 22, Pop!_OS 24.04): `voxnote_1.1.0_amd64.deb`. Se instala con `sudo apt install ./voxnote_1.1.0_amd64.deb`, que también instala FFmpeg.
+- **Windows 10/11 (64 bits):** `VoxNote-1.2.0.msi`. Trae todo lo necesario (Java, motores, FFmpeg y yt-dlp).
+- **Ubuntu 24.04 y derivadas** (Zorin OS 18, Linux Mint 22, Pop!_OS 24.04): `voxnote_1.2.0_amd64.deb`. Se instala con `sudo apt install ./voxnote_1.2.0_amd64.deb`, que también instala FFmpeg.
 
 Los modelos se descargan desde la app la primera vez.
 
@@ -19,13 +19,14 @@ Los modelos se descargan desde la app la primera vez.
 
 ## Qué hace
 
-- **Transcribe** archivos de audio o video, o la clase **en vivo** con el texto apareciendo unos 2 s después de cada frase.
+- **Transcribe** archivos de audio o video, un **enlace** de YouTube u otro sitio, o la clase **en vivo** con el texto apareciendo unos 2 s después de cada frase.
+- **Traduce al español** clases en otros idiomas con la misma IA local, con el original y la traducción lado a lado.
 - **Texto sincronizado:** clic en un párrafo y el audio salta a ese momento.
 - **Marcadores**, incluido «Viene en el examen», y **notas** ancladas a un minuto.
 - **Resumen** con puntos clave, términos y tareas, y **repaso** con tarjetas de preguntas, cada uno ligado a su minuto.
 - **Búsqueda** en todas las clases, sin importar tildes.
 - **Exporta** a PDF de apuntes, Word, TXT y subtítulos SRT.
-- Funciona **sin internet** después de descargar los modelos, con la tarjeta gráfica (Vulkan) o solo con el procesador.
+- Funciona **sin internet** después de descargar los modelos (solo los enlaces necesitan conexión), con la tarjeta gráfica (Vulkan) o solo con el procesador.
 
 | Clase transcrita | Resumen | Clase en vivo |
 |---|---|---|
@@ -33,7 +34,7 @@ Los modelos se descargan desde la app la primera vez.
 
 ## Estado
 
-**v1.1.0 para Windows y Ubuntu** (ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md)).
+**v1.2.0 para Windows y Ubuntu** (ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md)).
 
 | Fase | Qué trae | Estado |
 |---|---|---|
@@ -46,6 +47,7 @@ Los modelos se descargan desde la app la primera vez.
 | 6 | v1 completa: exportar, búsqueda, marcadores, primer arranque | Hecha |
 | 7 | Instalador MSI y lanzamiento v1.0 | Hecha; falta la prueba en Windows 11 limpio |
 | 8 | v1.1 para Ubuntu: `.deb`, rutas XDG y carpeta de datos movible | Hecha; falta instalar el `.deb` en el equipo real |
+| v1.2 | Clases desde un enlace (yt-dlp) y traducción al español con la IA local (ADR-020) | Hecha; falta medir la traducción en el Ultra 5 |
 
 ## Compilar
 
