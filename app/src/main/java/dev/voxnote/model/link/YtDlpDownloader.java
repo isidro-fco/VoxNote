@@ -40,6 +40,7 @@ public final class YtDlpDownloader implements LinkDownloader {
   private final Path appDir;
   private final Supplier<Path> toolsDir;
   private final Supplier<Path> ffmpeg;
+  private final Supplier<Optional<JsRuntime>> runtime;
 
   /**
    * @param appDir the install folder (may be null)
@@ -47,9 +48,24 @@ public final class YtDlpDownloader implements LinkDownloader {
    * @param ffmpeg the ffmpeg binary, for sites that need joining or converting
    */
   public YtDlpDownloader(Path appDir, Supplier<Path> toolsDir, Supplier<Path> ffmpeg) {
+    this(appDir, toolsDir, ffmpeg, () -> JsRuntime.find(appDir));
+  }
+
+  /** With a given JavaScript runtime lookup (tests). */
+  YtDlpDownloader(
+      Path appDir,
+      Supplier<Path> toolsDir,
+      Supplier<Path> ffmpeg,
+      Supplier<Optional<JsRuntime>> runtime) {
     this.appDir = appDir;
     this.toolsDir = toolsDir;
     this.ffmpeg = ffmpeg;
+    this.runtime = runtime;
+  }
+
+  @Override
+  public Optional<String> runtime() {
+    return runtime.get().map(JsRuntime::label);
   }
 
   static String exeName() {
@@ -111,8 +127,10 @@ public final class YtDlpDownloader implements LinkDownloader {
             "--no-mtime",
             "--no-part",
             "--restrict-filenames",
+            // Voice needs no surround: a 6-channel track triples the download for nothing. Unknown
+            // channel counts still pass, and any audio is better than failing.
             "-f",
-            "bestaudio/best",
+            "bestaudio[audio_channels<=?2]/bestaudio/best",
             "--print",
             "before_dl:" + TAG_TITLE + "%(title)s",
             "--print",
@@ -133,6 +151,15 @@ public final class YtDlpDownloader implements LinkDownloader {
       cmd.add("--ffmpeg-location");
       cmd.add(ff.toString());
     }
+    // YouTube's challenges need a JavaScript runtime; yt-dlp only looks for Deno on the PATH by
+    // itself, so the one found is named explicitly (and the defaults dropped).
+    runtime
+        .get()
+        .ifPresent(rt -> {
+          cmd.add("--no-js-runtimes");
+          cmd.add("--js-runtimes");
+          cmd.add(rt.argument());
+        });
     cmd.add("--");
     cmd.add(url);
     return cmd;
@@ -266,6 +293,11 @@ public final class YtDlpDownloader implements LinkDownloader {
             .reduce((a, b) -> b)
             .orElse(log.strip().lines().reduce((a, b) -> b).orElse(""));
     String lower = error.toLowerCase(Locale.ROOT);
+    if (log.toLowerCase(Locale.ROOT).contains("no supported javascript runtime")
+        && !lower.contains("unsupported url")) {
+      return "YouTube pide un componente (Deno) que VoxNote no encontró. Vuelve a instalar"
+          + " VoxNote, o instala Deno o Node 22 o más nuevo, y vuelve a intentarlo.";
+    }
     if (lower.contains("unsupported url")) {
       return "Ese enlace no es de un sitio compatible ni lleva directo a un audio o video.";
     }

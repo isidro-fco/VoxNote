@@ -38,6 +38,14 @@ public interface LinkDownloader {
   java.util.Optional<String> version();
 
   /**
+   * The JavaScript runtime the downloader uses for YouTube ("Deno 2.9.9"), or empty when there is
+   * none (ADR-020).
+   */
+  default java.util.Optional<String> runtime() {
+    return java.util.Optional.empty();
+  }
+
+  /**
    * Updates the downloader (sites change often). Returns the new version.
    *
    * @throws LinkException when it cannot be updated, with the reason

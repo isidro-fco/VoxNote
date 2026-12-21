@@ -26,7 +26,24 @@ class YtDlpDownloaderTest {
   }
 
   private YtDlpDownloader downloader() {
-    return new YtDlpDownloader(null, () -> dir.resolve("tools"), () -> null);
+    return new YtDlpDownloader(
+        null, () -> dir.resolve("tools"), () -> null, java.util.Optional::empty);
+  }
+
+  @Test
+  void theJavaScriptRuntimeIsNamedForYouTube() {
+    JsRuntime deno = new JsRuntime("deno", Path.of("/opt/voxnote/lib/yt-dlp/deno"), "2.9.9");
+    YtDlpDownloader d =
+        new YtDlpDownloader(
+            null, () -> dir.resolve("tools"), () -> null, () -> java.util.Optional.of(deno));
+    List<String> cmd = d.command(Path.of("yt-dlp"), "https://youtu.be/abc", dir.resolve("m"));
+    int at = cmd.indexOf("--js-runtimes");
+    assertThat(cmd.get(at - 1)).isEqualTo("--no-js-runtimes");
+    assertThat(cmd.get(at + 1)).isEqualTo("deno:/opt/voxnote/lib/yt-dlp/deno");
+    assertThat(at).isLessThan(cmd.indexOf("--"));
+    assertThat(d.runtime()).contains("Deno 2.9.9");
+    assertThat(downloader().command(Path.of("yt-dlp"), "https://youtu.be/abc", dir))
+        .doesNotContain("--js-runtimes");
   }
 
   @Test
@@ -35,7 +52,9 @@ class YtDlpDownloaderTest {
         downloader().command(Path.of("yt-dlp"), "https://youtu.be/abc", dir.resolve("media/1"));
     assertThat(cmd.subList(cmd.size() - 2, cmd.size()))
         .containsExactly("--", "https://youtu.be/abc");
-    assertThat(cmd).contains("--ignore-config", "--no-playlist", "bestaudio/best");
+    assertThat(cmd)
+        .contains(
+            "--ignore-config", "--no-playlist", "bestaudio[audio_channels<=?2]/bestaudio/best");
   }
 
   @Test
@@ -51,6 +70,13 @@ class YtDlpDownloaderTest {
         .startsWith("No hay conexión a internet");
     assertThat(YtDlpDownloader.explain("ERROR: unable to download video data: HTTP Error 403"))
         .contains("Actualiza el descargador");
+    // What a user without Deno saw (real log of v1.2.0).
+    assertThat(
+            YtDlpDownloader.explain(
+                "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is"
+                    + " enabled by default\nERROR: unable to download video data: HTTP Error 403:"
+                    + " Forbidden"))
+        .startsWith("YouTube pide un componente (Deno)");
     assertThat(YtDlpDownloader.explain("ERROR: [youtube] abc: Video unavailable"))
         .contains("no existe");
     assertThat(YtDlpDownloader.explain("ERROR: [generic] x: something odd happened"))

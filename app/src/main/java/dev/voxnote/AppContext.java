@@ -203,6 +203,14 @@ public final class AppContext implements AutoCloseable {
         new dev.voxnote.model.link.YtDlpDownloader(
             dev.voxnote.model.AppHome.dir(), () -> paths.root().resolve("tools"), ffmpeg::binary);
     LOG.info("yt-dlp: {}", ytdlp.locate().map(Path::toString).orElse("no encontrado"));
+    Thread.ofVirtual()
+        .name("voxnote-js-runtime")
+        .start(() ->
+            LOG.info(
+                "JavaScript para yt-dlp: {}",
+                dev.voxnote.model.link.JsRuntime.find(dev.voxnote.model.AppHome.dir())
+                    .map(r -> r.label() + " en " + r.path())
+                    .orElse("ninguno (YouTube puede rechazar descargas)")));
     links = new dev.voxnote.model.service.LinkImportService(lessons, queue, ytdlp, paths, events);
     transcription =
         new TranscriptionService(

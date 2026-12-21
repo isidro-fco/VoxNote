@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 /** What Configuración › Acerca de shows, and how much the data folder takes. */
 public final class AppInfo {
 
-  public static final String VERSION = "1.2.0";
+  public static final String VERSION = "1.2.1";
 
   /** Third-party parts shipped with the app: name, license (THIRD_PARTY_NOTICES.md). */
   public static final List<String[]> LICENSES =
@@ -19,6 +19,7 @@ public final class AppInfo {
           new String[] {"llama.cpp", "MIT"},
           new String[] {"FFmpeg", "LGPL-2.1+"},
           new String[] {"yt-dlp (enlaces)", "Unlicense; sus componentes, en THIRD_PARTY_LICENSES"},
+          new String[] {"Deno (JavaScript para YouTube)", "MIT"},
           new String[] {"Runtime de Java (OpenJDK) y OpenJFX", "GPL-2.0 con Classpath Exception"},
           new String[] {"Apache PDFBox", "Apache-2.0"},
           new String[] {"SQLite JDBC", "Apache-2.0"},

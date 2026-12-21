@@ -12,10 +12,12 @@ class LinkTextsTest {
 
   @Test
   void linkToolVersion() {
-    assertThat(SettingsController.linkToolText(false, true, "2026.12.12"))
-        .isEqualTo("Versión 2026.12.12");
-    assertThat(SettingsController.linkToolText(true, false, "")).isEqualTo("Revisando…");
-    assertThat(SettingsController.linkToolText(false, false, "")).startsWith("No se encontró");
+    assertThat(SettingsController.linkToolText(false, true, "2026.12.12", "Deno 2.9.9"))
+        .isEqualTo("Versión 2026.12.12 · Deno 2.9.9");
+    assertThat(SettingsController.linkToolText(false, true, "2026.12.12", ""))
+        .isEqualTo("Versión 2026.12.12 · Falta Deno: los videos de YouTube pueden fallar");
+    assertThat(SettingsController.linkToolText(true, false, "", "")).isEqualTo("Revisando…");
+    assertThat(SettingsController.linkToolText(false, false, "", "")).startsWith("No se encontró");
   }
 
   @Test

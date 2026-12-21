@@ -10,6 +10,7 @@ public final class LinkToolState {
 
   private final FxDispatcher fx;
   private final StringProperty version = new SimpleStringProperty("");
+  private final StringProperty runtime = new SimpleStringProperty("");
   private final BooleanProperty installed = new SimpleBooleanProperty(false);
   private final BooleanProperty busy = new SimpleBooleanProperty(false);
 
@@ -23,6 +24,15 @@ public final class LinkToolState {
       version.set(v == null ? "" : v);
       installed.set(v != null && !v.isBlank());
     });
+  }
+
+  /** Written by the service: the JavaScript runtime for YouTube, or empty when there is none. */
+  public void setRuntime(String r) {
+    fx.execute(() -> runtime.set(r == null ? "" : r));
+  }
+
+  public StringProperty runtimeProperty() {
+    return runtime;
   }
 
   public void setBusy(boolean b) {

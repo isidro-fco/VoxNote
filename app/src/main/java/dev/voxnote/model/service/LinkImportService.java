@@ -108,6 +108,7 @@ public final class LinkImportService implements JobRunner {
         .start(() -> {
           try {
             state.setVersion(downloader.version().orElse(""));
+            state.setRuntime(downloader.runtime().orElse(""));
           } finally {
             state.setBusy(false);
           }

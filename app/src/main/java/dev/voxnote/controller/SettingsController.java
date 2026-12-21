@@ -124,9 +124,13 @@ public final class SettingsController {
   }
 
   /** Label of the link downloader's version. Package-private for tests. */
-  static String linkToolText(boolean busy, boolean installed, String version) {
+  static String linkToolText(boolean busy, boolean installed, String version, String runtime) {
     if (installed) {
-      return "Versión " + version;
+      return "Versión "
+          + version
+          + (runtime == null || runtime.isBlank()
+              ? " · Falta Deno: los videos de YouTube pueden fallar"
+              : " · " + runtime);
     }
     return busy ? "Revisando…" : "No se encontró. Vuelve a instalar VoxNote para importar enlaces.";
   }
@@ -145,10 +149,12 @@ public final class SettingsController {
                     linkToolText(
                         linkTool.busyProperty().get(),
                         linkTool.installedProperty().get(),
-                        linkTool.versionProperty().get()),
+                        linkTool.versionProperty().get(),
+                        linkTool.runtimeProperty().get()),
                 linkTool.busyProperty(),
                 linkTool.installedProperty(),
-                linkTool.versionProperty()));
+                linkTool.versionProperty(),
+                linkTool.runtimeProperty()));
     linkToolUpdate.disableProperty().bind(linkTool.busyProperty());
     linkToolUpdate
         .textProperty()
