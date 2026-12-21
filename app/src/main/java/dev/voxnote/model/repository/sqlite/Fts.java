@@ -1,9 +1,8 @@
 package dev.voxnote.model.repository.sqlite;
 
-import java.text.Normalizer;
+import dev.voxnote.model.domain.TextMatch;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** Builds safe FTS5 MATCH expressions from what the user typed. */
 final class Fts {
@@ -16,18 +15,9 @@ final class Fts {
    * appear while typing. Returns "" when nothing searchable is left.
    */
   static String matchExpression(String query) {
-    if (query == null) {
-      return "";
-    }
-    String plain =
-        Normalizer.normalize(query, Normalizer.Form.NFD)
-            .replaceAll("\\p{M}+", "")
-            .toLowerCase(Locale.ROOT);
     List<String> words = new ArrayList<>();
-    for (String w : plain.split("[^\\p{L}\\p{N}]+")) {
-      if (!w.isEmpty()) {
-        words.add('"' + w + '"');
-      }
+    for (String w : TextMatch.terms(query)) {
+      words.add('"' + w + '"');
     }
     if (words.isEmpty()) {
       return "";

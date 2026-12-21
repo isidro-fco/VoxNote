@@ -101,7 +101,20 @@ class ScreenshotsTest {
             LessonScreenTest.Open o = new LessonScreenTest.Open(ctx, scene, ctx.lessonState());
             o.layout();
             ((javafx.scene.control.ToggleButton) o.find("#viewBoth")).fire();
-            return snap(o, "translated-" + width + ".png");
+            Path both = snap(o, "translated-" + width + ".png");
+            // Search in Original for words only the translation has: they show under it. A new
+            // scene, because Monocle does not repaint the one already shot.
+            AppContext ctx2 = DemoData.filled();
+            long id2 = DemoData.englishLesson(ctx2);
+            javafx.scene.Scene scene2 = VoxNoteApp.createMainScene(ctx2, width, 800);
+            ctx2.navigator().openLesson(id2);
+            LessonScreenTest.Open s = new LessonScreenTest.Open(ctx2, scene2, ctx2.lessonState());
+            s.layout();
+            ((javafx.scene.control.ToggleButton) s.find("#viewOriginal")).fire();
+            ((javafx.scene.control.TextField) s.find("#searchField")).setText("usamos");
+            ctx2.lessonState().setSearch("usamos", ctx2.segments().searchInLesson(id2, "usamos"));
+            snap(s, "translated-search-" + width + ".png");
+            return both;
           } catch (IOException e) {
             throw new UncheckedIOException(e);
           }

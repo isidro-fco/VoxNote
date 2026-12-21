@@ -243,24 +243,30 @@
 .transcript-cell:active .timestamp { -fx-text-fill: -vx-cinnamon-dark; }
 .transcript-cell:marked .mark-button .icon > .icon-shape { -fx-fill: -vx-tabby; }
 .transcript-cell:exam .mark-button .icon > .icon-shape { -fx-fill: -vx-exam-fg; }
-.transcript-text {
-  -fx-font-size: 15px;
-  -fx-text-fill: -vx-ink-2;
-  -fx-line-spacing: 6px;
-}
-.transcript-cell:active .transcript-text { -fx-text-fill: -vx-ink; }
+/* Paragraph text (HighlightText): .hl parts, and .hl-mark for the words of the lesson's search. */
+.transcript-text { -fx-line-spacing: 6px; }
+.transcript-text > .hl { -fx-font-size: 15px; -fx-fill: -vx-ink-2; }
+.transcript-cell:active .transcript-text > .hl { -fx-fill: -vx-ink; }
 .transcript-cell:edited .timestamp { -fx-underline: true; }
 .transcript-editor { -fx-font-size: 15px; }
-/* Translation (ADR-020): under the original in "Ambos", muted while missing in "Español". */
+/* Translation (ADR-020): under the original in "Ambos", muted while missing in "Español". The
+   same box shows the other version when only it has the searched words. */
 .transcript-translation {
-  -fx-font-size: 14px;
-  -fx-text-fill: -vx-cinnamon;
   -fx-line-spacing: 4px;
   -fx-border-color: transparent transparent transparent -vx-sand;
   -fx-border-width: 0 0 0 3px;
   -fx-padding: 0 0 0 10px;
 }
-.transcript-cell:untranslated .transcript-text { -fx-text-fill: -vx-muted; }
+.transcript-translation > .hl { -fx-font-size: 14px; -fx-fill: -vx-cinnamon; }
+.transcript-cell:untranslated .transcript-text > .hl { -fx-fill: -vx-muted; }
+.transcript-text > .hl-mark,
+.transcript-translation > .hl-mark {
+  -fx-fill: -vx-cinnamon-dark;
+  -fx-font-family: "Plus Jakarta Sans ExtraBold";
+  -fx-underline: true;
+}
+.transcript-text > .hl-mark { -fx-font-size: 15px; }
+.transcript-translation > .hl-mark { -fx-font-size: 14px; }
 
 /* Notes and bookmarks */
 .study-list {

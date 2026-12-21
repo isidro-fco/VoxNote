@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.voxnote.controller.Navigator;
 import dev.voxnote.model.state.TranslationState;
 import dev.voxnote.testing.Fx;
+import dev.voxnote.view.control.HighlightText;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -49,7 +50,7 @@ class TranslationScreenTest {
     return o.find("#transcript").lookupAll("." + styleClass).stream()
         .filter(Node::isVisible)
         .filter(n -> n.getParent() != null && n.getParent().isVisible())
-        .map(n -> ((Label) n).getText())
+        .map(n -> ((HighlightText) n).getText())
         .filter(t -> !t.isBlank())
         .toList();
   }
@@ -95,6 +96,82 @@ class TranslationScreenTest {
       // Clicking the selected view again keeps one chosen.
       ((ToggleButton) o.find("#viewOriginal")).fire();
       assertThat(((ToggleButton) o.find("#viewOriginal")).isSelected()).isTrue();
+    });
+  }
+
+  /** Text and highlighted words of the visible parts with this style class, e.g. "A [b] c". */
+  private static List<String> marked(LessonScreenTest.Open o, String styleClass) {
+    return o.find("#transcript").lookupAll("." + styleClass).stream()
+        .filter(Node::isVisible)
+        .filter(n -> n.getParent() != null && n.getParent().isVisible())
+        .map(HighlightText.class::cast)
+        .filter(h -> h.markCount() > 0)
+        .map(h ->
+            h.getChildren().stream()
+                .map(t -> {
+                  String part = ((javafx.scene.text.Text) t).getText();
+                  return t.getStyleClass().contains("hl-mark") ? "[" + part + "]" : part;
+                })
+                .collect(java.util.stream.Collectors.joining()))
+        .toList();
+  }
+
+  private static void search(LessonScreenTest.Open o, String query) {
+    long id = o.ctx().translationState().lessonIdProperty().get();
+    // What LessonService.search does when the user types in the lesson's search field.
+    o.ctx().lessonState().setSearch(query, o.ctx().segments().searchInLesson(id, query));
+    o.layout();
+  }
+
+  @Test
+  void theSearchedWordIsHighlightedInEveryView() throws Exception {
+    Fx.run(() -> {
+      LessonScreenTest.Open o = openEnglish(1300);
+      ((ToggleButton) o.find("#viewOriginal")).fire();
+
+      // Original: the word is in the English text.
+      search(o, "homework");
+      assertThat(marked(o, "transcript-text"))
+          .containsExactly("For [homework], write five sentences about your own experiences.");
+      assertThat(cellTexts(o, "transcript-translation")).isEmpty();
+
+      // Original, but the word is only in the translation: it shows under the paragraph.
+      search(o, "Ciudad de Mexico");
+      assertThat(cellTexts(o, "transcript-text"))
+          .containsExactly("We use it for experiences: I have visited Mexico City three times.");
+      assertThat(marked(o, "transcript-text"))
+          .containsExactly("We use it for experiences: I have visited [Mexico] City three times.");
+      assertThat(marked(o, "transcript-translation"))
+          .containsExactly(
+              "Lo usamos para experiencias: he visitado la [Ciudad] [de] [México] tres veces.");
+
+      search(o, "usamos");
+      assertThat(marked(o, "transcript-translation")).hasSize(3);
+      assertThat(marked(o, "transcript-text")).isEmpty();
+
+      // Español, with the word only in the English original: the original shows under it.
+      ((ToggleButton) o.find("#viewSpanish")).fire();
+      o.layout();
+      search(o, "visited");
+      assertThat(cellTexts(o, "transcript-text"))
+          .containsExactly(
+              "Lo usamos para experiencias: he visitado la Ciudad de México tres veces.");
+      assertThat(marked(o, "transcript-translation"))
+          .containsExactly("We use it for experiences: I have [visited] Mexico City three times.");
+
+      // Ambos: both versions, each with its own highlighted words.
+      ((ToggleButton) o.find("#viewBoth")).fire();
+      o.layout();
+      search(o, "experiencias");
+      assertThat(marked(o, "transcript-translation"))
+          .containsExactly(
+              "Lo usamos para [experiencias]: he visitado la Ciudad de México tres veces.");
+
+      // No search, no highlight and no extra line in Original.
+      ((ToggleButton) o.find("#viewOriginal")).fire();
+      search(o, "");
+      assertThat(marked(o, "transcript-text")).isEmpty();
+      assertThat(cellTexts(o, "transcript-translation")).isEmpty();
     });
   }
 

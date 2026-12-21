@@ -250,6 +250,7 @@ public final class LessonController {
 
   private void bindTranslation() {
     Bindings.bindContent(transcript.getTranslations(), translation.texts());
+    transcript.queryProperty().bind(state.queryProperty());
     transcript.viewProperty().bind(translation.viewProperty());
     javafx.beans.binding.BooleanBinding shown =
         translation.statusProperty().isNotEqualTo(TranslationState.Status.NOT_NEEDED);

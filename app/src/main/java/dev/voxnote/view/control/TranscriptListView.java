@@ -11,6 +11,8 @@ import javafx.beans.property.LongProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleLongProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.MapChangeListener;
@@ -30,6 +32,7 @@ public final class TranscriptListView extends ListView<Segment> {
   private final ObservableMap<Long, String> translations = FXCollections.observableHashMap();
   private final ObjectProperty<TranslationState.View> view =
       new SimpleObjectProperty<>(this, "view", TranslationState.View.ORIGINAL);
+  private final StringProperty query = new SimpleStringProperty(this, "query", "");
   private Consumer<Segment> onSeek = s -> {};
   private Consumer<Segment> onToggleBookmark = s -> {};
   private BiPredicate<Segment, String> onEdit = (s, t) -> false;
@@ -40,6 +43,7 @@ public final class TranscriptListView extends ListView<Segment> {
     bookmarks.addListener((ListChangeListener<Bookmark>) c -> refresh());
     translations.addListener((MapChangeListener<Long, String>) c -> refresh());
     view.addListener(o -> refresh());
+    query.addListener(o -> refresh());
     setAccessibleText("Transcripción");
   }
 
@@ -55,6 +59,11 @@ public final class TranscriptListView extends ListView<Segment> {
   /** Translated text by segment id (ADR-020); bind with {@code Bindings.bindContent}. */
   public ObservableMap<Long, String> getTranslations() {
     return translations;
+  }
+
+  /** The search of the lesson: its words are highlighted in the paragraphs. */
+  public StringProperty queryProperty() {
+    return query;
   }
 
   /** Original, Español or Ambos. */
