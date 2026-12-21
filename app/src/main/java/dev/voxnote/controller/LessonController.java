@@ -130,6 +130,15 @@ public final class LessonController {
   @FXML private Label summaryStatusTitle;
   @FXML private Label summaryStatusText;
   @FXML private ProgressBar summaryProgress;
+  @FXML private Label summaryActivity;
+  @FXML private Label summaryPreview;
+
+  /** Ticks every second while a summary is generated: the elapsed time keeps moving. */
+  private final javafx.animation.Timeline summaryClock =
+      new javafx.animation.Timeline(
+          new javafx.animation.KeyFrame(
+              javafx.util.Duration.seconds(1), e -> renderSummaryActivity()));
+
   @FXML private Button summaryAction;
   @FXML private Button summaryCancel;
   @FXML private ScrollPane summaryScroll;
@@ -243,6 +252,7 @@ public final class LessonController {
   /** Stores the position and releases the audio (another screen is shown). */
   void leave() {
     searchDelay.stop();
+    summaryClock.stop();
     lessons.close();
   }
 
@@ -426,7 +436,52 @@ public final class LessonController {
     study.statusProperty().addListener((obs, old, now) -> renderSummaryStatus());
     study.messageProperty().addListener((obs, old, now) -> renderSummaryStatus());
     study.stepProperty().addListener((obs, old, now) -> renderSummaryStatus());
+    study.activityProperty().addListener((obs, old, now) -> renderSummaryActivity());
+    study.previewProperty().addListener((obs, old, now) -> renderSummaryActivity());
+    summaryClock.setCycleCount(javafx.animation.Animation.INDEFINITE);
     renderSummaryStatus();
+  }
+
+  /** Seconds without news from the model before saying it is still working. */
+  static final int QUIET_SECONDS = 20;
+
+  /**
+   * "Escribiendo · 120 palabras · 38 por minuto · 2:15", plus a reassurance when the model has been
+   * quiet for a while (reading a long block on a CPU can take minutes).
+   */
+  static String activityText(String activity, long startedAt, long lastActivityAt, long now) {
+    StringBuilder sb = new StringBuilder(activity == null ? "" : activity);
+    if (startedAt > 0) {
+      long s = Math.max(0, (now - startedAt) / 1000);
+      if (!sb.isEmpty()) {
+        sb.append(" · ");
+      }
+      sb.append(String.format("%d:%02d", s / 60, s % 60));
+    }
+    long quiet = lastActivityAt > 0 ? (now - lastActivityAt) / 1000 : 0;
+    if (quiet >= QUIET_SECONDS) {
+      sb.append("\nSigue trabajando (último avance hace ")
+          .append(quiet)
+          .append(" s): sin tarjeta gráfica, algunos pasos tardan más.");
+    }
+    return sb.toString();
+  }
+
+  private void renderSummaryActivity() {
+    boolean running = study.statusProperty().get() == StudyState.Status.GENERATING;
+    String text =
+        running
+            ? activityText(
+                study.activityProperty().get(),
+                study.startedAtProperty().get(),
+                study.lastActivityAtProperty().get(),
+                System.currentTimeMillis())
+            : "";
+    summaryActivity.setText(text);
+    setShown(summaryActivity, !text.isEmpty());
+    String words = running ? study.previewProperty().get() : "";
+    summaryPreview.setText(words.isEmpty() ? "" : "«" + words + "»");
+    setShown(summaryPreview, !words.isEmpty());
   }
 
   private void renderSummaryStatus() {
@@ -437,6 +492,12 @@ public final class LessonController {
     boolean busy = s == StudyState.Status.QUEUED || s == StudyState.Status.GENERATING;
     setShown(summaryProgress, busy);
     setShown(summaryCancel, busy);
+    if (s == StudyState.Status.GENERATING) {
+      summaryClock.play();
+    } else {
+      summaryClock.stop();
+    }
+    renderSummaryActivity();
     setShown(summaryAction, !busy);
     if (s == StudyState.Status.QUEUED) {
       summaryProgress.progressProperty().unbind();

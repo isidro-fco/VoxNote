@@ -73,6 +73,27 @@ class ScreenshotsTest {
     assertThat(file).exists();
   }
 
+  /** Resumen tab while the model writes: activity, elapsed time and last words. */
+  @ParameterizedTest
+  @ValueSource(ints = {560, 1300})
+  void summaryGenerating(int width) throws Exception {
+    Path file =
+        Fx.call(() -> {
+          LessonScreenTest.Open o = LessonScreenTest.open(width);
+          long id = DemoData.readyLesson(o.ctx());
+          String tab = width < 768 ? "#mobileSummary" : "#tabSummary";
+          ((javafx.scene.control.ToggleButton) o.find(tab)).fire();
+          var study = o.ctx().studyState();
+          study.onStudyProgress(id, 0.62, "Escribiendo el resumen…");
+          study.onStudyActivity(
+              id,
+              "Escribiendo · 214 palabras · 41 por minuto",
+              "…la segunda forma normal quita las dependencias parciales · Viene en el examen");
+          return snap(o, "summary-generating-" + width + ".png");
+        });
+    assertThat(file).exists();
+  }
+
   /** Repaso tab with an answer shown (Fase 4). */
   @ParameterizedTest
   @ValueSource(ints = {560, 900, 1300, 1600})

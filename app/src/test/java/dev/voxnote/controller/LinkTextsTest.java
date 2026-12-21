@@ -21,6 +21,20 @@ class LinkTextsTest {
   }
 
   @Test
+  void summaryActivityShowsTheElapsedTimeAndReassuresWhenQuiet() {
+    long start = 1_000_000;
+    assertThat(
+            LessonController.activityText(
+                "Leyendo el texto · 40 %", start, start + 5_000, start + 75_000))
+        .startsWith("Leyendo el texto · 40 % · 1:15\nSigue trabajando (último avance hace 70 s)");
+    assertThat(
+            LessonController.activityText(
+                "Escribiendo · 12 palabras", start, start + 9_000, start + 10_000))
+        .isEqualTo("Escribiendo · 12 palabras · 0:10");
+    assertThat(LessonController.activityText("", 0, 0, start)).isEmpty();
+  }
+
+  @Test
   void translationBarTexts() {
     TranslationState t = new TranslationState(FxDispatcher.direct());
     t.open(1, TranslationState.Status.NONE, "inglés", Map.of(), 4);

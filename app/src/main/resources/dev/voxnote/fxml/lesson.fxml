@@ -180,6 +180,8 @@
                 <Label fx:id="summaryStatusTitle" styleClass="card-title" wrapText="true"/>
                 <Label fx:id="summaryStatusText" styleClass="card-text" wrapText="true"/>
                 <ProgressBar fx:id="summaryProgress" styleClass="study-progress" maxWidth="Infinity"/>
+                <Label fx:id="summaryActivity" styleClass="study-activity" wrapText="true"/>
+                <Label fx:id="summaryPreview" styleClass="study-preview" wrapText="true"/>
                 <HBox styleClass="note-actions">
                   <Button fx:id="summaryAction" styleClass="btn, btn-primary, btn-sm"
                           onAction="#onSummaryAction"/>

@@ -160,8 +160,20 @@ class StudyScreenTest {
       study.onStudyProgress(id + 999, 0.9, "otra clase"); // ignored
       assertThat(text(o, "#summaryStatusText")).isEqualTo("Leyendo la clase (2 de 4)…");
 
+      // It shows it is working: what the model does, the elapsed time and its last words.
+      study.onStudyActivity(
+          id, "Escribiendo · 120 palabras · 38 por minuto", "…la forma normal quita dependencias");
+      assertThat(shown(o, "#summaryActivity")).isTrue();
+      assertThat(text(o, "#summaryActivity"))
+          .matches("Escribiendo · 120 palabras · 38 por minuto · 0:0\\d");
+      assertThat(text(o, "#summaryPreview")).isEqualTo("«…la forma normal quita dependencias»");
+      study.onStudyActivity(id + 999, "otra", "otra"); // ignored
+      assertThat(text(o, "#summaryPreview")).isEqualTo("«…la forma normal quita dependencias»");
+
       study.onStudyFailed(id, "No se pudo generar el resumen.");
       assertThat(text(o, "#summaryStatusTitle")).isEqualTo("No se pudo actualizar el resumen");
+      assertThat(shown(o, "#summaryActivity")).isFalse();
+      assertThat(shown(o, "#summaryPreview")).isFalse();
       assertThat(((Button) o.find("#summaryAction")).getText()).isEqualTo("Reintentar");
       assertThat(shown(o, "#summaryAction")).isTrue();
     });

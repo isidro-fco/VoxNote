@@ -19,6 +19,7 @@ import dev.voxnote.model.jobs.JobRunner;
 import dev.voxnote.model.repository.LessonRepository;
 import dev.voxnote.model.repository.SegmentRepository;
 import dev.voxnote.model.repository.StudyRepository;
+import dev.voxnote.model.study.GenerationMeter;
 import dev.voxnote.model.study.LlmSchemas;
 import dev.voxnote.model.study.Prompts;
 import dev.voxnote.model.study.StudyParser;
@@ -160,6 +161,7 @@ public final class StudyAiService implements JobRunner {
       List<String> blocks = TranscriptBlocks.split(transcript);
       int steps = blocks.size() + 2;
       progress(lessonId, context, 0, steps, "Preparando el modelo de resumen…");
+      events.onStudyActivity(lessonId, "Cargando el modelo de IA en memoria", "");
 
       releaseSpeechModel.run();
       llm.load(s.model(), s.devices(), s.threads(), s.contextTokens());
@@ -180,6 +182,11 @@ public final class StudyAiService implements JobRunner {
         Summary part =
             ask(
                 context,
+                new Step(
+                    lessonId,
+                    i,
+                    steps,
+                    "Leyendo la clase (" + (i + 1) + " de " + blocks.size() + ")…"),
                 prompt,
                 LlmSchemas.extract(),
                 EXTRACT_TOKENS,
@@ -194,6 +201,7 @@ public final class StudyAiService implements JobRunner {
       Summary summary =
           ask(
               context,
+              new Step(lessonId, blocks.size(), steps, "Escribiendo el resumen…"),
               summaryPrompt,
               LlmSchemas.summary(),
               SUMMARY_TOKENS,
@@ -207,6 +215,7 @@ public final class StudyAiService implements JobRunner {
       List<QuizItem> quiz =
           ask(
               context,
+              new Step(lessonId, blocks.size() + 1, steps, "Preparando las preguntas de repaso…"),
               quizPrompt,
               LlmSchemas.quiz(),
               QUIZ_TOKENS,
@@ -238,6 +247,7 @@ public final class StudyAiService implements JobRunner {
    */
   private <T> T ask(
       JobContext context,
+      Step step,
       String prompt,
       JsonNode schema,
       int maxTokens,
@@ -245,7 +255,35 @@ public final class StudyAiService implements JobRunner {
     RuntimeException first = null;
     for (double temperature : new double[] {TEMPERATURE, 0}) {
       check(context);
-      LlmClient.Pending pending = llm.generate(prompt, schema, maxTokens, temperature);
+      GenerationMeter meter = new GenerationMeter(maxTokens / 2, System::currentTimeMillis);
+      long[] lastShown = {0};
+      LlmClient.Pending pending =
+          llm.generate(
+              prompt,
+              schema,
+              maxTokens,
+              temperature,
+              e -> {
+                if ("progress".equals(e.event())) {
+                  meter.onRead(e.doubleValue("ratio"));
+                } else if ("token".equals(e.event())) {
+                  meter.onToken(e.text("text"));
+                } else {
+                  return;
+                }
+                // A few updates a second are enough to see it move.
+                long now = System.currentTimeMillis();
+                if (now - lastShown[0] >= ACTIVITY_EVERY_MS) {
+                  lastShown[0] = now;
+                  progress(
+                      step.lessonId(),
+                      context,
+                      step.done() + meter.fraction(),
+                      step.steps(),
+                      step.name());
+                  events.onStudyActivity(step.lessonId(), meter.activity(), meter.preview());
+                }
+              });
       context.onCancel(pending::cancel);
       try {
         LlmClient.Generation g = await(pending);
@@ -289,8 +327,14 @@ public final class StudyAiService implements JobRunner {
     }
   }
 
-  private void progress(long lessonId, JobContext context, int done, int steps, String step) {
-    double ratio = (double) done / steps;
+  /** One generation of the summary job, for its progress: step {@code done} of {@code steps}. */
+  private record Step(long lessonId, int done, int steps, String name) {}
+
+  /** Minimum time between two progress updates from the engine's events. */
+  private static final long ACTIVITY_EVERY_MS = 250;
+
+  private void progress(long lessonId, JobContext context, double done, int steps, String step) {
+    double ratio = done / steps;
     context.progress(ratio);
     events.onStudyProgress(lessonId, ratio, step);
   }

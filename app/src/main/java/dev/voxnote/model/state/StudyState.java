@@ -42,6 +42,12 @@ public final class StudyState implements StudyEvents {
   private final ObjectProperty<Status> status = new SimpleObjectProperty<>(Status.NONE);
   private final DoubleProperty progress = new SimpleDoubleProperty(0);
   private final StringProperty step = new SimpleStringProperty("");
+  // Live activity of the generation (ADR-015): what it does, its last words, and when it started
+  // and last moved (epoch ms, 0 = not running), so the screen can show it is not stuck.
+  private final StringProperty activity = new SimpleStringProperty("");
+  private final StringProperty preview = new SimpleStringProperty("");
+  private final LongProperty startedAt = new SimpleLongProperty(0);
+  private final LongProperty lastActivityAt = new SimpleLongProperty(0);
   private final StringProperty message = new SimpleStringProperty("");
   private final ObjectProperty<Summary> summary = new SimpleObjectProperty<>();
   private final ObservableList<QuizItem> quiz = FXCollections.observableArrayList();
@@ -69,6 +75,7 @@ public final class StudyState implements StudyEvents {
       status.set(s);
       progress.set(0);
       step.set("");
+      clearActivity();
       message.set("");
       summary.set(sum);
       quiz.setAll(copy);
@@ -103,19 +110,47 @@ public final class StudyState implements StudyEvents {
         status.set(Status.QUEUED);
         progress.set(0);
         message.set("");
+        clearActivity();
       }
     });
   }
 
   @Override
   public void onStudyProgress(long id, double ratio, String text) {
+    long now = System.currentTimeMillis();
     fx.execute(() -> {
       if (id == lessonId.get()) {
+        if (status.get() != Status.GENERATING || startedAt.get() == 0) {
+          startedAt.set(now);
+        }
         status.set(Status.GENERATING);
         progress.set(ratio);
         step.set(text);
+        lastActivityAt.set(now);
       }
     });
+  }
+
+  @Override
+  public void onStudyActivity(long id, String what, String words) {
+    long now = System.currentTimeMillis();
+    fx.execute(() -> {
+      if (id == lessonId.get()) {
+        if (startedAt.get() == 0) {
+          startedAt.set(now);
+        }
+        activity.set(what == null ? "" : what);
+        preview.set(words == null ? "" : words);
+        lastActivityAt.set(now);
+      }
+    });
+  }
+
+  private void clearActivity() {
+    activity.set("");
+    preview.set("");
+    startedAt.set(0);
+    lastActivityAt.set(0);
   }
 
   @Override
@@ -127,6 +162,7 @@ public final class StudyState implements StudyEvents {
         quiz.setAll(copy);
         status.set(Status.READY);
         progress.set(1);
+        clearActivity();
         resetReview();
       }
     });
@@ -138,6 +174,7 @@ public final class StudyState implements StudyEvents {
       if (id == lessonId.get()) {
         status.set(summary.get() != null ? Status.READY : Status.FAILED);
         message.set(text == null ? "" : text);
+        clearActivity();
       }
     });
   }
@@ -210,6 +247,26 @@ public final class StudyState implements StudyEvents {
 
   public StringProperty stepProperty() {
     return step;
+  }
+
+  /** "Escribiendo · 120 palabras · 38 por minuto"; empty when nothing runs. */
+  public StringProperty activityProperty() {
+    return activity;
+  }
+
+  /** The last words the model wrote. */
+  public StringProperty previewProperty() {
+    return preview;
+  }
+
+  /** When the running generation started (epoch ms), 0 when none. */
+  public LongProperty startedAtProperty() {
+    return startedAt;
+  }
+
+  /** When the model last showed progress (epoch ms), 0 when none. */
+  public LongProperty lastActivityAtProperty() {
+    return lastActivityAt;
   }
 
   public StringProperty messageProperty() {

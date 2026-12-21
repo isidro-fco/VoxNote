@@ -13,6 +13,12 @@ public interface StudyEvents {
   /** Progress of the summary and review generation, in [0, 1], with the current step. */
   default void onStudyProgress(long lessonId, double ratio, String step) {}
 
+  /**
+   * What the model is doing right now ("Escribiendo · 120 palabras · 38 por minuto") and the last
+   * words it wrote, so the user sees it is working.
+   */
+  default void onStudyActivity(long lessonId, String activity, String preview) {}
+
   /** The summary and review cards are stored. */
   default void onStudyReady(long lessonId, Summary summary, List<QuizItem> quiz) {}
 

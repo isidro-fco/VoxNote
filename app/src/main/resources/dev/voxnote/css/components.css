@@ -276,3 +276,13 @@
 /* Menu buttons styled as Bootstrap buttons keep the button height */
 .menu-button.btn { -fx-padding: 4px 8px; }
 .menu-button.btn-sm { -fx-padding: 1px 4px; }
+
+/* Live activity of the summary (it is working, not stuck). */
+.study-activity { -fx-font-size: 12px; -fx-text-fill: -vx-ink-2; }
+.study-preview {
+  -fx-font-size: 13px;
+  -fx-text-fill: -vx-cinnamon;
+  -fx-border-color: transparent transparent transparent -vx-sand;
+  -fx-border-width: 0 0 0 3px;
+  -fx-padding: 2px 0 2px 10px;
+}

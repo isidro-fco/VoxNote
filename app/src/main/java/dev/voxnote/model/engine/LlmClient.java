@@ -110,8 +110,20 @@ public final class LlmClient implements AutoCloseable {
   }
 
   /** Starts a generation with the loaded model. */
+  public Pending generate(String prompt, JsonNode jsonSchema, int maxTokens, double temperature) {
+    return generate(prompt, jsonSchema, maxTokens, temperature, e -> {});
+  }
+
+  /**
+   * Starts a generation; {@code onEvent} gets its streaming events on the reader thread: "progress"
+   * (share of the prompt read) and "token" (a piece of the answer).
+   */
   public synchronized Pending generate(
-      String prompt, JsonNode jsonSchema, int maxTokens, double temperature) {
+      String prompt,
+      JsonNode jsonSchema,
+      int maxTokens,
+      double temperature,
+      java.util.function.Consumer<EngineEvent> onEvent) {
     if (loaded == null || loadedOn != supervisor.client()) {
       throw new EngineException(
           EngineException.Code.MODEL_NOT_FOUND, "Primero carga un modelo", false);
@@ -126,7 +138,7 @@ public final class LlmClient implements AutoCloseable {
     cmd.put("temperature", temperature);
     CompletableFuture<Generation> result =
         client
-            .send(cmd)
+            .send(cmd, onEvent)
             .thenApply(e -> {
               if ("canceled".equals(e.event())) {
                 throw new EngineException(EngineException.Code.CANCELED, "Cancelado", false);
