@@ -30,3 +30,10 @@
 ## Lo que nunca se sube
 
 Pesos de modelos, audios privados, datos personales o secretos. Los audios de prueba con licencia libre van en `tools/fixtures/`.
+
+## Abrir el proyecto en IntelliJ IDEA
+
+1. **File → Open** y elige la carpeta del repositorio (la que tiene `settings.gradle.kts`), no la carpeta de arriba. IntelliJ la importa como proyecto Gradle.
+2. **Settings → Build, Execution, Deployment → Build Tools → Gradle:** «Gradle JVM» puede ser 21 o más nuevo. El código se compila con Java 25, que Gradle descarga solo (toolchain).
+3. **File → Project Structure → SDK:** elige un JDK 25. Si no aparece, agrega el que Gradle ya bajó en `~/.gradle/jdks/` o usa «Download JDK» (Temurin 25).
+4. Arriba, en la lista de configuraciones, elige **VoxNote** y pulsa ▶. Corre `./gradlew :app:run`: la app es un módulo de Java con JavaFX y flags propios, y ejecutar `VoxNoteApp.main` directo suele fallar con «JavaFX runtime components are missing». **VoxNote (pruebas)** corre `:app:check`.
