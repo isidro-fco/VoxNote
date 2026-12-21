@@ -10,8 +10,8 @@ Aplicación de escritorio, de código abierto y **100 % local**, que transcribe 
 
 Desde [Releases](https://github.com/isidro-fco/VoxNote/releases):
 
-- **Windows 10/11 (64 bits):** `VoxNote-1.2.1.msi`. Trae todo lo necesario (Java, motores, FFmpeg, yt-dlp y Deno).
-- **Ubuntu 24.04 y derivadas** (Zorin OS 18, Linux Mint 22, Pop!_OS 24.04): `voxnote_1.2.1_amd64.deb`. Se instala con `sudo apt install ./voxnote_1.2.1_amd64.deb`, que también instala FFmpeg.
+- **Windows 10/11 (64 bits):** `VoxNote-1.2.2.msi`. Trae todo lo necesario (Java, motores, FFmpeg, yt-dlp y Deno).
+- **Ubuntu 24.04 y derivadas** (Zorin OS 18, Linux Mint 22, Pop!_OS 24.04): `voxnote_1.2.2_amd64.deb`. Se instala con `sudo apt install ./voxnote_1.2.2_amd64.deb`, que también instala FFmpeg.
 
 Los modelos se descargan desde la app la primera vez.
 
@@ -34,7 +34,7 @@ Los modelos se descargan desde la app la primera vez.
 
 ## Estado
 
-**v1.2.1 para Windows y Ubuntu** (ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md)).
+**v1.2.2 para Windows y Ubuntu** (ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md)).
 
 | Fase | Qué trae | Estado |
 |---|---|---|

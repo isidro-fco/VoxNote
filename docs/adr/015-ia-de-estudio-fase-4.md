@@ -41,3 +41,12 @@ Con ~5 tokens/s de salida en este i3, una clase de 1 h (6 bloques + resumen + pr
 - Los prompts tienen versión en el nombre; la versión se guarda en `summary.prompt_version` para poder regenerar cuando mejoren.
 - El contrato `done` de IPC ahora trae `prompt_tokens` y `ms` para medir.
 - Falta la evaluación a mano de 10 clases reales (§13) y la medición en la gráfica del equipo de referencia.
+
+## Actualización 1.2.2: avance visible
+
+En un equipo sin tarjeta gráfica, un paso del resumen puede tardar minutos sin que la barra se mueva, y parecía trabado.
+
+- El motor `voxnote-llm` emite `progress` (fracción del texto leído, cada lote de 512 tokens) y un `token` por cada pieza que escribe (contrato `generate`; ya existían en el catálogo de eventos). Una pieza que corta un carácter UTF-8 a la mitad se guarda hasta completarlo.
+- `GenerationMeter` convierte esos eventos en el avance dentro del paso (30 % leer, 70 % escribir, contra la mitad del máximo de tokens; nunca llega a 1 antes de terminar) y en un texto para el usuario en palabras, no en tokens. `JsonTextTail` sigue el JSON a medio escribir y deja solo el texto de los valores, para mostrar las últimas palabras.
+- La pantalla muestra el tiempo transcurrido (se actualiza cada segundo) y, tras 20 s sin eventos, que sigue trabajando. Las actualizaciones al estado se limitan a 4 por segundo.
+- Medido con Qwen3-4B en el i3 de pruebas (solo procesador): 721 tokens de entrada, 2 eventos de lectura, primer token a los 24 s, 135 tokens en 56 s; la pausa más larga entre dos eventos fue de 7.5 s.

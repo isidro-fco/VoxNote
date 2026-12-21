@@ -126,7 +126,7 @@ Necesitas el modelo **Resumen y repaso** (Configuración). Luego, en la pestaña
 - **Puntos clave**, **términos** y **tareas y avisos**, cada uno con el minuto donde se dijo: haz clic para escucharlo.
 - **Repasar clase** abre tarjetas de preguntas. Responde, voltea la tarjeta y marca si la sabías. Cada respuesta te lleva al minuto de la clase donde se explica.
 
-En una computadora sin tarjeta gráfica el resumen de una clase de una hora puede tardar varios minutos. Puedes seguir usando la app mientras tanto.
+En una computadora sin tarjeta gráfica el resumen de una clase de una hora puede tardar varios minutos. Puedes seguir usando la app mientras tanto. Mientras trabaja, la pestaña **Resumen** muestra qué está haciendo, el tiempo que lleva y las últimas palabras que escribe; si un paso tarda, avisa que sigue trabajando.
 
 ## 7. Buscar y marcadores
 

@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones con [SemVer](https://semver.org/lang/es/).
 
+## [1.2.2] - 2026-12-20
+
+### Cambiado
+
+- **El resumen muestra que está trabajando:** qué hace la IA («Leyendo el texto · 45 %» o «Escribiendo · 214 palabras · 41 por minuto»), el tiempo que lleva, y las últimas palabras que está escribiendo. La barra avanza dentro de cada paso, no solo al terminarlo. Si pasan 20 s sin novedades, avisa que sigue trabajando y que sin tarjeta gráfica algunos pasos tardan más.
+- Se quitó la etiqueta con el tamaño de la ventana de la esquina superior derecha. En ventanas anchas tampoco queda la barra superior vacía.
+
 ## [1.2.1] - 2026-12-20
 
 ### Corregido
