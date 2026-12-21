@@ -22,6 +22,11 @@ env:
   YTDLP_VERSION: "2026.12.12"
   YTDLP_SHA256_WINDOWS: 4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6
   YTDLP_SHA256_LINUX: 57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a
+  # Deno: the JavaScript runtime yt-dlp needs to solve YouTube's challenges (without one, YouTube
+  # answers many downloads with HTTP 403). SHA-256 from the release's asset digests.
+  DENO_VERSION: v2.9.9
+  DENO_SHA256_WINDOWS: efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade
+  DENO_SHA256_LINUX: 96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909
 
 jobs:
   msi:
@@ -68,7 +73,7 @@ jobs:
           Copy-Item "$($root.FullName)\LICENSE.txt" "$env:RUNNER_TEMP\ffmpeg\LICENSE-ffmpeg.txt"
           "Fuente: $env:FFMPEG_URL`nCódigo: https://github.com/FFmpeg/FFmpeg (rama release/8.1)" | Out-File "$env:RUNNER_TEMP\ffmpeg\SOURCE.txt" -Encoding utf8
 
-      - name: Download yt-dlp and check its SHA-256
+      - name: Download yt-dlp and Deno and check their SHA-256
         shell: pwsh
         run: |
           $base = "https://github.com/yt-dlp/yt-dlp/releases/download/$env:YTDLP_VERSION"
@@ -80,6 +85,13 @@ jobs:
           curl.exe -fsSL -o "$env:RUNNER_TEMP\yt-dlp\LICENSE" "$raw/LICENSE"
           curl.exe -fsSL -o "$env:RUNNER_TEMP\yt-dlp\THIRD_PARTY_LICENSES.txt" "$raw/THIRD_PARTY_LICENSES.txt"
           & "$env:RUNNER_TEMP\yt-dlp\yt-dlp.exe" --version
+          $deno = "https://github.com/denoland/deno/releases/download/$env:DENO_VERSION"
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\deno.zip" "$deno/deno-x86_64-pc-windows-msvc.zip"
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\deno.zip" -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:DENO_SHA256_WINDOWS) { throw "Deno SHA-256 no coincide: $hash" }
+          Expand-Archive "$env:RUNNER_TEMP\deno.zip" -DestinationPath "$env:RUNNER_TEMP\yt-dlp"
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\yt-dlp\LICENSE-deno.md" "https://raw.githubusercontent.com/denoland/deno/$env:DENO_VERSION/LICENSE.md"
+          & "$env:RUNNER_TEMP\yt-dlp\deno.exe" --version
 
       - uses: actions/setup-java@v4
         with:
@@ -118,6 +130,7 @@ jobs:
           & "$ffmpeg\ffmpeg.exe" -hide_banner -version | Select-Object -First 1
           $ytdlp = if (Test-Path "$dir\yt-dlp") { "$dir\yt-dlp" } else { "$dir\app\yt-dlp" }
           & "$ytdlp\yt-dlp.exe" --version; if ($LASTEXITCODE -ne 0) { throw "yt-dlp no arranca" }
+          & "$ytdlp\deno.exe" --version; if ($LASTEXITCODE -ne 0) { throw "deno no arranca" }
           if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\VoxNote")) { Write-Warning "No se encontró la carpeta del menú Inicio" }
           $p = Start-Process msiexec -ArgumentList "/x `"$($msi.FullName)`" /qn" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "msiexec /x falló: $($p.ExitCode)" }
@@ -159,7 +172,7 @@ jobs:
           cmake --preset linux-llm-vulkan-release
           cmake --build --preset linux-llm-vulkan-release
 
-      - name: Download yt-dlp and check its SHA-256
+      - name: Download yt-dlp and Deno and check their SHA-256
         run: |
           base=https://github.com/yt-dlp/yt-dlp/releases/download/$YTDLP_VERSION
           raw=https://raw.githubusercontent.com/yt-dlp/yt-dlp/$YTDLP_VERSION
@@ -170,6 +183,12 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/yt-dlp/LICENSE" "$raw/LICENSE"
           curl -fsSL -o "$RUNNER_TEMP/yt-dlp/THIRD_PARTY_LICENSES.txt" "$raw/THIRD_PARTY_LICENSES.txt"
           "$RUNNER_TEMP/yt-dlp/yt-dlp" --version
+          curl -fsSL -o "$RUNNER_TEMP/deno.zip" "https://github.com/denoland/deno/releases/download/$DENO_VERSION/deno-x86_64-unknown-linux-gnu.zip"
+          echo "$DENO_SHA256_LINUX  $RUNNER_TEMP/deno.zip" | sha256sum -c -
+          unzip -o "$RUNNER_TEMP/deno.zip" -d "$RUNNER_TEMP/yt-dlp"
+          chmod +x "$RUNNER_TEMP/yt-dlp/deno"
+          curl -fsSL -o "$RUNNER_TEMP/yt-dlp/LICENSE-deno.md" "https://raw.githubusercontent.com/denoland/deno/$DENO_VERSION/LICENSE.md"
+          "$RUNNER_TEMP/yt-dlp/deno" --version
 
       - uses: actions/setup-java@v4
         with:
@@ -192,6 +211,7 @@ jobs:
           /opt/voxnote/lib/engines/voxnote-asr --version
           /opt/voxnote/lib/engines/voxnote-llm --version
           /opt/voxnote/lib/yt-dlp/yt-dlp --version
+          /opt/voxnote/lib/yt-dlp/deno --version
           test -x /opt/voxnote/bin/VoxNote
           grep -q StartupWMClass=dev.voxnote.VoxNoteApp /usr/share/applications/voxnote-VoxNote.desktop
           sudo apt-get remove -y voxnote

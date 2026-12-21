@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.voxnote"
-version = "1.2.0"
+version = "1.2.1"
 
 java {
     toolchain {
@@ -210,7 +210,8 @@ val stageContent by tasks.registering(Sync::class) {
     if (ytdlpDir.isPresent) {
         into("yt-dlp") {
             from(ytdlpDir) {
-                include("yt-dlp$exe")
+                // deno: the JavaScript runtime yt-dlp needs for YouTube (ADR-020), when given.
+                include("yt-dlp$exe", "deno$exe")
                 filePermissions { unix("rwxr-xr-x") }
             }
             from(ytdlpDir) { include("LICENSE*", "THIRD_PARTY_LICENSES*") }
