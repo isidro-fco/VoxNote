@@ -110,6 +110,8 @@ public final class LessonController {
   @FXML private ToggleButton viewSpanish;
   @FXML private ToggleButton viewBoth;
   @FXML private Button translationAction;
+  @FXML private javafx.scene.control.MenuItem exportTxtSpanish;
+  @FXML private javafx.scene.control.MenuItem exportSrtSpanish;
   @FXML private HBox studyHeader;
   @FXML private ToggleGroup studyTabs;
   @FXML private ToggleButton tabSummary;
@@ -267,6 +269,8 @@ public final class LessonController {
                 .then(-1.0)
                 .otherwise(translation.progressProperty()));
     javafx.beans.binding.BooleanBinding hasText = Bindings.isNotEmpty(translation.texts());
+    exportTxtSpanish.visibleProperty().bind(hasText);
+    exportSrtSpanish.visibleProperty().bind(hasText);
     translationViews.visibleProperty().bind(hasText);
     translationViews.managedProperty().bind(hasText);
     translationLabel
@@ -589,6 +593,16 @@ public final class LessonController {
   @FXML
   private void onExportSrt() {
     export(ExportFormat.SRT);
+  }
+
+  @FXML
+  private void onExportTxtSpanish() {
+    export(ExportFormat.TXT_SPANISH);
+  }
+
+  @FXML
+  private void onExportSrtSpanish() {
+    export(ExportFormat.SRT_SPANISH);
   }
 
   void export(ExportFormat format) {

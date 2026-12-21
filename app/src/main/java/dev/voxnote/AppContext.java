@@ -336,6 +336,8 @@ public final class AppContext implements AutoCloseable {
     exports =
         new ExportService(
             lessons, subjectRepo, segments, notes, bookmarks, study, ZoneId.systemDefault());
+    exports.setTranslations(
+        new dev.voxnote.model.repository.sqlite.SqliteTranslationRepository(db));
     navigator = new Navigator(this::createController);
     onboarding = new OnboardingService(new SqliteSettingRepository(db), lessons, models);
     controllers.put(

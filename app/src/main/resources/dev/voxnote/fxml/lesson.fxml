@@ -67,6 +67,10 @@
               <MenuItem fx:id="exportDocx" text="Word (DOCX)" onAction="#onExportDocx"/>
               <MenuItem fx:id="exportTxt" text="Texto (TXT)" onAction="#onExportTxt"/>
               <MenuItem fx:id="exportSrt" text="Subtítulos (SRT)" onAction="#onExportSrt"/>
+              <MenuItem fx:id="exportTxtSpanish" text="Texto en español (TXT)"
+                        onAction="#onExportTxtSpanish" visible="false"/>
+              <MenuItem fx:id="exportSrtSpanish" text="Subtítulos en español (SRT)"
+                        onAction="#onExportSrtSpanish" visible="false"/>
             </items>
           </MenuButton>
           <Button fx:id="reviewButton" styleClass="btn, btn-primary" text="Repasar clase"

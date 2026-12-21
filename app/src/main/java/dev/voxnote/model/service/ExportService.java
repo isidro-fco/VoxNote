@@ -36,6 +36,7 @@ public final class ExportService {
   private final BookmarkRepository bookmarks;
   private final StudyRepository study;
   private final ZoneId zone;
+  private dev.voxnote.model.repository.TranslationRepository translations;
 
   public ExportService(
       LessonRepository lessons,
@@ -54,6 +55,16 @@ public final class ExportService {
     this.zone = zone;
   }
 
+  /** Enables the Spanish exports (ADR-020). */
+  public void setTranslations(dev.voxnote.model.repository.TranslationRepository repository) {
+    this.translations = repository;
+  }
+
+  /** Whether the lesson has a translation to export. */
+  public boolean hasTranslation(long lessonId) {
+    return translations != null && !translations.findTexts(lessonId).isEmpty();
+  }
+
   /**
    * Writes the lesson to {@code target}. The file appears only once complete: a failure never
    * leaves half a document behind.
@@ -64,6 +75,9 @@ public final class ExportService {
     ExportData data = data(lessonId);
     if (data.segments().isEmpty()) {
       throw new IllegalStateException("Esta clase todavía no tiene texto para exportar.");
+    }
+    if (format.translated()) {
+      data = translated(data);
     }
     Path folder = target.toAbsolutePath().getParent();
     Path tmp = null;
@@ -90,6 +104,9 @@ public final class ExportService {
   public String suggestedName(long lessonId, ExportFormat format) {
     ExportData data = data(lessonId);
     String base = data.subjectName() + " - " + data.lesson().title();
+    if (format.translated()) {
+      base += " (espanol)";
+    }
     return fileSafe(base) + "." + format.extension();
   }
 
@@ -124,12 +141,49 @@ public final class ExportService {
         zone);
   }
 
+  /**
+   * The same data with each paragraph's text replaced by its Spanish translation; a paragraph not
+   * translated yet keeps its original text.
+   */
+  ExportData translated(ExportData data) {
+    java.util.Map<Long, String> texts =
+        translations == null ? java.util.Map.of() : translations.findTexts(data.lesson().id());
+    if (texts.isEmpty()) {
+      throw new IllegalStateException(
+          "Esta clase todavía no está traducida. Usa «Traducir al español» primero.");
+    }
+    java.util.List<dev.voxnote.model.domain.Segment> spanish =
+        data.segments().stream()
+            .map(seg -> {
+              String t = texts.get(seg.id());
+              return t == null
+                  ? seg
+                  : new dev.voxnote.model.domain.Segment(
+                      seg.id(),
+                      seg.lessonId(),
+                      seg.idx(),
+                      seg.startMs(),
+                      seg.endMs(),
+                      t,
+                      seg.edited());
+            })
+            .toList();
+    return new ExportData(
+        data.lesson(),
+        data.subjectName(),
+        spanish,
+        data.summary(),
+        data.notes(),
+        data.bookmarks(),
+        data.zone());
+  }
+
   private static Exporter exporter(ExportFormat format) {
     return switch (format) {
       case PDF -> new PdfExporter();
       case DOCX -> new DocxExporter();
-      case TXT -> new TxtExporter();
-      case SRT -> new SrtExporter();
+      case TXT, TXT_SPANISH -> new TxtExporter();
+      case SRT, SRT_SPANISH -> new SrtExporter();
     };
   }
 }
