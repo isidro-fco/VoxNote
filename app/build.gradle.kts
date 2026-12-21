@@ -290,6 +290,7 @@ tasks.register<Exec>("jpackageInstaller") {
     val windows = isWindows
     val hasFfmpeg = ffmpegDir.isPresent
     val hasYtdlp = ytdlpDir.isPresent
+    val ytdlpName = "yt-dlp$exe" // resolved here: the action must not touch script objects
     run {
             val os =
                 if (windows) {
@@ -316,7 +317,7 @@ tasks.register<Exec>("jpackageInstaller") {
     }
     doFirst {
         check(!windows || hasFfmpeg) { "El MSI necesita FFmpeg: pasa -Pvoxnote.ffmpegDir=<carpeta con ffmpeg.exe>" }
-        check(hasYtdlp) { "El instalador necesita yt-dlp: pasa -Pvoxnote.ytdlpDir=<carpeta con yt-dlp$exe>" }
+        check(hasYtdlp) { "El instalador necesita yt-dlp: pasa -Pvoxnote.ytdlpDir=<carpeta con $ytdlpName>" }
         dest.get().asFile.deleteRecursively()
     }
 }
