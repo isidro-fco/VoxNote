@@ -13,6 +13,7 @@ Clases desde un enlace y traducción al español, sin que el texto salga de tu e
 - Si un párrafo no se pudo traducir o lo corriges, «Traducir lo que falta» traduce solo esos.
 - **Exportar** el texto y los subtítulos en español (TXT y SRT).
 - **Buscar** también encuentra los párrafos por su traducción, con la etiqueta «Traducción», tanto en todas las clases como dentro de una clase.
+- **El buscador de una clase resalta las palabras encontradas.** Si solo la otra versión tiene la palabra (la traducción en «Original», o el original en «Español»), esa versión aparece debajo del párrafo.
 - **Más idiomas al importar:** francés, portugués, alemán, italiano, japonés, chino, coreano y ruso, además de español, inglés y la detección automática.
 - **Configuración → Enlaces:** versión del descargador y botón «Actualizar descargador», porque los sitios cambian seguido.
 

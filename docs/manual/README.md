@@ -101,7 +101,7 @@ Si la computadora se apaga a mitad de la grabación, al volver a abrir VoxNote s
 - **Doble clic** en un párrafo para corregir el texto.
 - **Marcadores:** marca un párrafo (**M**) o márcalo como **«Viene en el examen»** (**E**). Inicio te recuerda los de examen.
 - **Notas:** escribe notas ancladas al minuto que estás escuchando.
-- **Buscar en la clase:** el buscador del encabezado resalta las coincidencias.
+- **Buscar en la clase:** el buscador deja solo los párrafos que coinciden y resalta las palabras encontradas. En una clase traducida busca en el original y en la traducción: si la palabra está en la otra versión, esa versión aparece debajo del párrafo con la palabra resaltada.
 - **Velocidad:** de 0.75× a 2×. VoxNote recuerda dónde te quedaste en cada clase.
 
 ### Traducir al español
@@ -133,7 +133,7 @@ En una computadora sin tarjeta gráfica el resumen de una clase de una hora pued
 ![Buscar](../design/screens/search-1300.png)
 
 - **Buscar** (menú o **Ctrl+Shift+F**): busca en todas tus transcripciones, sus traducciones al español y tus notas, sin importar tildes ni mayúsculas. Los resultados se agrupan por clase y los que vienen de una traducción llevan la etiqueta «Traducción»; un clic te lleva al minuto exacto.
-- El buscador de una clase también encuentra los párrafos por su traducción.
+- El buscador de una clase también encuentra los párrafos por su traducción y resalta la palabra en cualquier vista (Original, Español o Ambos).
 - **Marcadores**: todos tus marcadores juntos, por materia y clase. Con **Solo examen** ves solo lo que viene en el examen.
 - **Materias**: en la barra lateral, haz clic en una materia para ver todas sus clases.
 
