@@ -199,16 +199,11 @@ public final class AppContext implements AutoCloseable {
             app::toast);
     subjects = new SubjectService(subjectRepo);
     imports = new ImportService(lessons, queue, ffmpeg, paths, events);
-    links =
-        new dev.voxnote.model.service.LinkImportService(
-            lessons,
-            queue,
-            new dev.voxnote.model.link.YtDlpDownloader(
-                dev.voxnote.model.AppHome.dir(),
-                () -> paths.root().resolve("tools"),
-                ffmpeg::binary),
-            paths,
-            events);
+    dev.voxnote.model.link.YtDlpDownloader ytdlp =
+        new dev.voxnote.model.link.YtDlpDownloader(
+            dev.voxnote.model.AppHome.dir(), () -> paths.root().resolve("tools"), ffmpeg::binary);
+    LOG.info("yt-dlp: {}", ytdlp.locate().map(Path::toString).orElse("no encontrado"));
+    links = new dev.voxnote.model.service.LinkImportService(lessons, queue, ytdlp, paths, events);
     transcription =
         new TranscriptionService(
             lessons,

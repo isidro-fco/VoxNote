@@ -17,6 +17,11 @@ env:
   FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-20-12-53/ffmpeg-n8.1.4-43-gfc652537fd-win64-lgpl-8.1.zip
   FFMPEG_SHA256: b36524599b90f799793500b1264efa43be13ce43ce3862b8d424fabfd0cace40
   VULKAN_VERSION: 1.4.313.2
+  # yt-dlp for links (ADR-020): standalone binaries of a pinned release, checked against that
+  # release's SHA2-256SUMS. The app can update its own copy later from Configuración.
+  YTDLP_VERSION: "2026.12.12"
+  YTDLP_SHA256_WINDOWS: 4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6
+  YTDLP_SHA256_LINUX: 57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a
 
 jobs:
   msi:
@@ -63,6 +68,19 @@ jobs:
           Copy-Item "$($root.FullName)\LICENSE.txt" "$env:RUNNER_TEMP\ffmpeg\LICENSE-ffmpeg.txt"
           "Fuente: $env:FFMPEG_URL`nCódigo: https://github.com/FFmpeg/FFmpeg (rama release/8.1)" | Out-File "$env:RUNNER_TEMP\ffmpeg\SOURCE.txt" -Encoding utf8
 
+      - name: Download yt-dlp and check its SHA-256
+        shell: pwsh
+        run: |
+          $base = "https://github.com/yt-dlp/yt-dlp/releases/download/$env:YTDLP_VERSION"
+          $raw = "https://raw.githubusercontent.com/yt-dlp/yt-dlp/$env:YTDLP_VERSION"
+          New-Item -ItemType Directory "$env:RUNNER_TEMP\yt-dlp" | Out-Null
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\yt-dlp\yt-dlp.exe" "$base/yt-dlp.exe"
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\yt-dlp\yt-dlp.exe" -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:YTDLP_SHA256_WINDOWS) { throw "yt-dlp SHA-256 no coincide: $hash" }
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\yt-dlp\LICENSE" "$raw/LICENSE"
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\yt-dlp\THIRD_PARTY_LICENSES.txt" "$raw/THIRD_PARTY_LICENSES.txt"
+          & "$env:RUNNER_TEMP\yt-dlp\yt-dlp.exe" --version
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -83,6 +101,7 @@ jobs:
           "-Pvoxnote.asrDir=$PWD\engines\build\windows-vulkan-release\asr"
           "-Pvoxnote.llmDir=$PWD\engines\build\windows-llm-vulkan-release\llm"
           "-Pvoxnote.ffmpegDir=$env:RUNNER_TEMP\ffmpeg"
+          "-Pvoxnote.ytdlpDir=$env:RUNNER_TEMP\yt-dlp"
 
       - name: Clean install, smoke test and uninstall
         shell: pwsh
@@ -97,6 +116,8 @@ jobs:
           & "$engines\voxnote-llm.exe" --version; if ($LASTEXITCODE -ne 0) { throw "voxnote-llm no arranca" }
           $ffmpeg = if (Test-Path "$dir\ffmpeg") { "$dir\ffmpeg" } else { "$dir\app\ffmpeg" }
           & "$ffmpeg\ffmpeg.exe" -hide_banner -version | Select-Object -First 1
+          $ytdlp = if (Test-Path "$dir\yt-dlp") { "$dir\yt-dlp" } else { "$dir\app\yt-dlp" }
+          & "$ytdlp\yt-dlp.exe" --version; if ($LASTEXITCODE -ne 0) { throw "yt-dlp no arranca" }
           if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\VoxNote")) { Write-Warning "No se encontró la carpeta del menú Inicio" }
           $p = Start-Process msiexec -ArgumentList "/x `"$($msi.FullName)`" /qn" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "msiexec /x falló: $($p.ExitCode)" }
@@ -138,6 +159,18 @@ jobs:
           cmake --preset linux-llm-vulkan-release
           cmake --build --preset linux-llm-vulkan-release
 
+      - name: Download yt-dlp and check its SHA-256
+        run: |
+          base=https://github.com/yt-dlp/yt-dlp/releases/download/$YTDLP_VERSION
+          raw=https://raw.githubusercontent.com/yt-dlp/yt-dlp/$YTDLP_VERSION
+          mkdir -p "$RUNNER_TEMP/yt-dlp"
+          curl -fsSL -o "$RUNNER_TEMP/yt-dlp/yt-dlp" "$base/yt-dlp_linux"
+          echo "$YTDLP_SHA256_LINUX  $RUNNER_TEMP/yt-dlp/yt-dlp" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/yt-dlp/yt-dlp"
+          curl -fsSL -o "$RUNNER_TEMP/yt-dlp/LICENSE" "$raw/LICENSE"
+          curl -fsSL -o "$RUNNER_TEMP/yt-dlp/THIRD_PARTY_LICENSES.txt" "$raw/THIRD_PARTY_LICENSES.txt"
+          "$RUNNER_TEMP/yt-dlp/yt-dlp" --version
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -149,6 +182,7 @@ jobs:
           ./gradlew :app:check :app:jpackageInstaller --console=plain
           -Pvoxnote.asrDir=$PWD/engines/build/linux-vulkan-release/asr
           -Pvoxnote.llmDir=$PWD/engines/build/linux-llm-vulkan-release/llm
+          -Pvoxnote.ytdlpDir=$RUNNER_TEMP/yt-dlp
 
       - name: Clean install, smoke test and removal
         run: |
@@ -157,6 +191,7 @@ jobs:
           sudo apt-get install -y "./$deb"
           /opt/voxnote/lib/engines/voxnote-asr --version
           /opt/voxnote/lib/engines/voxnote-llm --version
+          /opt/voxnote/lib/yt-dlp/yt-dlp --version
           test -x /opt/voxnote/bin/VoxNote
           grep -q StartupWMClass=dev.voxnote.VoxNoteApp /usr/share/applications/voxnote-VoxNote.desktop
           sudo apt-get remove -y voxnote

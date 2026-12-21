@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.voxnote"
-version = "1.1.0"
+version = "1.2.0"
 
 java {
     toolchain {
@@ -78,15 +78,23 @@ tasks.test {
     systemProperty("voxnote.it.link", providers.systemProperty("voxnote.it.link").orElse("").get())
     systemProperty("voxnote.ytdlp", providers.systemProperty("voxnote.ytdlp").orElse("").get())
     systemProperty(
+        "voxnote.it.translate", providers.systemProperty("voxnote.it.translate").orElse("false").get())
+    systemProperty(
+        "voxnote.it.context", providers.systemProperty("voxnote.it.context").orElse("").get())
+    systemProperty(
         "voxnote.it.fixtures", providers.systemProperty("voxnote.it.fixtures").orElse("false").get())
-    timeout = if (itMedia.get().isBlank()) Duration.ofMinutes(5) else Duration.ofMinutes(40)
+    val longRun =
+        itMedia.get().isNotBlank() ||
+            providers.systemProperty("voxnote.it.translate").orElse("false").get() == "true"
+    timeout = if (longRun) Duration.ofMinutes(60) else Duration.ofMinutes(5)
     testLogging {
         showStandardStreams =
             itMedia.get().isNotBlank() ||
             providers.systemProperty("voxnote.it.fixtures").isPresent ||
             providers.systemProperty("voxnote.it.download").isPresent ||
             providers.systemProperty("voxnote.it.mic").isPresent ||
-            providers.systemProperty("voxnote.it.link").isPresent
+            providers.systemProperty("voxnote.it.link").isPresent ||
+            providers.systemProperty("voxnote.it.translate").isPresent
     }
     // Contract tests read the schemas from the repository root.
     systemProperty("voxnote.contracts", rootProject.file("contracts").absolutePath)
@@ -184,6 +192,9 @@ val llmDir =
     providers.gradleProperty("voxnote.llmDir")
         .orElse(rootProject.file("engines/build/${if (isWindows) "windows" else "linux"}-llm-cpu-release/llm").absolutePath)
 val ffmpegDir = providers.gradleProperty("voxnote.ffmpegDir")
+// yt-dlp for links (ADR-020) from -Pvoxnote.ytdlpDir: the standalone binary, LICENSE and
+// THIRD_PARTY_LICENSES.txt. Required by both installers.
+val ytdlpDir = providers.gradleProperty("voxnote.ytdlpDir")
 
 val stageContent by tasks.registering(Sync::class) {
     group = "distribution"
@@ -195,6 +206,15 @@ val stageContent by tasks.registering(Sync::class) {
     }
     if (ffmpegDir.isPresent) {
         into("ffmpeg") { from(ffmpegDir) { include("ffmpeg$exe", "*.dll", "LICENSE*", "*.txt") } }
+    }
+    if (ytdlpDir.isPresent) {
+        into("yt-dlp") {
+            from(ytdlpDir) {
+                include("yt-dlp$exe")
+                filePermissions { unix("rwxr-xr-x") }
+            }
+            from(ytdlpDir) { include("LICENSE*", "THIRD_PARTY_LICENSES*") }
+        }
     }
     // Full license texts of everything shipped (THIRD_PARTY_NOTICES.md lists which applies where).
     into("legal") {
@@ -223,8 +243,11 @@ val stageContent by tasks.registering(Sync::class) {
 /** Arguments shared by the app image and the installer. */
 fun jpackageCommon(type: String, dest: File): List<String> {
     val content = packagingDir.get().dir("content").asFile
-    // ffmpeg/ only exists when -Pvoxnote.ffmpegDir was given.
-    val dirs = if (ffmpegDir.isPresent) listOf("engines", "ffmpeg", "legal") else listOf("engines", "legal")
+    // ffmpeg/ and yt-dlp/ only exist when -Pvoxnote.ffmpegDir / -Pvoxnote.ytdlpDir were given.
+    val dirs =
+        listOf("engines", "legal") +
+            (if (ffmpegDir.isPresent) listOf("ffmpeg") else emptyList()) +
+            (if (ytdlpDir.isPresent) listOf("yt-dlp") else emptyList())
     val appContent = dirs.map { File(content, it) }
     val icon = rootProject.file(if (isWindows) "packaging/icons/voxnote.ico" else "packaging/icons/voxnote.png")
     val javaOptions =
@@ -266,6 +289,7 @@ tasks.register<Exec>("jpackageInstaller") {
     val license = rootProject.file("LICENSE").absolutePath
     val windows = isWindows
     val hasFfmpeg = ffmpegDir.isPresent
+    val hasYtdlp = ytdlpDir.isPresent
     run {
             val os =
                 if (windows) {
@@ -292,6 +316,7 @@ tasks.register<Exec>("jpackageInstaller") {
     }
     doFirst {
         check(!windows || hasFfmpeg) { "El MSI necesita FFmpeg: pasa -Pvoxnote.ffmpegDir=<carpeta con ffmpeg.exe>" }
+        check(hasYtdlp) { "El instalador necesita yt-dlp: pasa -Pvoxnote.ytdlpDir=<carpeta con yt-dlp$exe>" }
         dest.get().asFile.deleteRecursively()
     }
 }
