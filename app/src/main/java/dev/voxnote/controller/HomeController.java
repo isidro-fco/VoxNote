@@ -85,6 +85,13 @@ public final class HomeController {
   @FXML private javafx.scene.control.TextField linkField;
   @FXML private Button linkButton;
 
+  private LessonCardMenu cardMenu;
+
+  /** Rename, move and delete from the cards (CRUD of classes). */
+  public void setCardMenu(LessonCardMenu menu) {
+    this.cardMenu = menu;
+  }
+
   private final PauseTransition hideMessage = new PauseTransition(Duration.seconds(8));
 
   public HomeController(
@@ -563,8 +570,17 @@ public final class HomeController {
     detail.getStyleClass().add("timestamp");
 
     VBox box = new VBox(head, title, detail);
+    if (cardMenu != null) {
+      Region spacer = new Region();
+      HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+      head.getChildren().addAll(spacer, cardMenu.attach(box, c));
+    }
     box.getStyleClass().addAll("panel", "resume-card");
-    box.setOnMouseClicked(e -> navigator.openLesson(c.id()));
+    box.setOnMouseClicked(e -> {
+      if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY) {
+        navigator.openLesson(c.id());
+      }
+    });
     box.setAccessibleText("Abrir " + c.title());
     return box;
   }

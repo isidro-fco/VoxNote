@@ -108,6 +108,31 @@ public final class LessonState implements LessonEvents {
     });
   }
 
+  /** The paragraphs changed (added, merged or deleted): the search filter stays. */
+  public void setSegments(long forLesson, List<Segment> list) {
+    List<Segment> copy = List.copyOf(list);
+    fx.execute(() -> {
+      if (lessonId.get() == forLesson) {
+        segments.setAll(copy);
+        activeSegmentId.set(activeId(segments, positionMs.get()));
+      }
+    });
+  }
+
+  /** The class was renamed or moved to another subject. */
+  public void setHeader(
+      long forLesson, String newTitle, long newSubjectId, String name, String color, String line) {
+    fx.execute(() -> {
+      if (lessonId.get() == forLesson) {
+        title.set(newTitle);
+        subjectId.set(newSubjectId);
+        subjectName.set(name);
+        subjectColor.set(color);
+        meta.set(line);
+      }
+    });
+  }
+
   public void setPosition(long ms) {
     fx.execute(() -> {
       positionMs.set(ms);

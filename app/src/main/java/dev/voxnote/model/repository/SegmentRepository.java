@@ -21,6 +21,21 @@ public interface SegmentRepository {
   void updateText(long id, String text);
 
   /**
+   * Adds a paragraph right after the one with index {@code afterIdx} (-1: at the start); the
+   * following ones move one place down. Marked as edited: the user wrote it.
+   */
+  Segment insertAfter(long lessonId, int afterIdx, long startMs, long endMs, String text);
+
+  /** Deletes a paragraph; the following ones move up. Its bookmark stays, without paragraph. */
+  void delete(long id);
+
+  /**
+   * Joins a paragraph with the next one: one paragraph with both texts, from the start of the first
+   * to the end of the second. The second's bookmarks move to the first. Returns the result.
+   */
+  Segment mergeWithNext(long id);
+
+  /**
    * Ids of a lesson's segments that match a search in their text or in their translation, in
    * transcript order. Accent and case insensitive; every word must appear, and the last one may be
    * the start of a word.

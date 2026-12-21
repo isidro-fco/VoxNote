@@ -21,7 +21,8 @@ import javafx.scene.layout.VBox;
 /**
  * A transcript paragraph (ROADMAP §10.6): minute, "Viene en el examen" tag, text and bookmark
  * button. Styles: {@code :active} (playing), {@code :marked}, {@code :exam}, {@code :edited}. Click
- * jumps there; double click edits the text (Enter saves, Esc cancels).
+ * jumps there; double click edits the text (Enter saves, Esc cancels); ⋯ or right click opens the
+ * paragraph menu (edit, add below, join with the next, delete).
  */
 public final class TranscriptCell extends ListCell<Segment> {
 
@@ -40,7 +41,12 @@ public final class TranscriptCell extends ListCell<Segment> {
   private final VBox body = new VBox(6);
   private final Icon markIcon = new Icon(Icon.Glyph.BOOKMARK_OUTLINE, 16);
   private final Button mark = new Button();
-  private final HBox box = new HBox(12, time, body, mark);
+  private final Button more = new Button();
+  private final HBox actions = new HBox(2, mark, more);
+  private final HBox box = new HBox(12, time, body, actions);
+  private final javafx.scene.control.MenuItem mergeItem =
+      new javafx.scene.control.MenuItem("Unir con el siguiente");
+  private final javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
   private final InvalidationListener activeListener = o -> updateActive();
   private boolean editing;
 
@@ -65,8 +71,43 @@ public final class TranscriptCell extends ListCell<Segment> {
         list.toggleBookmark(getItem());
       }
     });
-    // Wrap to the list's width (minus the time column, button and scrollbar).
-    body.prefWidthProperty().bind(list.widthProperty().subtract(150));
+    more.getStyleClass().addAll("btn", "icon-button", "segment-more-button");
+    more.setGraphic(new Icon(Icon.Glyph.MORE, 16));
+    more.setTooltip(new Tooltip("Más acciones del párrafo"));
+    more.setAccessibleText("Más acciones del párrafo");
+    more.setFocusTraversable(false);
+    more.setOnAction(e -> {
+      if (getItem() != null) {
+        prepareMenu();
+        menu.show(more, javafx.geometry.Side.BOTTOM, 0, 0);
+      }
+    });
+    javafx.scene.control.MenuItem editItem = new javafx.scene.control.MenuItem("Editar texto");
+    editItem.setOnAction(e -> {
+      if (getItem() != null) {
+        startEdit(getItem());
+      }
+    });
+    javafx.scene.control.MenuItem addItem =
+        new javafx.scene.control.MenuItem("Agregar párrafo debajo");
+    addItem.setOnAction(e -> act(TranscriptListView.SegmentAction.ADD_BELOW));
+    mergeItem.setOnAction(e -> act(TranscriptListView.SegmentAction.MERGE_WITH_NEXT));
+    javafx.scene.control.MenuItem deleteItem =
+        new javafx.scene.control.MenuItem("Eliminar párrafo");
+    deleteItem.getStyleClass().add("menu-danger");
+    deleteItem.setOnAction(e -> act(TranscriptListView.SegmentAction.DELETE));
+    menu.getItems()
+        .addAll(
+            editItem, addItem, mergeItem, new javafx.scene.control.SeparatorMenuItem(), deleteItem);
+    setOnContextMenuRequested(e -> {
+      if (getItem() != null && !editing) {
+        prepareMenu();
+        menu.show(this, e.getScreenX(), e.getScreenY());
+        e.consume();
+      }
+    });
+    // Wrap to the list's width (minus the time column, buttons and scrollbar).
+    body.prefWidthProperty().bind(list.widthProperty().subtract(186));
     setPrefWidth(0);
     list.activeSegmentIdProperty().addListener(activeListener);
 
@@ -156,6 +197,17 @@ public final class TranscriptCell extends ListCell<Segment> {
     Segment s = getItem();
     pseudoClassStateChanged(
         ACTIVE, s != null && !isEmpty() && s.id() == list.activeSegmentIdProperty().get());
+  }
+
+  private void prepareMenu() {
+    mergeItem.setDisable(getItem() == null || list.isLast(getItem()));
+  }
+
+  private void act(TranscriptListView.SegmentAction action) {
+    Segment s = getItem();
+    if (s != null) {
+      list.action(action, s);
+    }
   }
 
   private void startEdit(Segment s) {

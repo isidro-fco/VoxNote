@@ -6,6 +6,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextArea?>
@@ -51,7 +52,22 @@
             <Icon glyph="CHEVRON_RIGHT" size="14"/>
             <Label fx:id="crumbLesson" styleClass="breadcrumb-text, breadcrumb-current"/>
           </HBox>
-          <Label fx:id="titleLabel" styleClass="lesson-title" wrapText="true"/>
+          <HBox styleClass="lesson-title-row" spacing="6" alignment="CENTER_LEFT">
+            <Label fx:id="titleLabel" styleClass="lesson-title" wrapText="true"
+                   HBox.hgrow="SOMETIMES"/>
+            <MenuButton fx:id="lessonMenu" styleClass="btn, icon-button, lesson-menu"
+                        accessibleText="Más acciones de la clase">
+              <graphic><Icon glyph="MORE" size="16"/></graphic>
+              <tooltip><Tooltip text="Renombrar, cambiar de materia o eliminar"/></tooltip>
+              <items>
+                <MenuItem text="Renombrar clase…" onAction="#onRenameLesson"/>
+                <MenuItem text="Cambiar de materia…" onAction="#onMoveLesson"/>
+                <SeparatorMenuItem/>
+                <MenuItem text="Eliminar clase…" styleClass="menu-danger"
+                          onAction="#onDeleteLesson"/>
+              </items>
+            </MenuButton>
+          </HBox>
           <HBox styleClass="lesson-meta">
             <Region fx:id="subjectDot" styleClass="subject-dot"/>
             <Label fx:id="metaLabel" styleClass="lesson-meta-text" wrapText="true"/>
@@ -157,7 +173,7 @@
           <TranscriptListView fx:id="transcript" VBox.vgrow="ALWAYS"/>
           <Label fx:id="shortcutsLabel" styleClass="shortcuts" wrapText="true"
                  BsVisibility.hideBelow="LG"
-                 text="Espacio reproducir · ← → 10 s · M marcar · E examen · N nota · Ctrl+F buscar · [ ] velocidad · doble clic corrige"/>
+                 text="Espacio reproducir · ← → 10 s · M marcar · E examen · N nota · Ctrl+F buscar · [ ] velocidad · doble clic corrige · clic derecho: más acciones"/>
         </VBox>
       </BsCol>
 

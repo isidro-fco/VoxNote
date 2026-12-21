@@ -286,3 +286,14 @@
   -fx-border-width: 0 0 0 3px;
   -fx-padding: 2px 0 2px 10px;
 }
+
+/* ---- CRUD of classes and paragraphs ---- */
+.menu-item.menu-danger .label { -fx-text-fill: #B23A2E; }
+.card-more-button, .segment-more-button { -fx-padding: 4px; }
+.transcript-cell .segment-more-button { -fx-opacity: 0.55; }
+.transcript-cell:hover .segment-more-button,
+.transcript-cell:active .segment-more-button { -fx-opacity: 1; }
+.lesson-menu { -fx-padding: 6px 10px; }
+.lesson-menu { -fx-padding: 6px; }
+.lesson-menu > .arrow-button { -fx-padding: 0; }
+.lesson-menu > .arrow-button > .arrow { -fx-padding: 0; -fx-shape: null; }

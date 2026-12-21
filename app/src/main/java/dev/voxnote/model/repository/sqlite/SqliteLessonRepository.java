@@ -119,6 +119,16 @@ public final class SqliteLessonRepository implements LessonRepository {
   }
 
   @Override
+  public void rename(long id, String title) {
+    db.write(c -> Jdbc.update(c, "UPDATE lesson SET title = ? WHERE id = ?", title, id));
+  }
+
+  @Override
+  public void moveToSubject(long id, long subjectId) {
+    db.write(c -> Jdbc.update(c, "UPDATE lesson SET subject_id = ? WHERE id = ?", subjectId, id));
+  }
+
+  @Override
   public java.util.Map<Long, Integer> countBySubject() {
     return db.read(c -> {
       java.util.Map<Long, Integer> counts = new java.util.HashMap<>();

@@ -98,6 +98,102 @@ public final class LessonService {
     this.translationState = state;
   }
 
+  /** Id of the lesson on screen, 0 when none. */
+  public long openLessonId() {
+    return state.getLessonId();
+  }
+
+  /** Re-reads title and subject of the open lesson (after a rename or a move). */
+  public void refreshHeader(long lessonId) {
+    if (state.getLessonId() != lessonId) {
+      return;
+    }
+    lessons
+        .findById(lessonId)
+        .ifPresent(lesson -> {
+          Optional<Subject> subject =
+              subjects.findAll().stream().filter(s -> s.id() == lesson.subjectId()).findFirst();
+          String name = subject.map(Subject::name).orElse("");
+          state.setHeader(
+              lessonId,
+              lesson.title(),
+              lesson.subjectId(),
+              name,
+              subject.map(Subject::color).orElse(Subject.PALETTE.getFirst()),
+              meta(lesson, name));
+        });
+  }
+
+  // ---- paragraphs (CRUD of the transcript) ----
+
+  /**
+   * Adds a paragraph under {@code afterSegmentId} (0: at the start), at the minute where that one
+   * ends. Returns it.
+   */
+  public Segment addSegmentAfter(long lessonId, long afterSegmentId, String text) {
+    String clean = cleanText(text);
+    List<Segment> all = segments.findByLesson(lessonId);
+    int afterIdx = -1;
+    long start = 0;
+    long end = 0;
+    for (int i = 0; i < all.size(); i++) {
+      Segment s = all.get(i);
+      if (s.id() == afterSegmentId) {
+        afterIdx = s.idx();
+        start = s.endMs();
+        end = i + 1 < all.size() ? Math.max(start, all.get(i + 1).startMs()) : start;
+      }
+    }
+    if (afterSegmentId != 0 && afterIdx < 0) {
+      throw new IllegalArgumentException("No existe el párrafo");
+    }
+    if (afterSegmentId == 0 && !all.isEmpty()) {
+      end = all.getFirst().startMs();
+    }
+    Segment added = segments.insertAfter(lessonId, afterIdx, start, end, clean);
+    afterStructureChange(lessonId);
+    return added;
+  }
+
+  /** Deletes a paragraph (its bookmark stays at that minute). */
+  public void deleteSegment(long lessonId, long segmentId) {
+    List<Segment> all = segments.findByLesson(lessonId);
+    if (all.stream().noneMatch(s -> s.id() == segmentId)) {
+      throw new IllegalArgumentException("No existe el párrafo");
+    }
+    if (all.size() == 1) {
+      throw new IllegalArgumentException(
+          "Es el único párrafo de la clase. Para quitarlo todo, elimina la clase.");
+    }
+    segments.delete(segmentId);
+    afterStructureChange(lessonId);
+  }
+
+  /** Joins a paragraph with the next one. */
+  public Segment mergeWithNext(long lessonId, long segmentId) {
+    Segment merged = segments.mergeWithNext(segmentId);
+    afterStructureChange(lessonId);
+    return merged;
+  }
+
+  private static String cleanText(String text) {
+    String clean = text == null ? "" : text.strip().replaceAll("\\s+", " ");
+    if (clean.isEmpty()) {
+      throw new IllegalArgumentException("El párrafo no puede quedar vacío.");
+    }
+    return clean;
+  }
+
+  /** Paragraphs, bookmarks and translation of the open lesson after a paragraph came or went. */
+  private void afterStructureChange(long lessonId) {
+    state.setSegments(lessonId, segments.findByLesson(lessonId));
+    state.setBookmarks(lessonId, bookmarks.list(lessonId));
+    if (!state.queryProperty().get().isBlank()) {
+      search(lessonId, state.queryProperty().get());
+    }
+    lessons.findById(lessonId).ifPresent(this::openTranslation);
+  }
+
   /** Loads a lesson into the state and its audio into the player, at the last position. */
   public LessonDetails open(long lessonId) {
     Lesson lesson =

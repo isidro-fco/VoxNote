@@ -2,6 +2,7 @@ package dev.voxnote;
 
 import dev.voxnote.controller.BookmarksController;
 import dev.voxnote.controller.HomeController;
+import dev.voxnote.controller.LessonCardMenu;
 import dev.voxnote.controller.LessonController;
 import dev.voxnote.controller.LiveController;
 import dev.voxnote.controller.MainController;
@@ -109,6 +110,7 @@ public final class AppContext implements AutoCloseable {
   private final dev.voxnote.model.state.LinkToolState linkToolState =
       new dev.voxnote.model.state.LinkToolState(FxDispatcher.fx());
   private final SubjectService subjects;
+  private dev.voxnote.model.service.LessonEditService lessonEdits;
   private final ImportService imports;
   private final TranscriptionService transcription;
   private final HomeState home;
@@ -335,6 +337,9 @@ public final class AppContext implements AutoCloseable {
             ZoneId.systemDefault());
     lessonService.setStudy(study, studyState, models::llmInstalled);
     lessonService.setTranslation(translation, translationState);
+    lessonEdits =
+        new dev.voxnote.model.service.LessonEditService(
+            lessons, subjects, queue, paths, lessonService, home::reload);
 
     exports =
         new ExportService(
@@ -345,7 +350,12 @@ public final class AppContext implements AutoCloseable {
     onboarding = new OnboardingService(new SqliteSettingRepository(db), lessons, models);
     controllers.put(
         SubjectController.class,
-        () -> new SubjectController(library, subjects, imports, home, app, navigator));
+        () -> {
+          SubjectController c =
+              new SubjectController(library, subjects, imports, home, app, navigator);
+          c.setCardMenu(cardMenu());
+          return c;
+        });
     controllers.put(
         OnboardingController.class,
         () -> new OnboardingController(onboarding, models, modelsState, subjects, app, navigator));
@@ -357,18 +367,19 @@ public final class AppContext implements AutoCloseable {
     controllers.put(
         HomeController.class,
         () ->
-            new HomeController(
-                home,
-                subjects,
-                imports,
-                transcription,
-                navigator,
-                liveState,
-                live,
-                app,
-                modelsState,
-                links,
-                translation));
+            withCardMenu(
+                new HomeController(
+                    home,
+                    subjects,
+                    imports,
+                    transcription,
+                    navigator,
+                    liveState,
+                    live,
+                    app,
+                    modelsState,
+                    links,
+                    translation)));
     controllers.put(
         LiveController.class, () -> new LiveController(liveState, live, app, navigator));
     controllers.put(
@@ -389,19 +400,40 @@ public final class AppContext implements AutoCloseable {
         });
     controllers.put(
         LessonController.class,
-        () ->
-            new LessonController(
-                lessonState,
-                lessonService,
-                playback,
-                app,
-                navigator,
-                studyState,
-                studyAi,
-                review,
-                exports,
-                translationState,
-                translation));
+        () -> {
+          LessonController c =
+              new LessonController(
+                  lessonState,
+                  lessonService,
+                  playback,
+                  app,
+                  navigator,
+                  studyState,
+                  studyAi,
+                  review,
+                  exports,
+                  translationState,
+                  translation);
+          c.setEditing(
+              lessonEdits,
+              subjects,
+              (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok));
+          return c;
+        });
+  }
+
+  private LessonCardMenu cardMenu() {
+    return new LessonCardMenu(
+        lessonEdits,
+        subjects,
+        app,
+        navigator,
+        (owner, title, header, body, ok) -> confirmer.ask(owner, title, header, body, ok));
+  }
+
+  private HomeController withCardMenu(HomeController c) {
+    c.setCardMenu(cardMenu());
+    return c;
   }
 
   /** The app's real context, with its data under {@link AppPaths#detect()}. */

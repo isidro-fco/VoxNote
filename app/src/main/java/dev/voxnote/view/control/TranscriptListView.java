@@ -36,6 +36,14 @@ public final class TranscriptListView extends ListView<Segment> {
   private Consumer<Segment> onSeek = s -> {};
   private Consumer<Segment> onToggleBookmark = s -> {};
   private BiPredicate<Segment, String> onEdit = (s, t) -> false;
+  private java.util.function.BiConsumer<SegmentAction, Segment> onAction = (a, s) -> {};
+
+  /** What the paragraph menu asks for (besides editing, which the cell does itself). */
+  public enum SegmentAction {
+    ADD_BELOW,
+    MERGE_WITH_NEXT,
+    DELETE
+  }
 
   public TranscriptListView() {
     getStyleClass().add("transcript-list");
@@ -99,6 +107,20 @@ public final class TranscriptListView extends ListView<Segment> {
   /** A corrected text; return false to keep editing (e.g. it was empty). */
   public void setOnEdit(BiPredicate<Segment, String> handler) {
     onEdit = handler;
+  }
+
+  /** A choice from a paragraph's menu (⋯ or right click). */
+  public void setOnSegmentAction(java.util.function.BiConsumer<SegmentAction, Segment> handler) {
+    onAction = handler;
+  }
+
+  void action(SegmentAction action, Segment s) {
+    onAction.accept(action, s);
+  }
+
+  /** True when {@code s} is the last paragraph shown (it cannot be joined with a next one). */
+  boolean isLast(Segment s) {
+    return !getItems().isEmpty() && getItems().getLast().id() == s.id();
   }
 
   void seek(Segment s) {

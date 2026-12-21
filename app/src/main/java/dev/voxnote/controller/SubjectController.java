@@ -19,6 +19,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -45,6 +46,13 @@ public final class SubjectController {
   @FXML private Label emptyTitle;
   @FXML private Label emptyText;
   @FXML private BsRow lessonRow;
+
+  private LessonCardMenu cardMenu;
+
+  /** Rename, move and delete from the cards (CRUD of classes). */
+  public void setCardMenu(LessonCardMenu menu) {
+    this.cardMenu = menu;
+  }
 
   public SubjectController(
       LibraryService library,
@@ -138,8 +146,19 @@ public final class SubjectController {
     Label detail = new Label(HomeController.cardDetail(c));
     detail.getStyleClass().add("timestamp");
     VBox box = new VBox(title, detail);
+    if (cardMenu != null) {
+      HBox.setHgrow(title, javafx.scene.layout.Priority.ALWAYS);
+      title.setMaxWidth(Double.MAX_VALUE);
+      HBox head = new HBox(8, title, cardMenu.attach(box, c));
+      head.getStyleClass().add("card-head");
+      box.getChildren().setAll(head, detail);
+    }
     box.getStyleClass().addAll("panel", "resume-card");
-    box.setOnMouseClicked(e -> navigator.openLesson(c.id()));
+    box.setOnMouseClicked(e -> {
+      if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY) {
+        navigator.openLesson(c.id());
+      }
+    });
     box.setAccessibleText("Abrir " + c.title());
     return box;
   }

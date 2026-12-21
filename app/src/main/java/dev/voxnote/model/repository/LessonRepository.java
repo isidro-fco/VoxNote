@@ -50,6 +50,12 @@ public interface LessonRepository {
 
   void delete(long id);
 
+  /** New title (the user renamed the class). */
+  void rename(long id, String title);
+
+  /** Moves the class to another subject. */
+  void moveToSubject(long id, long subjectId);
+
   /** Number of lessons of each subject that has any, by subject id. */
   java.util.Map<Long, Integer> countBySubject();
 }

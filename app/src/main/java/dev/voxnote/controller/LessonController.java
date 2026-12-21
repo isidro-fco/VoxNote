@@ -6,6 +6,7 @@ import dev.voxnote.model.domain.LessonStatus;
 import dev.voxnote.model.domain.Note;
 import dev.voxnote.model.domain.QuizItem;
 import dev.voxnote.model.domain.Segment;
+import dev.voxnote.model.domain.Subject;
 import dev.voxnote.model.export.ExportFormat;
 import dev.voxnote.model.service.ExportService;
 import dev.voxnote.model.service.LessonService;
@@ -26,6 +27,7 @@ import dev.voxnote.view.control.TranscriptListView;
 import dev.voxnote.view.control.WaveformView;
 import dev.voxnote.view.layout.Breakpoint;
 import dev.voxnote.view.layout.Responsive;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import javafx.animation.PauseTransition;
@@ -76,6 +78,10 @@ public final class LessonController {
   private final TranslationState translation;
   private final TranslationService translator;
 
+  private dev.voxnote.model.service.LessonEditService edits;
+  private dev.voxnote.model.service.SubjectService subjects;
+  private SettingsController.Confirmer confirmer = dev.voxnote.view.dialog.ConfirmDialog::ask;
+
   @FXML private ScrollPane lessonScroll;
   @FXML private Label crumbSubject;
   @FXML private Label crumbLesson;
@@ -90,6 +96,7 @@ public final class LessonController {
   @FXML private Label durationLabel;
   @FXML private MenuButton rateButton;
   @FXML private MenuButton moreButton;
+  @FXML private MenuButton lessonMenu;
   @FXML private HBox mobileTabBar;
   @FXML private ToggleGroup mobileTabs;
   @FXML private ToggleButton mobileTranscript;
@@ -209,6 +216,8 @@ public final class LessonController {
 
   @FXML
   private void initialize() {
+    lessonMenu.setVisible(edits != null);
+    lessonMenu.setManaged(edits != null);
     bindHeader();
     bindPlayer();
     bindTranscript();
@@ -418,6 +427,142 @@ public final class LessonController {
       case CANCELED -> "La transcripción se canceló; se conservó el texto obtenido.";
       case READY -> "";
     };
+  }
+
+  /** Renaming, moving and deleting the class (CRUD); without it the ⋯ menu is hidden. */
+  public void setEditing(
+      dev.voxnote.model.service.LessonEditService edits,
+      dev.voxnote.model.service.SubjectService subjects,
+      SettingsController.Confirmer confirmer) {
+    this.edits = edits;
+    this.subjects = subjects;
+    this.confirmer = confirmer;
+    if (lessonMenu != null) {
+      lessonMenu.setVisible(true);
+      lessonMenu.setManaged(true);
+    }
+  }
+
+  private javafx.stage.Window window() {
+    return lessonScroll.getScene() == null ? null : lessonScroll.getScene().getWindow();
+  }
+
+  @FXML
+  private void onRenameLesson() {
+    dev.voxnote.view.dialog.EditDialogs.askLine(
+            window(),
+            "Renombrar clase",
+            "Nombre de la clase",
+            state.titleProperty().get(),
+            "Guardar")
+        .ifPresent(this::doRename);
+  }
+
+  void doRename(String title) {
+    try {
+      edits.rename(state.getLessonId(), title);
+      app.toast("Clase renombrada");
+    } catch (IllegalArgumentException e) {
+      app.toast(e.getMessage());
+    }
+  }
+
+  @FXML
+  private void onMoveLesson() {
+    List<String> names = subjects.list().stream().map(Subject::name).toList();
+    dev.voxnote.view.dialog.EditDialogs.askSubject(
+            window(), "Cambiar de materia", names, state.subjectNameProperty().get(), "Mover")
+        .ifPresent(this::doMove);
+  }
+
+  void doMove(String subjectName) {
+    try {
+      Subject s = edits.moveTo(state.getLessonId(), subjectName);
+      app.toast("La clase ahora está en " + s.name());
+    } catch (IllegalArgumentException e) {
+      app.toast(e.getMessage());
+    }
+  }
+
+  @FXML
+  private void onDeleteLesson() {
+    boolean yes =
+        confirmer.ask(
+            window(),
+            "Eliminar clase",
+            "¿Eliminar «" + state.titleProperty().get() + "»?",
+            "Se borran la transcripción, las notas, los marcadores, el resumen, la traducción y el"
+                + " audio de la clase. No se puede deshacer.",
+            "Eliminar");
+    if (yes) {
+      doDelete();
+    }
+  }
+
+  void doDelete() {
+    try {
+      edits.delete(state.getLessonId());
+      navigator.goHome();
+      app.toast("Clase eliminada");
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      app.toast(e.getMessage());
+    }
+  }
+
+  // ---- paragraphs ----
+
+  private void onSegmentAction(TranscriptListView.SegmentAction action, Segment s) {
+    switch (action) {
+      case ADD_BELOW ->
+          dev.voxnote.view.dialog.EditDialogs.askParagraph(
+                  window(),
+                  "Agregar párrafo",
+                  "Texto del párrafo nuevo (va después de "
+                      + SegmentCell.formatTime(s.startMs())
+                      + ")",
+                  "Agregar")
+              .ifPresent(text -> doAddBelow(s, text));
+      case MERGE_WITH_NEXT -> doMerge(s);
+      case DELETE -> {
+        boolean yes =
+            confirmer.ask(
+                window(),
+                "Eliminar párrafo",
+                "¿Eliminar el párrafo de " + SegmentCell.formatTime(s.startMs()) + "?",
+                "Se borran su texto y su traducción. Si tenía un marcador, se queda en ese minuto.",
+                "Eliminar");
+        if (yes) {
+          doDeleteSegment(s);
+        }
+      }
+    }
+  }
+
+  void doAddBelow(Segment after, String text) {
+    try {
+      lessons.addSegmentAfter(after.lessonId(), after.id(), text);
+      app.toast("Párrafo agregado");
+    } catch (IllegalArgumentException e) {
+      app.toast(e.getMessage());
+    }
+  }
+
+  void doMerge(Segment s) {
+    try {
+      lessons.mergeWithNext(s.lessonId(), s.id());
+      app.toast("Párrafos unidos");
+    } catch (IllegalArgumentException e) {
+      app.toast(e.getMessage());
+    }
+  }
+
+  void doDeleteSegment(Segment s) {
+    try {
+      lessons.deleteSegment(s.lessonId(), s.id());
+      app.toast("Párrafo eliminado");
+    } catch (IllegalArgumentException e) {
+      app.toast(e.getMessage());
+    }
   }
 
   @FXML
@@ -882,6 +1027,7 @@ public final class LessonController {
         return false;
       }
     });
+    transcript.setOnSegmentAction(this::onSegmentAction);
     transcript.addEventFilter(ScrollEvent.SCROLL, e -> follow = false);
     state
         .activeSegmentIdProperty()

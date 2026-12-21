@@ -281,4 +281,37 @@ class LessonScreenTest {
           .containsOnly("1");
     });
   }
+
+  @Test
+  void theClassCanBeRenamedEditedAndDeletedFromItsScreen() throws Exception {
+    Fx.run(() -> {
+      Open o = open(1300);
+      assertThat(o.find("#lessonMenu").isVisible()).isTrue();
+      long id = o.state().getLessonId();
+
+      dev.voxnote.controller.LessonControllerAccess.rename(o.ctx().navigator(), "Límites (repaso)");
+      o.layout();
+      assertThat(((Label) o.find("#titleLabel")).getText()).isEqualTo("Límites (repaso)");
+      assertThat(o.ctx().home().recent())
+          .anySatisfy(c -> {
+            assertThat(c.id()).isEqualTo(id);
+            assertThat(c.title()).isEqualTo("Límites (repaso)");
+          });
+
+      int before = o.state().segments().size();
+      Segment first = o.state().segments().getFirst();
+      dev.voxnote.controller.LessonControllerAccess.addBelow(
+          o.ctx().navigator(), first, "Párrafo que faltó.");
+      o.layout();
+      assertThat(o.state().segments()).hasSize(before + 1);
+      assertThat(o.state().segments().get(1).text()).isEqualTo("Párrafo que faltó.");
+      TranscriptListView list = (TranscriptListView) o.find("#transcript");
+      assertThat(list.getItems()).hasSize(before + 1);
+      assertThat(o.scene().getRoot().lookupAll(".segment-more-button")).isNotEmpty();
+
+      dev.voxnote.controller.LessonControllerAccess.delete(o.ctx().navigator());
+      assertThat(o.navigatorScreen()).isEqualTo(Navigator.Screen.HOME);
+      assertThat(o.ctx().home().recent()).noneMatch(c -> c.id() == id);
+    });
+  }
 }

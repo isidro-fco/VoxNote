@@ -6,6 +6,7 @@ import dev.voxnote.model.repository.SegmentRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 /** SQLite implementation of {@link SegmentRepository}. Inserts also feed segment_fts. */
 public final class SqliteSegmentRepository implements SegmentRepository {
@@ -60,6 +61,103 @@ public final class SqliteSegmentRepository implements SegmentRepository {
   @Override
   public void updateText(long id, String text) {
     db.write(c -> Jdbc.update(c, "UPDATE segment SET text = ?, edited = 1 WHERE id = ?", text, id));
+  }
+
+  /** Far above any real index: moving rows there first keeps UNIQUE(lesson_id, idx) happy. */
+  private static final int SHIFT = 1_000_000;
+
+  @Override
+  public Segment insertAfter(long lessonId, int afterIdx, long startMs, long endMs, String text) {
+    return db.write(c -> {
+      Jdbc.update(
+          c,
+          "UPDATE segment SET idx = idx + ? WHERE lesson_id = ? AND idx > ?",
+          SHIFT,
+          lessonId,
+          afterIdx);
+      Jdbc.update(
+          c,
+          "UPDATE segment SET idx = idx - ? + 1 WHERE lesson_id = ? AND idx >= ?",
+          SHIFT,
+          lessonId,
+          SHIFT);
+      long id =
+          Jdbc.insert(
+              c,
+              "INSERT INTO segment(lesson_id, idx, start_ms, end_ms, text, edited)"
+                  + " VALUES (?, ?, ?, ?, ?, 1)",
+              lessonId,
+              afterIdx + 1,
+              startMs,
+              endMs,
+              text);
+      return new Segment(id, lessonId, afterIdx + 1, startMs, endMs, text, true);
+    });
+  }
+
+  @Override
+  public void delete(long id) {
+    db.write(c -> {
+      Optional<long[]> row =
+          Jdbc.one(
+              c,
+              "SELECT lesson_id, idx FROM segment WHERE id = ?",
+              rs -> new long[] {rs.getLong(1), rs.getLong(2)},
+              id);
+      if (row.isEmpty()) {
+        return null;
+      }
+      Jdbc.update(c, "DELETE FROM segment WHERE id = ?", id);
+      closeGap(c, row.get()[0], (int) row.get()[1]);
+      return null;
+    });
+  }
+
+  @Override
+  public Segment mergeWithNext(long id) {
+    return db.write(c -> {
+      Segment first =
+          Jdbc.one(c, "SELECT * FROM segment WHERE id = ?", this::map, id)
+              .orElseThrow(() -> new IllegalArgumentException("No existe el párrafo"));
+      Segment second =
+          Jdbc.one(
+                  c,
+                  "SELECT * FROM segment WHERE lesson_id = ? AND idx = ?",
+                  this::map,
+                  first.lessonId(),
+                  first.idx() + 1)
+              .orElseThrow(() -> new IllegalArgumentException("Es el último párrafo"));
+      String text = (first.text().strip() + " " + second.text().strip()).strip();
+      long end = Math.max(first.endMs(), second.endMs());
+      Jdbc.update(
+          c,
+          "UPDATE bookmark SET segment_id = ? WHERE segment_id = ?"
+              + " AND NOT EXISTS (SELECT 1 FROM bookmark WHERE segment_id = ?)",
+          first.id(),
+          second.id(),
+          first.id());
+      Jdbc.update(c, "DELETE FROM segment WHERE id = ?", second.id());
+      Jdbc.update(
+          c, "UPDATE segment SET text = ?, end_ms = ?, edited = 1 WHERE id = ?", text, end, id);
+      closeGap(c, first.lessonId(), second.idx());
+      return new Segment(id, first.lessonId(), first.idx(), first.startMs(), end, text, true);
+    });
+  }
+
+  /** After the paragraph at {@code idx} left, the following ones move up one place. */
+  private static void closeGap(java.sql.Connection c, long lessonId, int idx) throws SQLException {
+    Jdbc.update(
+        c,
+        "UPDATE segment SET idx = idx + ? WHERE lesson_id = ? AND idx > ?",
+        SHIFT,
+        lessonId,
+        idx);
+    Jdbc.update(
+        c,
+        "UPDATE segment SET idx = idx - ? - 1 WHERE lesson_id = ? AND idx >= ?",
+        SHIFT,
+        lessonId,
+        SHIFT);
   }
 
   @Override
