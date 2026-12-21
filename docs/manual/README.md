@@ -206,6 +206,7 @@ Desinstalar VoxNote **no** borra tus datos. Para empezar de cero, borra la carpe
 | La transcripción va lenta | Usa el nivel Balanceada o Rápida y actualiza el driver de tu tarjeta gráfica |
 | El micrófono no graba | Windows: revisa en Privacidad → Micrófono que las apps de escritorio tengan permiso. Linux: elige el micrófono en Configuración → Sonido → Entrada |
 | Un archivo no se importa | El mensaje dice el formato detectado; prueba convertirlo a MP3 o MP4 |
+| «YouTube pide un componente (Deno)…» | Vuelve a instalar VoxNote (trae Deno). En Linux también sirve instalar Deno o Node 22 o más nuevo. Configuración → Enlaces dice cuál se está usando |
 | «El sitio rechazó la descarga» o un enlace deja de bajar | Configuración → Enlaces → **Actualizar descargador** y vuelve a intentarlo con **Continuar** |
 | «El video es privado o pide iniciar sesión» | VoxNote no baja esos videos; si tienes el archivo, impórtalo con **Elegir archivos** |
 | No aparece «Traducir al español» | La clase ya está en español, o falta el modelo de Resumen y repaso (Configuración) |

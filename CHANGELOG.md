@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones con [SemVer](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-20
+
+### Corregido
+
+- **Los enlaces de YouTube fallaban con «El sitio rechazó la descarga».** YouTube ahora pide resolver un desafío en JavaScript y la 1.2.0 no traía con qué. El instalador incluye Deno (MIT) para yt-dlp; si falta, VoxNote usa Deno o Node 22+ instalados en tu computadora (también los de nvm).
+- Configuración → Enlaces dice qué se usa para YouTube, o avisa si falta.
+- Se baja el audio en estéreo o mono: una pista de 6 canales triplicaba la descarga sin servir para una clase.
+
 ## [1.2.0] - 2026-12-20
 
 Clases desde un enlace y traducción al español, sin que el texto salga de tu equipo.

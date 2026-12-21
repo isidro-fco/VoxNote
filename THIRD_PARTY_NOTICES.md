@@ -29,6 +29,7 @@ En la app instalada, el **texto íntegro** de cada licencia está en la carpeta 
 | llama.cpp (con ggml) | b13537 | MIT | `legal/licenses/MIT-llama.cpp.txt` | Motor de resúmenes `voxnote-llm` |
 | nlohmann/json | 3.12.0 | MIT | Encabezado de la licencia en su código, compilado dentro de los motores | JSON en los motores |
 | FFmpeg (compilación LGPL de BtbN/FFmpeg-Builds, sin componentes GPL; binario aparte) | 8.1.4 | LGPL-2.1 o posterior | `ffmpeg/LICENSE-ffmpeg.txt` | Convertir audio y video |
+| Deno (ejecutable independiente; binario aparte) | 2.9.9 | MIT | `yt-dlp/LICENSE-deno.md` | Resolver los desafíos de YouTube para yt-dlp (v1.2.1, ADR-020) |
 | yt-dlp (ejecutable independiente; binario aparte) | 2026.12.12 | Unlicense; trae Python (PSF-2.0) y otras librerías, cada una con su licencia; en Linux incluye GNU Readline (GPL-3.0) | `yt-dlp/LICENSE` y `yt-dlp/THIRD_PARTY_LICENSES.txt` | Bajar el audio de un enlace (v1.2, ADR-020) |
 
 ### yt-dlp y sus componentes
