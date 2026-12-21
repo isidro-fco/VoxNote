@@ -86,6 +86,26 @@ class LibraryScreensTest {
   }
 
   @Test
+  void searchAlsoFindsTranslatedParagraphs() throws Exception {
+    Fx.run(() -> {
+      AppContext ctx = DemoData.filled();
+      DemoData.englishLesson(ctx);
+      Open o = open(ctx, 1300);
+      o.ctx().navigator().openSearch("Ciudad de Mexico");
+      o.layout();
+      assertThat(o.count(".search-group")).isEqualTo(1);
+      assertThat(o.count(".search-hit")).isEqualTo(1);
+      Label tag = (Label) o.scene().getRoot().lookup(".search-hit .note-tag");
+      assertThat(tag.getText()).isEqualTo("Traducción");
+
+      Button time = (Button) o.scene().getRoot().lookup(".search-hit .time-link");
+      assertThat(time.getText()).isEqualTo("00:15");
+      time.fire();
+      assertThat(o.ctx().navigator().getCurrent()).isEqualTo(Navigator.Screen.LESSON);
+    });
+  }
+
+  @Test
   void ctrlShiftFOpensTheSearch() throws Exception {
     Fx.run(() -> {
       Open o = open(DemoData.filled(), 1300);

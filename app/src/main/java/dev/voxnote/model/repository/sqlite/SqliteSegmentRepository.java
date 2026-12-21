@@ -71,11 +71,14 @@ public final class SqliteSegmentRepository implements SegmentRepository {
     return db.read(c ->
         Jdbc.query(
             c,
-            "SELECT s.id FROM segment_fts f JOIN segment s ON s.id = f.rowid"
-                + " WHERE segment_fts MATCH ? AND s.lesson_id = ? ORDER BY s.idx",
+            "SELECT s.id FROM segment s WHERE s.lesson_id = ? AND (s.id IN"
+                + " (SELECT rowid FROM segment_fts WHERE segment_fts MATCH ?) OR s.id IN"
+                + " (SELECT rowid FROM segment_translation_fts"
+                + " WHERE segment_translation_fts MATCH ?)) ORDER BY s.idx",
             rs -> rs.getLong(1),
+            lessonId,
             match,
-            lessonId));
+            match));
   }
 
   @Override
@@ -103,6 +106,14 @@ public final class SqliteSegmentRepository implements SegmentRepository {
                 + "), bm25(note_fts)"
                 + "  FROM note_fts JOIN note n ON n.id = note_fts.rowid"
                 + "  WHERE note_fts MATCH ?"
+                + " UNION ALL"
+                + " SELECT 'TRANSLATION', s.id, s.lesson_id, s.start_ms,"
+                + "  snippet(segment_translation_fts, 0, "
+                + marks
+                + "), bm25(segment_translation_fts)"
+                + "  FROM segment_translation_fts"
+                + "  JOIN segment s ON s.id = segment_translation_fts.rowid"
+                + "  WHERE segment_translation_fts MATCH ?"
                 + ") h JOIN lesson l ON l.id = h.lesson_id JOIN subject su ON su.id = l.subject_id"
                 + " ORDER BY h.score, l.created_at DESC, h.at_ms LIMIT ?",
             rs ->
@@ -116,6 +127,7 @@ public final class SqliteSegmentRepository implements SegmentRepository {
                     rs.getString("color"),
                     rs.getLong("at_ms"),
                     rs.getString("snip")),
+            match,
             match,
             match,
             limit));

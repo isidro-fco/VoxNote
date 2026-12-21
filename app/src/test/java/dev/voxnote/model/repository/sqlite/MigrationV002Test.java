@@ -39,7 +39,7 @@ class MigrationV002Test {
     }
 
     try (Database db = Database.open(file, Clock.systemUTC())) {
-      assertThat(MigrationRunner.currentVersion(db)).isEqualTo(2);
+      assertThat(MigrationRunner.currentVersion(db)).isEqualTo(MigrationRunner.MIGRATIONS.size());
       db.write(c -> {
         try (Statement st = c.createStatement()) {
           ResultSet rs = st.executeQuery("SELECT id, kind, status FROM job");

@@ -18,7 +18,7 @@
     <VBox spacing="4">
       <Label styleClass="home-title" text="Buscar en todas las clases"/>
       <Label styleClass="home-subtitle" wrapText="true"
-             text="Busca en las transcripciones y en tus notas, sin importar tildes ni mayúsculas."/>
+             text="Busca en las transcripciones, sus traducciones y tus notas, sin importar tildes ni mayúsculas."/>
     </VBox>
     <BsRow gutter="20">
       <BsCol xs="12" lg="8">

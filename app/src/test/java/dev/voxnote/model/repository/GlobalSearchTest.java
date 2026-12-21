@@ -14,6 +14,7 @@ import dev.voxnote.model.repository.sqlite.SqliteLessonRepository;
 import dev.voxnote.model.repository.sqlite.SqliteNoteRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSegmentRepository;
 import dev.voxnote.model.repository.sqlite.SqliteSubjectRepository;
+import dev.voxnote.model.repository.sqlite.SqliteTranslationRepository;
 import dev.voxnote.model.service.BookmarkService;
 import dev.voxnote.model.service.SearchService;
 import java.time.Clock;
@@ -91,6 +92,56 @@ class GlobalSearchTest {
           assertThat(g.hits()).extracting(SearchHit::atMs).containsExactly(0L, 60_000L);
         });
     assertThat(new SearchService(segments).searchAll("  ")).isEmpty();
+  }
+
+  @Test
+  void translatedParagraphsAreFoundByTheirSpanishText() {
+    long en =
+        new SqliteLessonRepository(db)
+            .create(
+                new NewLesson(
+                    new SqliteSubjectRepository(db).create("Biología", "#84A98C").id(),
+                    "Lecture 3",
+                    null,
+                    "en",
+                    "https://example.org/v",
+                    "es"))
+            .id();
+    long hello = segments.insert(Segment.of(en, 0, 0, 4_000, "The cell divides.")).id();
+    long bye = segments.insert(Segment.of(en, 1, 9_000, 12_000, "Mitosis is a process.")).id();
+    var translations = new SqliteTranslationRepository(db);
+    translations.saveTexts(
+        en, java.util.Map.of(hello, "La célula se divide.", bye, "La mitosis es un proceso."));
+
+    // Without accents, by prefix, with the words marked, at the paragraph's minute.
+    assertThat(segments.searchAll("celula", 50))
+        .singleElement()
+        .satisfies(h -> {
+          assertThat(h.kind()).isEqualTo(SearchHit.Kind.TRANSLATION);
+          assertThat(h.id()).isEqualTo(hello);
+          assertThat(h.lessonTitle()).isEqualTo("Lecture 3");
+          assertThat(h.atMs()).isZero();
+          assertThat(h.snippet()).contains(SearchHit.MARK_START + "célula" + SearchHit.MARK_END);
+        });
+    assertThat(segments.searchInLesson(en, "proces")).containsExactly(bye);
+    assertThat(segments.searchInLesson(en, "cell")).containsExactly(hello); // the original too
+
+    // Text and translation both match: one row in the results.
+    assertThat(segments.searchAll("mitosis", 50)).hasSize(2);
+    assertThat(new SearchService(segments).searchAll("mitosis"))
+        .singleElement()
+        .satisfies(
+            g -> assertThat(g.hits()).singleElement().extracting(SearchHit::id).isEqualTo(bye));
+
+    // A new translation replaces the old one in the index; a corrected paragraph drops its
+    // translation (V002 trigger), and so does a deleted lesson.
+    translations.saveTexts(en, java.util.Map.of(hello, "La celda se divide."));
+    assertThat(segments.searchAll("celula", 50)).isEmpty();
+    assertThat(segments.searchAll("celda", 50)).hasSize(1);
+    segments.updateText(hello, "The cell splits.");
+    assertThat(segments.searchAll("celda", 50)).isEmpty();
+    new SqliteLessonRepository(db).delete(en);
+    assertThat(segments.searchAll("proceso", 50)).isEmpty();
   }
 
   @Test

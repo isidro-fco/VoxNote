@@ -124,12 +124,14 @@ public final class SearchController {
     Button time = new Button(SegmentCell.formatTime(h.atMs()));
     time.getStyleClass().add("time-link");
     time.setFocusTraversable(false);
+    time.setMinWidth(Region.USE_PREF_SIZE); // the snippet wraps; the minute is never cut
     TextFlow text = highlighted(h.snippet());
     text.getStyleClass().add("search-snippet");
     HBox row = new HBox(10, time);
-    if (h.kind() == SearchHit.Kind.NOTE) {
-      Label tag = new Label("Nota");
+    if (h.kind() != SearchHit.Kind.SEGMENT) {
+      Label tag = new Label(h.kind() == SearchHit.Kind.NOTE ? "Nota" : "Traducción");
       tag.getStyleClass().add("note-tag");
+      tag.setMinWidth(Region.USE_PREF_SIZE);
       row.getChildren().add(tag);
     }
     row.getChildren().add(text);

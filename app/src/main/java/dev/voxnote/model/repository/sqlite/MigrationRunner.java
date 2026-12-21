@@ -16,7 +16,8 @@ public final class MigrationRunner {
 
   /** Every migration, in order. Version N is the N-th entry. */
   static final List<String> MIGRATIONS =
-      List.of("V001__init.sql", "V002__enlaces_y_traduccion.sql");
+      List.of(
+          "V001__init.sql", "V002__enlaces_y_traduccion.sql", "V003__busqueda_en_traducciones.sql");
 
   private MigrationRunner() {}
 

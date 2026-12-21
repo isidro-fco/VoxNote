@@ -23,7 +23,9 @@ public record SearchHit(
   /** Where the match is. */
   public enum Kind {
     SEGMENT,
-    NOTE
+    NOTE,
+    /** A paragraph found by its Spanish translation; {@code id} is the segment id. */
+    TRANSLATION
   }
 
   public SearchHit {

@@ -21,14 +21,16 @@ public interface SegmentRepository {
   void updateText(long id, String text);
 
   /**
-   * Ids of a lesson's segments that match a search, in transcript order. Accent and case
-   * insensitive; every word must appear, and the last one may be the start of a word.
+   * Ids of a lesson's segments that match a search in their text or in their translation, in
+   * transcript order. Accent and case insensitive; every word must appear, and the last one may be
+   * the start of a word.
    */
   List<Long> searchInLesson(long lessonId, String query);
 
   /**
-   * Paragraphs and notes of every lesson that match a search, best matches first, at most {@code
-   * limit} (ROADMAP §9.7). Same matching rules as {@link #searchInLesson}.
+   * Paragraphs, translated paragraphs and notes of every lesson that match a search, best matches
+   * first, at most {@code limit} (ROADMAP §9.7). A paragraph whose text and translation both match
+   * comes twice, once of each kind. Same matching rules as {@link #searchInLesson}.
    */
   List<dev.voxnote.model.domain.SearchHit> searchAll(String query, int limit);
 }

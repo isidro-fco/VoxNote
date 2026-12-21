@@ -176,6 +176,11 @@ class ScreenshotsTest {
             LibraryScreensTest.Open search = LibraryScreensTest.open(DemoData.filled(), width);
             search.ctx().navigator().openSearch("forma normal");
             shoot(search, "search-" + width + ".png");
+            AppContext withEnglish = DemoData.filled();
+            DemoData.englishLesson(withEnglish);
+            LibraryScreensTest.Open translated = LibraryScreensTest.open(withEnglish, width);
+            translated.ctx().navigator().openSearch("usamos");
+            shoot(translated, "search-translated-" + width + ".png");
             LibraryScreensTest.Open marks = LibraryScreensTest.open(DemoData.filled(), width);
             marks.ctx().navigator().openBookmarks();
             shoot(marks, "bookmarks-" + width + ".png");
