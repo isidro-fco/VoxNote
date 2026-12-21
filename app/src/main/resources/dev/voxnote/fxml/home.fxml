@@ -72,6 +72,16 @@
                  text="Audio o video: MP3, WAV, M4A, MP4, MKV y más. También puedes elegirlas."/>
           <Button fx:id="chooseButton" styleClass="btn, btn-primary" text="Elegir archivos"
                   onAction="#onChooseFiles"/>
+          <Label styleClass="card-text, link-or" text="o pega el enlace de un video"/>
+          <HBox styleClass="link-row" maxWidth="560">
+            <TextField fx:id="linkField" styleClass="form-control" HBox.hgrow="ALWAYS"
+                       promptText="https://www.youtube.com/watch?v=…" onAction="#onImportLink"
+                       accessibleText="Enlace de YouTube u otro sitio para importar la clase"/>
+            <Button fx:id="linkButton" styleClass="btn, btn-default" text="Importar enlace"
+                    onAction="#onImportLink">
+              <graphic><Icon glyph="LINK" size="16"/></graphic>
+            </Button>
+          </HBox>
         </VBox>
       </BsCol>
       <BsCol fx:id="recordCol" xs="12" lg="4">

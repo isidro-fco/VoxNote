@@ -88,6 +88,16 @@ public final class LessonService {
     this.studyAvailable = available;
   }
 
+  private TranslationService translation;
+  private dev.voxnote.model.state.TranslationState translationState;
+
+  /** Shows each lesson's translation in {@code state} (ADR-020). */
+  public void setTranslation(
+      TranslationService service, dev.voxnote.model.state.TranslationState state) {
+    this.translation = service;
+    this.translationState = state;
+  }
+
   /** Loads a lesson into the state and its audio into the player, at the last position. */
   public LessonDetails open(long lessonId) {
     Lesson lesson =
@@ -114,6 +124,7 @@ public final class LessonService {
             notes.list(lessonId));
     state.open(details);
     openStudy(lesson);
+    openTranslation(lesson);
     if (!lesson.audioPath().isEmpty()) {
       playback.load(
           lessonId, Path.of(lesson.audioPath()), lesson.durationMs(), lesson.lastPositionMs());
@@ -142,12 +153,41 @@ public final class LessonService {
     studyState.open(lesson.id(), status, summary, study.findQuiz(lesson.id()));
   }
 
+  private void openTranslation(Lesson lesson) {
+    if (translation == null) {
+      return;
+    }
+    String source = TranslationService.sourceLanguage(lesson);
+    java.util.Map<Long, String> texts = translation.textsOf(lesson.id());
+    int missing = translation.untranslated(lesson.id()).size();
+    dev.voxnote.model.state.TranslationState.Status status;
+    if (translation.isActive(lesson.id())) {
+      status = dev.voxnote.model.state.TranslationState.Status.QUEUED;
+    } else if (!texts.isEmpty()) {
+      status =
+          missing == 0
+              ? dev.voxnote.model.state.TranslationState.Status.READY
+              : dev.voxnote.model.state.TranslationState.Status.PARTIAL;
+    } else if (dev.voxnote.model.study.Languages.isSpanish(source)) {
+      status = dev.voxnote.model.state.TranslationState.Status.NOT_NEEDED;
+    } else if (!translation.available()) {
+      status = dev.voxnote.model.state.TranslationState.Status.UNAVAILABLE;
+    } else {
+      status = dev.voxnote.model.state.TranslationState.Status.NONE;
+    }
+    translationState.open(
+        lesson.id(), status, dev.voxnote.model.study.Languages.name(source), texts, missing);
+  }
+
   /** Leaves the lesson: stores the position and releases the audio. */
   public void close() {
     playback.unload();
     state.close();
     if (studyState != null) {
       studyState.close();
+    }
+    if (translationState != null) {
+      translationState.close();
     }
   }
 
@@ -161,7 +201,13 @@ public final class LessonService {
         state
             .segment(segmentId)
             .orElseThrow(() -> new IllegalArgumentException("No existe el párrafo"));
-    segments.updateText(segmentId, clean);
+    if (clean.equals(current.text())) {
+      return current; // nothing changed: keep its translation
+    }
+    segments.updateText(segmentId, clean); // also drops its translation (V002 trigger)
+    if (translationState != null) {
+      translationState.forget(segmentId);
+    }
     Segment fixed =
         new Segment(
             current.id(),

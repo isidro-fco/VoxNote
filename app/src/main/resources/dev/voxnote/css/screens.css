@@ -43,6 +43,19 @@
 .resume-card { -fx-spacing: 8px; -fx-padding: 18px; -fx-min-height: 120px; }
 .subject-dot { -fx-min-width: 10px; -fx-min-height: 10px; -fx-max-width: 10px; -fx-max-height: 10px; -fx-background-radius: 999px; }
 
+.drop-zone .link-or { -fx-padding: 6px 0 0 0; -fx-font-size: 12px; }
+.drop-zone .link-row { -fx-spacing: 8px; -fx-alignment: center; }
+.drop-zone .link-row .icon > .icon-shape { -fx-fill: -vx-cinnamon; }
+.drop-zone .link-row .text-field {
+  -fx-background-color: -vx-ivory;
+  -fx-background-radius: 8px;
+  -fx-border-color: -vx-sand;
+  -fx-border-radius: 8px;
+  -fx-padding: 9px 12px;
+  -fx-font-size: 13px;
+}
+.drop-zone .link-row .text-field:focused { -fx-border-color: -vx-cinnamon; }
+.translate-check { -fx-padding: 4px 0 0 0; }
 .drop-zone:drag-over { -fx-background-color: -vx-peach; -fx-border-color: -vx-cinnamon; }
 
 .home-message { -fx-font-size: 13px; }
@@ -369,3 +382,35 @@
 .setup-notice .btn { -fx-min-width: 112px; }
 .setup-notice .btn-primary .text { -fx-fill: -vx-ivory; }
 .move-pending { -fx-font-size: 12px; -fx-text-fill: -vx-cinnamon; -fx-wrap-text: true; }
+
+/* ---- Lesson: translation to Spanish (ADR-020) ---- */
+.translation-bar {
+  -fx-background-color: -vx-cream;
+  -fx-background-radius: 10px;
+  -fx-padding: 8px 10px;
+  -fx-alignment: center-left;
+}
+.translation-info { -fx-spacing: 8px; -fx-alignment: center-left; }
+.translation-info .icon > .icon-shape { -fx-fill: -vx-cinnamon; }
+.translation-text { -fx-font-size: 13px; -fx-text-fill: -vx-ink-2; }
+.translation-progress { -fx-pref-width: 120px; }
+.segmented {
+  -fx-background-color: -vx-ivory;
+  -fx-background-radius: 8px;
+  -fx-border-color: -vx-sand;
+  -fx-border-radius: 8px;
+  -fx-padding: 2px;
+  -fx-spacing: 2px;
+}
+.segmented-button {
+  -fx-background-color: transparent;
+  -fx-background-radius: 6px;
+  -fx-text-fill: -vx-muted;
+  -fx-padding: 4px 10px;
+  -fx-font-size: 12px;
+  -fx-cursor: hand;
+}
+.segmented-button, .segmented-button > .text { -fx-font-family: "Plus Jakarta Sans SemiBold"; }
+.segmented-button:hover { -fx-background-color: -vx-cream; }
+.segmented-button:selected { -fx-background-color: -vx-peach; -fx-text-fill: -vx-cinnamon-dark; }
+.segmented-button:focused { -fx-border-color: -vx-cinnamon; -fx-border-radius: 6px; }

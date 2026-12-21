@@ -103,6 +103,9 @@ public final class AppContext implements AutoCloseable {
   private final StudyState studyState;
   private final StudyRepository study;
   private final StudyAiService studyAi;
+  private final dev.voxnote.model.service.TranslationService translation;
+  private final dev.voxnote.model.state.TranslationState translationState;
+  private final dev.voxnote.model.service.LinkImportService links;
   private final SubjectService subjects;
   private final ImportService imports;
   private final TranscriptionService transcription;
@@ -194,6 +197,16 @@ public final class AppContext implements AutoCloseable {
             app::toast);
     subjects = new SubjectService(subjectRepo);
     imports = new ImportService(lessons, queue, ffmpeg, paths, events);
+    links =
+        new dev.voxnote.model.service.LinkImportService(
+            lessons,
+            queue,
+            new dev.voxnote.model.link.YtDlpDownloader(
+                dev.voxnote.model.AppHome.dir(),
+                () -> paths.root().resolve("tools"),
+                ffmpeg::binary),
+            paths,
+            events);
     transcription =
         new TranscriptionService(
             lessons,
@@ -230,7 +243,26 @@ public final class AppContext implements AutoCloseable {
             asrClient::unload, // never Whisper and the LLM at once (§11.2)
             events,
             studyState);
-    transcription.setAfterTranscription(studyAi::queueAfterTranscription);
+    translationState = new dev.voxnote.model.state.TranslationState(FxDispatcher.fx());
+    translation =
+        new dev.voxnote.model.service.TranslationService(
+            lessons,
+            segments,
+            new dev.voxnote.model.repository.sqlite.SqliteTranslationRepository(db),
+            queue,
+            llmClient,
+            models::llmSettings,
+            asrClient::unload, // never Whisper and the LLM at once (§11.2)
+            translationState);
+    // After a transcription: the summary first (it sets the lesson's status), then the
+    // translation asked for at import (ADR-020), which leaves the status alone.
+    java.util.function.LongPredicate afterTranscription =
+        id -> {
+          boolean summarizing = studyAi.queueAfterTranscription(id);
+          translation.queueAfterTranscription(id);
+          return summarizing;
+        };
+    transcription.setAfterTranscription(afterTranscription);
     ReviewService review = new ReviewService(study, studyState);
     // Live recording has its own voxnote-asr process: a file being transcribed never delays it.
     liveEngine =
@@ -265,11 +297,13 @@ public final class AppContext implements AutoCloseable {
             liveState,
             Clock.systemUTC(),
             ZoneId.systemDefault());
-    live.setAfterTranscription(studyAi::queueAfterTranscription);
+    live.setAfterTranscription(afterTranscription);
     queue
         .register(JobKind.PREPARE_AUDIO, imports)
         .register(JobKind.TRANSCRIBE, transcription)
-        .register(JobKind.SUMMARIZE, studyAi);
+        .register(JobKind.SUMMARIZE, studyAi)
+        .register(JobKind.DOWNLOAD, links)
+        .register(JobKind.TRANSLATE, translation);
     // The Resumen tab offers to generate once the study model gets installed.
     modelsState
         .entries()
@@ -295,6 +329,7 @@ public final class AppContext implements AutoCloseable {
             lessonState,
             ZoneId.systemDefault());
     lessonService.setStudy(study, studyState, models::llmInstalled);
+    lessonService.setTranslation(translation, translationState);
 
     exports =
         new ExportService(
@@ -324,7 +359,9 @@ public final class AppContext implements AutoCloseable {
                 liveState,
                 live,
                 app,
-                modelsState));
+                modelsState,
+                links,
+                translation));
     controllers.put(
         LiveController.class, () -> new LiveController(liveState, live, app, navigator));
     controllers.put(
@@ -354,7 +391,9 @@ public final class AppContext implements AutoCloseable {
                 studyState,
                 studyAi,
                 review,
-                exports));
+                exports,
+                translationState,
+                translation));
   }
 
   /** The app's real context, with its data under {@link AppPaths#detect()}. */
@@ -464,6 +503,19 @@ public final class AppContext implements AutoCloseable {
 
   StudyRepository study() {
     return study;
+  }
+
+  dev.voxnote.model.service.TranslationService translation() {
+    return translation;
+  }
+
+  dev.voxnote.model.state.TranslationState translationState() {
+    return translationState;
+  }
+
+  /** Used by tests: stores translated paragraphs as the TRANSLATE job would. */
+  dev.voxnote.model.repository.TranslationRepository translations() {
+    return new dev.voxnote.model.repository.sqlite.SqliteTranslationRepository(db);
   }
 
   AppPaths paths() {

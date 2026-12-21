@@ -44,6 +44,8 @@ public final class HomeState implements LessonEvents {
 
   private final StringProperty shownTitle = new SimpleStringProperty("");
   private final ObjectProperty<LessonStatus> shownStatus = new SimpleObjectProperty<>();
+  private final javafx.beans.property.BooleanProperty shownDownloading =
+      new javafx.beans.property.SimpleBooleanProperty(false);
   private final DoubleProperty shownProgress = new SimpleDoubleProperty(0);
   private final ObservableList<Segment> shownSegments = FXCollections.observableArrayList();
   private final StringProperty message = new SimpleStringProperty("");
@@ -81,7 +83,10 @@ public final class HomeState implements LessonEvents {
       cards.stream()
           .filter(c -> c.id() == shownLessonId.get())
           .findFirst()
-          .ifPresent(c -> shownStatus.set(c.status()));
+          .ifPresent(c -> {
+            shownStatus.set(c.status());
+            shownDownloading.set(c.downloading());
+          });
     });
   }
 
@@ -97,6 +102,7 @@ public final class HomeState implements LessonEvents {
           .ifPresent(c -> {
             shownTitle.set(c.title());
             shownStatus.set(c.status());
+            shownDownloading.set(c.downloading());
           });
       shownProgress.set(shownStatus.get() == LessonStatus.READY ? 1 : 0);
       shownSegments.setAll(stored);
@@ -122,6 +128,7 @@ public final class HomeState implements LessonEvents {
       if (shownLessonId.get() == lesson.id()) {
         shownTitle.set(lesson.title());
         shownStatus.set(lesson.status());
+        shownDownloading.set(LessonCard.isDownloading(lesson));
         if (lesson.status() == LessonStatus.TRANSCRIBING
             || lesson.status() == LessonStatus.PREPARING) {
           shownProgress.set(0);
@@ -197,6 +204,11 @@ public final class HomeState implements LessonEvents {
 
   public StringProperty shownTitleProperty() {
     return shownTitle;
+  }
+
+  /** True while the shown lesson downloads its file from a link. */
+  public javafx.beans.property.BooleanProperty shownDownloadingProperty() {
+    return shownDownloading;
   }
 
   public ObjectProperty<LessonStatus> shownStatusProperty() {

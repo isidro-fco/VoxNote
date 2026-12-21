@@ -12,10 +12,12 @@ import dev.voxnote.model.service.LessonService;
 import dev.voxnote.model.service.PlaybackService;
 import dev.voxnote.model.service.ReviewService;
 import dev.voxnote.model.service.StudyAiService;
+import dev.voxnote.model.service.TranslationService;
 import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.LessonState;
 import dev.voxnote.model.state.StudyState;
 import dev.voxnote.model.state.StudyTab;
+import dev.voxnote.model.state.TranslationState;
 import dev.voxnote.view.control.Icon;
 import dev.voxnote.view.control.SegmentCell;
 import dev.voxnote.view.control.SummaryView;
@@ -71,6 +73,8 @@ public final class LessonController {
   private final StudyState study;
   private final StudyAiService studyAi;
   private final ReviewService review;
+  private final TranslationState translation;
+  private final TranslationService translator;
 
   @FXML private ScrollPane lessonScroll;
   @FXML private Label crumbSubject;
@@ -97,6 +101,15 @@ public final class LessonController {
   @FXML private TextField searchField;
   @FXML private Label matchLabel;
   @FXML private TranscriptListView transcript;
+  @FXML private javafx.scene.layout.FlowPane translationBar;
+  @FXML private Label translationLabel;
+  @FXML private ProgressBar translationProgress;
+  @FXML private HBox translationViews;
+  @FXML private ToggleGroup translationViewGroup;
+  @FXML private ToggleButton viewOriginal;
+  @FXML private ToggleButton viewSpanish;
+  @FXML private ToggleButton viewBoth;
+  @FXML private Button translationAction;
   @FXML private HBox studyHeader;
   @FXML private ToggleGroup studyTabs;
   @FXML private ToggleButton tabSummary;
@@ -167,8 +180,12 @@ public final class LessonController {
       StudyState study,
       StudyAiService studyAi,
       ReviewService review,
-      ExportService exports) {
+      ExportService exports,
+      TranslationState translation,
+      TranslationService translator) {
     this.exports = exports;
+    this.translation = translation;
+    this.translator = translator;
     this.state = state;
     this.lessons = lessons;
     this.playback = playback;
@@ -187,6 +204,7 @@ public final class LessonController {
     bindStudyPanel();
     bindSummary();
     bindReview();
+    bindTranslation();
     lessonScroll
         .sceneProperty()
         .addListener((obs, old, scene) -> {
@@ -224,6 +242,128 @@ public final class LessonController {
   void leave() {
     searchDelay.stop();
     lessons.close();
+  }
+
+  // ---- translation (ADR-020) ----
+
+  private void bindTranslation() {
+    Bindings.bindContent(transcript.getTranslations(), translation.texts());
+    transcript.viewProperty().bind(translation.viewProperty());
+    javafx.beans.binding.BooleanBinding shown =
+        translation.statusProperty().isNotEqualTo(TranslationState.Status.NOT_NEEDED);
+    translationBar.visibleProperty().bind(shown);
+    translationBar.managedProperty().bind(shown);
+    javafx.beans.binding.BooleanBinding busy =
+        translation
+            .statusProperty()
+            .isEqualTo(TranslationState.Status.QUEUED)
+            .or(translation.statusProperty().isEqualTo(TranslationState.Status.TRANSLATING));
+    translationProgress.visibleProperty().bind(busy);
+    translationProgress.managedProperty().bind(busy);
+    translationProgress
+        .progressProperty()
+        .bind(
+            Bindings.when(translation.statusProperty().isEqualTo(TranslationState.Status.QUEUED))
+                .then(-1.0)
+                .otherwise(translation.progressProperty()));
+    javafx.beans.binding.BooleanBinding hasText = Bindings.isNotEmpty(translation.texts());
+    translationViews.visibleProperty().bind(hasText);
+    translationViews.managedProperty().bind(hasText);
+    translationLabel
+        .textProperty()
+        .bind(
+            Bindings.createStringBinding(
+                () -> translationText(translation),
+                translation.statusProperty(),
+                translation.stepProperty(),
+                translation.messageProperty(),
+                translation.missingProperty(),
+                translation.sourceLanguageProperty()));
+    translationAction
+        .textProperty()
+        .bind(
+            Bindings.createStringBinding(
+                () -> translationActionText(translation.statusProperty().get()),
+                translation.statusProperty()));
+    javafx.beans.binding.BooleanBinding actionShown =
+        translation.statusProperty().isNotEqualTo(TranslationState.Status.READY);
+    translationAction.visibleProperty().bind(actionShown);
+    translationAction.managedProperty().bind(actionShown);
+
+    viewOriginal.setUserData(TranslationState.View.ORIGINAL);
+    viewSpanish.setUserData(TranslationState.View.SPANISH);
+    viewBoth.setUserData(TranslationState.View.BOTH);
+    selectView(translation.viewProperty().get());
+    translation.viewProperty().addListener((obs, old, v) -> selectView(v));
+    translationViewGroup
+        .selectedToggleProperty()
+        .addListener((obs, old, t) -> {
+          if (t == null) {
+            old.setSelected(true); // one of the three is always chosen
+          } else if (t.getUserData() instanceof TranslationState.View v) {
+            translation.viewProperty().set(v);
+          }
+        });
+  }
+
+  private void selectView(TranslationState.View v) {
+    ToggleButton b =
+        switch (v) {
+          case ORIGINAL -> viewOriginal;
+          case SPANISH -> viewSpanish;
+          case BOTH -> viewBoth;
+        };
+    if (!b.isSelected()) {
+      b.setSelected(true);
+    }
+  }
+
+  /** The line next to the translation controls. Package-private for tests. */
+  static String translationText(TranslationState t) {
+    String language = t.sourceLanguageProperty().get();
+    String from = language == null || language.isBlank() ? "" : " del " + language;
+    return switch (t.statusProperty().get()) {
+      case UNAVAILABLE -> "Para traducir esta clase al español, descarga la IA de estudio.";
+      case NOT_NEEDED -> "";
+      case NONE -> "Traduce la clase" + from + " al español, sin internet.";
+      case QUEUED, TRANSLATING ->
+          t.stepProperty().get().isBlank() ? "Traduciendo…" : t.stepProperty().get();
+      case READY -> "Traducida al español" + from + ".";
+      case PARTIAL ->
+          t.missingProperty().get() == 1
+              ? "Falta traducir 1 párrafo."
+              : "Falta traducir " + t.missingProperty().get() + " párrafos.";
+      case FAILED ->
+          t.messageProperty().get().isBlank()
+              ? "No se pudo traducir la clase."
+              : t.messageProperty().get();
+    };
+  }
+
+  static String translationActionText(TranslationState.Status s) {
+    return switch (s) {
+      case UNAVAILABLE -> "Ir a Configuración";
+      case QUEUED, TRANSLATING -> "Cancelar";
+      case PARTIAL -> "Traducir lo que falta";
+      case FAILED -> "Reintentar";
+      default -> "Traducir al español";
+    };
+  }
+
+  @FXML
+  private void onTranslationAction() {
+    long id = translation.lessonIdProperty().get();
+    switch (translation.statusProperty().get()) {
+      case UNAVAILABLE -> navigator.open(Navigator.Screen.SETTINGS);
+      case QUEUED, TRANSLATING -> translator.cancel(id);
+      default -> {
+        try {
+          translator.translate(id, false);
+        } catch (RuntimeException e) {
+          app.toast(e.getMessage());
+        }
+      }
+    }
   }
 
   // ---- header ----

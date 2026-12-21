@@ -72,6 +72,16 @@ public final class LinkImportService implements JobRunner {
     return lesson;
   }
 
+  /** The link in {@code text}, or empty when it is not one ("Importar enlace"). */
+  public Optional<String> check(String text) {
+    return Links.normalize(text);
+  }
+
+  /** "youtube.com", for the dialog and messages. */
+  public String site(String url) {
+    return Links.site(url);
+  }
+
   /** Whether the lesson came from a link and its file is not here (yet or any more). */
   static boolean needsDownload(Lesson lesson) {
     return lesson.fromLink()

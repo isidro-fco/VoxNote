@@ -68,7 +68,8 @@ public final class LibraryService {
               s == null ? Subject.PALETTE.getFirst() : s.color(),
               l.status(),
               l.durationMs(),
-              l.lastPositionMs());
+              l.lastPositionMs(),
+              LessonCard.isDownloading(l));
         })
         .toList();
   }
@@ -82,7 +83,14 @@ public final class LibraryService {
         .sorted(Comparator.comparing(Lesson::createdAt).thenComparing(Lesson::id).reversed())
         .map(l ->
             new LessonCard(
-                l.id(), l.title(), name, color, l.status(), l.durationMs(), l.lastPositionMs()))
+                l.id(),
+                l.title(),
+                name,
+                color,
+                l.status(),
+                l.durationMs(),
+                l.lastPositionMs(),
+                LessonCard.isDownloading(l)))
         .toList();
   }
 

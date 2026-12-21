@@ -251,6 +251,16 @@
 .transcript-cell:active .transcript-text { -fx-text-fill: -vx-ink; }
 .transcript-cell:edited .timestamp { -fx-underline: true; }
 .transcript-editor { -fx-font-size: 15px; }
+/* Translation (ADR-020): under the original in "Ambos", muted while missing in "Español". */
+.transcript-translation {
+  -fx-font-size: 14px;
+  -fx-text-fill: -vx-cinnamon;
+  -fx-line-spacing: 4px;
+  -fx-border-color: transparent transparent transparent -vx-sand;
+  -fx-border-width: 0 0 0 3px;
+  -fx-padding: 0 0 0 10px;
+}
+.transcript-cell:untranslated .transcript-text { -fx-text-fill: -vx-muted; }
 
 /* Notes and bookmarks */
 .study-list {

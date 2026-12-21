@@ -4,9 +4,11 @@ import dev.voxnote.model.domain.LessonStatus;
 import dev.voxnote.model.domain.Subject;
 import dev.voxnote.model.media.FfmpegService;
 import dev.voxnote.model.service.ImportService;
+import dev.voxnote.model.service.LinkImportService;
 import dev.voxnote.model.service.LiveSessionService;
 import dev.voxnote.model.service.SubjectService;
 import dev.voxnote.model.service.TranscriptionService;
+import dev.voxnote.model.service.TranslationService;
 import dev.voxnote.model.state.AppState;
 import dev.voxnote.model.state.ExamReminder;
 import dev.voxnote.model.state.HomeState;
@@ -55,6 +57,8 @@ public final class HomeController {
   private final LiveSessionService liveService;
   private final AppState app;
   private final ModelsState models;
+  private final LinkImportService links;
+  private final TranslationService translation;
 
   @FXML private VBox dropZone;
   @FXML private Label messageLabel;
@@ -78,6 +82,8 @@ public final class HomeController {
   @FXML private Label recordText;
   @FXML private Button recordButton;
   @FXML private Button liveViewButton;
+  @FXML private javafx.scene.control.TextField linkField;
+  @FXML private Button linkButton;
 
   private final PauseTransition hideMessage = new PauseTransition(Duration.seconds(8));
 
@@ -90,8 +96,12 @@ public final class HomeController {
       LiveState live,
       LiveSessionService liveService,
       AppState app,
-      ModelsState models) {
+      ModelsState models,
+      LinkImportService links,
+      TranslationService translation) {
     this.models = models;
+    this.links = links;
+    this.translation = translation;
     this.navigator = navigator;
     this.live = live;
     this.liveService = liveService;
@@ -119,7 +129,12 @@ public final class HomeController {
         .textProperty()
         .bind(
             Bindings.createStringBinding(
-                () -> statusText(state.shownStatusProperty().get(), state.shownSegments().size()),
+                () ->
+                    state.shownDownloadingProperty().get()
+                        ? "Descargando el enlace…"
+                        : statusText(
+                            state.shownStatusProperty().get(), state.shownSegments().size()),
+                state.shownDownloadingProperty(),
                 state.shownStatusProperty(),
                 state.shownSegments()));
     progressBar.progressProperty().bind(state.shownProgressProperty());
@@ -342,8 +357,53 @@ public final class HomeController {
     }
   }
 
+  @FXML
+  private void onImportLink() {
+    importLink(linkField.getText());
+  }
+
+  /** Checks the pasted link, then asks for subject, language and translation (ADR-020). */
+  void importLink(String text) {
+    java.util.Optional<String> url = links.check(text);
+    if (url.isEmpty()) {
+      state.say("Pega un enlace que empiece con https://, por ejemplo de YouTube.");
+      return;
+    }
+    ImportDialog.showForLink(
+            dropZone.getScene().getWindow(), links.site(url.get()), subjects.list())
+        .ifPresent(choice -> doImportLink(url.get(), choice));
+  }
+
+  /** Queues the download of a link for a subject (created if new). Package-private for tests. */
+  void doImportLink(String url, ImportDialog.Choice choice) {
+    try {
+      Subject subject = subjects.findOrCreate(choice.subjectName());
+      links.importLink(url, subject.id(), choice.languageCode(), choice.translate() ? "es" : null);
+    } catch (IllegalArgumentException | java.io.IOException ex) {
+      state.say(ex.getMessage());
+      return;
+    }
+    linkField.clear();
+    state.reload();
+    state.say(
+        "Descargando de "
+            + links.site(url)
+            + "… Después se transcribe aquí mismo."
+            + translationHint(choice));
+  }
+
+  /** Tells the user the translation needs the study model when it is missing. */
+  private String translationHint(ImportDialog.Choice choice) {
+    return choice.translate() && !translation.available()
+        ? " Para traducirla, descarga el modelo de IA de estudio en Configuración."
+        : "";
+  }
+
   private void onDragOver(DragEvent e) {
-    if (e.getDragboard().hasFiles()) {
+    if (e.getDragboard().hasUrl() && !e.getDragboard().hasFiles()) {
+      e.acceptTransferModes(TransferMode.COPY, TransferMode.LINK);
+      dropZone.pseudoClassStateChanged(DRAG_OVER, true);
+    } else if (e.getDragboard().hasFiles()) {
       e.acceptTransferModes(TransferMode.COPY);
       dropZone.pseudoClassStateChanged(DRAG_OVER, true);
     }
@@ -351,6 +411,14 @@ public final class HomeController {
   }
 
   private void onDragDropped(DragEvent e) {
+    if (!e.getDragboard().hasFiles() && e.getDragboard().hasUrl()) {
+      String url = e.getDragboard().getUrl();
+      dropZone.pseudoClassStateChanged(DRAG_OVER, false);
+      e.setDropCompleted(true);
+      e.consume();
+      javafx.application.Platform.runLater(() -> importLink(url));
+      return;
+    }
     boolean ok = e.getDragboard().hasFiles();
     dropZone.pseudoClassStateChanged(DRAG_OVER, false);
     e.setDropCompleted(ok);
@@ -422,7 +490,10 @@ public final class HomeController {
       return;
     }
     ImportService.Result result =
-        imports.importFiles(files, subject.id(), new ImportService.Options(choice.languageCode()));
+        imports.importFiles(
+            files,
+            subject.id(),
+            new ImportService.Options(choice.languageCode(), choice.translate() ? "es" : null));
     state.reload();
     List<String> parts = new ArrayList<>();
     if (!result.queued().isEmpty()) {
@@ -431,6 +502,9 @@ public final class HomeController {
     }
     if (!result.skipped().isEmpty()) {
       parts.add("Se omitió: " + String.join("; ", result.skipped()));
+    }
+    if (!result.queued().isEmpty()) {
+      parts.add(translationHint(choice).strip());
     }
     state.say(String.join(" ", parts));
   }
@@ -496,6 +570,9 @@ public final class HomeController {
   }
 
   static String cardDetail(LessonCard c) {
+    if (c.downloading()) {
+      return "Descargando…";
+    }
     return switch (c.status()) {
       case READY ->
           c.lastPositionMs() > 0

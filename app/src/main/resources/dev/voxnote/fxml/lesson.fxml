@@ -13,6 +13,7 @@
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -33,6 +34,7 @@
   <fx:define>
     <ToggleGroup fx:id="studyTabs"/>
     <ToggleGroup fx:id="mobileTabs"/>
+    <ToggleGroup fx:id="translationViewGroup"/>
   </fx:define>
 
   <BsContainer fluid="true" styleClass="lesson" spacing="16">
@@ -130,6 +132,24 @@
                        promptText="Buscar en la clase (Ctrl+F)" accessibleText="Buscar en la clase"/>
             <Label fx:id="matchLabel" styleClass="match-count"/>
           </HBox>
+          <!-- Translation to Spanish (ADR-020) -->
+          <FlowPane fx:id="translationBar" styleClass="translation-bar" hgap="8" vgap="8">
+            <HBox styleClass="translation-info">
+              <Icon glyph="TRANSLATE" size="16"/>
+              <Label fx:id="translationLabel" styleClass="translation-text" wrapText="true"/>
+            </HBox>
+            <ProgressBar fx:id="translationProgress" styleClass="progress-bar-primary, translation-progress"/>
+            <HBox fx:id="translationViews" styleClass="segmented">
+              <ToggleButton fx:id="viewOriginal" styleClass="segmented-button" text="Original"
+                            toggleGroup="$translationViewGroup"/>
+              <ToggleButton fx:id="viewSpanish" styleClass="segmented-button" text="Español"
+                            toggleGroup="$translationViewGroup"/>
+              <ToggleButton fx:id="viewBoth" styleClass="segmented-button" text="Ambos"
+                            toggleGroup="$translationViewGroup"/>
+            </HBox>
+            <Button fx:id="translationAction" styleClass="btn, btn-default, btn-sm"
+                    onAction="#onTranslationAction"/>
+          </FlowPane>
           <TranscriptListView fx:id="transcript" VBox.vgrow="ALWAYS"/>
           <Label fx:id="shortcutsLabel" styleClass="shortcuts" wrapText="true"
                  BsVisibility.hideBelow="LG"

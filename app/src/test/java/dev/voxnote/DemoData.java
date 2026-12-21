@@ -151,6 +151,50 @@ final class DemoData {
     return ctx;
   }
 
+  /**
+   * A READY English lecture imported from a link, with all but its last paragraph translated to
+   * Spanish (ADR-020). Returns its id.
+   */
+  static long englishLesson(AppContext ctx) {
+    Subject s = ctx.subjects().findOrCreate("Inglés");
+    long id =
+        ctx.lessons()
+            .create(
+                new LessonRepository.NewLesson(
+                    s.id(),
+                    "Lecture 3 · Present perfect",
+                    null,
+                    null,
+                    "https://www.youtube.com/watch?v=demo",
+                    "es"))
+            .id();
+    ctx.lessons().updateAudio(id, "/media/" + id + "/audio.m4a", "", 1_260_000);
+    ctx.lessons()
+        .updateTranscription(id, "whisper-small", dev.voxnote.model.domain.Device.CPU, "en");
+    ctx.lessons().updateStatus(id, LessonStatus.READY);
+    List<String> text =
+        List.of(
+            "Today we are going to talk about the present perfect and when we use it.",
+            "We use it for experiences: I have visited Mexico City three times.",
+            "We also use it for actions that started in the past and continue now.",
+            "For homework, write five sentences about your own experiences.");
+    List<String> spanish =
+        List.of(
+            "Hoy vamos a hablar del presente perfecto y de cuándo lo usamos.",
+            "Lo usamos para experiencias: he visitado la Ciudad de México tres veces.",
+            "También lo usamos para acciones que empezaron en el pasado y siguen ahora.");
+    java.util.Map<Long, String> translated = new java.util.LinkedHashMap<>();
+    for (int i = 0; i < text.size(); i++) {
+      Segment seg =
+          ctx.segments().insert(Segment.of(id, i, i * 15_000L, (i + 1) * 15_000L, text.get(i)));
+      if (i < spanish.size()) {
+        translated.put(seg.id(), spanish.get(i));
+      }
+    }
+    ctx.translations().saveTexts(id, translated);
+    return id;
+  }
+
   /** Id of the READY demo lesson with transcript, bookmarks, notes and waveform. */
   static long readyLesson(AppContext ctx) {
     return ctx.lessons().findRecent(10).stream()

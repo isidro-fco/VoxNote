@@ -87,6 +87,28 @@ class ScreenshotsTest {
     assertThat(file).exists();
   }
 
+  /** An English class translated to Spanish, in "Ambos" (ADR-020). */
+  @ParameterizedTest
+  @ValueSource(ints = {560, 900, 1300, 1600})
+  void translatedLesson(int width) throws Exception {
+    Path file =
+        Fx.call(() -> {
+          AppContext ctx = DemoData.filled();
+          long id = DemoData.englishLesson(ctx);
+          try {
+            javafx.scene.Scene scene = VoxNoteApp.createMainScene(ctx, width, 800);
+            ctx.navigator().openLesson(id);
+            LessonScreenTest.Open o = new LessonScreenTest.Open(ctx, scene, ctx.lessonState());
+            o.layout();
+            ((javafx.scene.control.ToggleButton) o.find("#viewBoth")).fire();
+            return snap(o, "translated-" + width + ".png");
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+    assertThat(file).exists();
+  }
+
   private static Path snap(LessonScreenTest.Open o, String name) {
     try {
       o.layout();

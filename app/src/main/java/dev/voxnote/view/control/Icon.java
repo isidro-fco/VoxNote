@@ -45,7 +45,12 @@ public class Icon extends StackPane {
     MORE(
         "M5 10a2 2 0 1 1 0 4a2 2 0 1 1 0-4zm7 0a2 2 0 1 1 0 4a2 2 0 1 1 0-4zm7 0a2 2 0 1 1 0 4a2 2 0 1 1 0-4z"),
     CHECK("M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"),
-    REVIEW("M4 5h16v12H8l-4 4zm4 4v2h8V9zm0 4v2h5v-2z");
+    REVIEW("M4 5h16v12H8l-4 4zm4 4v2h8V9zm0 4v2h5v-2z"),
+    LINK("M2 8h9v2H4v4h7v2H2zm11 0h9v8h-9v-2h7v-4h-7zM7 11h10v2H7z"),
+    TRANSLATE(
+        "M3 4h11v2h-4.1a12 12 0 0 1-2.4 5.3l2.2 2.2-1.4 1.4-2.1-2.1A11 11 0 0 1 3 15l-.6-1.9A9 9"
+            + " 0 0 0 5 11.6 12 12 0 0 1 3.6 9h2.1a10 10 0 0 0 .9 1.5A10 10 0 0 0 7.9 6H3zm13"
+            + " 6h2l4 10h-2.1l-.9-2.3h-4l-.9 2.3H12zm1 2.7-1.3 3.2h2.6z");
 
     private final String path;
 

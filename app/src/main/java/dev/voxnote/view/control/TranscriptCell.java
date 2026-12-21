@@ -26,11 +26,13 @@ public final class TranscriptCell extends ListCell<Segment> {
   private static final PseudoClass MARKED = PseudoClass.getPseudoClass("marked");
   private static final PseudoClass EXAM = PseudoClass.getPseudoClass("exam");
   private static final PseudoClass EDITED = PseudoClass.getPseudoClass("edited");
+  private static final PseudoClass UNTRANSLATED = PseudoClass.getPseudoClass("untranslated");
 
   private final TranscriptListView list;
   private final Label time = new Label();
   private final Label examTag = new Label("Viene en el examen");
   private final Label text = new Label();
+  private final Label translated = new Label();
   private final TextArea editor = new TextArea();
   private final VBox body = new VBox(6);
   private final Icon markIcon = new Icon(Icon.Glyph.BOOKMARK_OUTLINE, 16);
@@ -48,6 +50,9 @@ public final class TranscriptCell extends ListCell<Segment> {
     text.getStyleClass().add("transcript-text");
     text.setWrapText(true);
     text.setMaxWidth(Double.MAX_VALUE);
+    translated.getStyleClass().add("transcript-translation");
+    translated.setWrapText(true);
+    translated.setMaxWidth(Double.MAX_VALUE);
     editor.getStyleClass().add("transcript-editor");
     editor.setWrapText(true);
     editor.setPrefRowCount(3);
@@ -110,21 +115,30 @@ public final class TranscriptCell extends ListCell<Segment> {
       pseudoClassStateChanged(EXAM, false);
       pseudoClassStateChanged(EDITED, false);
       pseudoClassStateChanged(ACTIVE, false);
+      pseudoClassStateChanged(UNTRANSLATED, false);
       return;
     }
     time.setText(SegmentCell.formatTime(s.startMs()));
-    text.setText(s.text());
+    String translation = list.translationOf(s);
+    dev.voxnote.model.state.TranslationState.View view = list.viewProperty().get();
+    boolean showSpanish = view == dev.voxnote.model.state.TranslationState.View.SPANISH;
+    boolean both = view == dev.voxnote.model.state.TranslationState.View.BOTH;
+    text.setText(showSpanish && translation != null ? translation : s.text());
+    pseudoClassStateChanged(UNTRANSLATED, (showSpanish || both) && translation == null);
+    translated.setText(translation == null ? "" : translation);
     boolean marked = list.bookmarkOf(s).isPresent();
     boolean exam = list.isExam(s);
-    if (exam) {
-      body.getChildren().setAll(examTag, text);
-    }
+    body.getChildren().setAll(content(exam, both && translation != null));
     markIcon.setGlyph(marked ? Icon.Glyph.BOOKMARK : Icon.Glyph.BOOKMARK_OUTLINE);
     mark.setAccessibleText(marked ? "Quitar marcador" : "Marcar párrafo");
     pseudoClassStateChanged(MARKED, marked);
     pseudoClassStateChanged(EXAM, exam);
     pseudoClassStateChanged(EDITED, s.edited());
-    setAccessibleText(time.getText() + ". " + s.text());
+    setAccessibleText(
+        time.getText()
+            + ". "
+            + text.getText()
+            + (both && translation != null ? ". Traducción: " + translation : ""));
     updateActive();
     setText(null);
     setGraphic(box);
@@ -159,9 +173,25 @@ public final class TranscriptCell extends ListCell<Segment> {
 
   private void stopEdit() {
     editing = false;
-    body.getChildren()
-        .setAll(
-            list.isExam(getItem()) ? java.util.List.of(examTag, text) : java.util.List.of(text));
+    Segment s = getItem();
+    boolean both =
+        s != null
+            && list.viewProperty().get() == dev.voxnote.model.state.TranslationState.View.BOTH
+            && list.translationOf(s) != null;
+    body.getChildren().setAll(content(s != null && list.isExam(s), both));
     list.requestFocus();
+  }
+
+  /** Exam tag, text and, in Ambos, the translation under it. */
+  private java.util.List<javafx.scene.Node> content(boolean exam, boolean withTranslation) {
+    java.util.List<javafx.scene.Node> nodes = new java.util.ArrayList<>();
+    if (exam) {
+      nodes.add(examTag);
+    }
+    nodes.add(text);
+    if (withTranslation) {
+      nodes.add(translated);
+    }
+    return nodes;
   }
 }

@@ -33,8 +33,14 @@ public final class ImportService implements JobRunner {
    * Import options.
    *
    * @param language ISO 639-1 code, or null to detect it
+   * @param translateTo language to translate the transcript to when it ends (es), or null
    */
-  public record Options(String language) {}
+  public record Options(String language, String translateTo) {
+
+    public Options(String language) {
+      this(language, null);
+    }
+  }
 
   /** The outcome of an import: lessons queued and files skipped with the reason. */
   public record Result(List<Lesson> queued, List<String> skipped) {}
@@ -82,7 +88,12 @@ public final class ImportService implements JobRunner {
       Lesson lesson =
           lessons.create(
               new LessonRepository.NewLesson(
-                  subjectId, titleOf(file), file.toAbsolutePath().toString(), options.language()));
+                  subjectId,
+                  titleOf(file),
+                  file.toAbsolutePath().toString(),
+                  options.language(),
+                  null,
+                  options.translateTo()));
       queue.submit(lesson.id(), JobKind.PREPARE_AUDIO);
       events.onLessonChanged(lesson);
       queued.add(lesson);

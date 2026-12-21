@@ -3,14 +3,19 @@ package dev.voxnote.view.control;
 import dev.voxnote.model.domain.Bookmark;
 import dev.voxnote.model.domain.BookmarkTag;
 import dev.voxnote.model.domain.Segment;
+import dev.voxnote.model.state.TranslationState;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import javafx.beans.property.LongProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleLongProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
+import javafx.collections.MapChangeListener;
 import javafx.collections.ObservableList;
+import javafx.collections.ObservableMap;
 import javafx.scene.control.ListView;
 
 /**
@@ -22,6 +27,9 @@ public final class TranscriptListView extends ListView<Segment> {
 
   private final LongProperty activeSegmentId = new SimpleLongProperty(this, "activeSegmentId", -1);
   private final ObservableList<Bookmark> bookmarks = FXCollections.observableArrayList();
+  private final ObservableMap<Long, String> translations = FXCollections.observableHashMap();
+  private final ObjectProperty<TranslationState.View> view =
+      new SimpleObjectProperty<>(this, "view", TranslationState.View.ORIGINAL);
   private Consumer<Segment> onSeek = s -> {};
   private Consumer<Segment> onToggleBookmark = s -> {};
   private BiPredicate<Segment, String> onEdit = (s, t) -> false;
@@ -30,6 +38,8 @@ public final class TranscriptListView extends ListView<Segment> {
     getStyleClass().add("transcript-list");
     setCellFactory(list -> new TranscriptCell(this));
     bookmarks.addListener((ListChangeListener<Bookmark>) c -> refresh());
+    translations.addListener((MapChangeListener<Long, String>) c -> refresh());
+    view.addListener(o -> refresh());
     setAccessibleText("Transcripción");
   }
 
@@ -40,6 +50,21 @@ public final class TranscriptListView extends ListView<Segment> {
   /** The lesson's bookmarks; bind with {@code Bindings.bindContent}. */
   public ObservableList<Bookmark> getBookmarks() {
     return bookmarks;
+  }
+
+  /** Translated text by segment id (ADR-020); bind with {@code Bindings.bindContent}. */
+  public ObservableMap<Long, String> getTranslations() {
+    return translations;
+  }
+
+  /** Original, Español or Ambos. */
+  public ObjectProperty<TranslationState.View> viewProperty() {
+    return view;
+  }
+
+  /** The translation of a paragraph, or null. */
+  public String translationOf(Segment s) {
+    return translations.get(s.id());
   }
 
   public Optional<Bookmark> bookmarkOf(Segment s) {
