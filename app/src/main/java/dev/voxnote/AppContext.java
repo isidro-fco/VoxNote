@@ -106,6 +106,8 @@ public final class AppContext implements AutoCloseable {
   private final dev.voxnote.model.service.TranslationService translation;
   private final dev.voxnote.model.state.TranslationState translationState;
   private final dev.voxnote.model.service.LinkImportService links;
+  private final dev.voxnote.model.state.LinkToolState linkToolState =
+      new dev.voxnote.model.state.LinkToolState(FxDispatcher.fx());
   private final SubjectService subjects;
   private final ImportService imports;
   private final TranscriptionService transcription;
@@ -377,6 +379,7 @@ public final class AppContext implements AutoCloseable {
           if (folderChooser != null) {
             c.setFolderChooser(folderChooser);
           }
+          c.setLinks(links, linkToolState);
           return c;
         });
     controllers.put(

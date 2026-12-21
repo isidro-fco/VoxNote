@@ -110,6 +110,61 @@ public final class SettingsController {
   @FXML private Label aboutTitle;
   @FXML private VBox licenseList;
 
+  @FXML private Label linkToolVersion;
+  @FXML private Button linkToolUpdate;
+  private dev.voxnote.model.service.LinkImportService links;
+  private dev.voxnote.model.state.LinkToolState linkTool;
+
+  /** The link downloader panel (ADR-020). */
+  public void setLinks(
+      dev.voxnote.model.service.LinkImportService service,
+      dev.voxnote.model.state.LinkToolState state) {
+    this.links = service;
+    this.linkTool = state;
+  }
+
+  /** Label of the link downloader's version. Package-private for tests. */
+  static String linkToolText(boolean busy, boolean installed, String version) {
+    if (installed) {
+      return "Versión " + version;
+    }
+    return busy ? "Revisando…" : "No se encontró. Vuelve a instalar VoxNote para importar enlaces.";
+  }
+
+  private void bindLinkTool() {
+    if (linkTool == null) {
+      linkToolVersion.setText("");
+      linkToolUpdate.setDisable(true);
+      return;
+    }
+    linkToolVersion
+        .textProperty()
+        .bind(
+            javafx.beans.binding.Bindings.createStringBinding(
+                () ->
+                    linkToolText(
+                        linkTool.busyProperty().get(),
+                        linkTool.installedProperty().get(),
+                        linkTool.versionProperty().get()),
+                linkTool.busyProperty(),
+                linkTool.installedProperty(),
+                linkTool.versionProperty()));
+    linkToolUpdate.disableProperty().bind(linkTool.busyProperty());
+    linkToolUpdate
+        .textProperty()
+        .bind(
+            javafx.beans.binding.Bindings.when(linkTool.busyProperty())
+                .then("Actualizando…")
+                .otherwise("Actualizar descargador"));
+  }
+
+  @FXML
+  private void onUpdateLinkTool() {
+    if (links != null) {
+      links.updateTool(linkTool, app::toast);
+    }
+  }
+
   public SettingsController(
       ModelsState state,
       ModelService service,
@@ -287,6 +342,10 @@ public final class SettingsController {
   /** Called by the navigator each time the screen is shown. */
   void onShown() {
     showDataUsage();
+    bindLinkTool();
+    if (links != null) {
+      links.refreshTool(linkTool);
+    }
     service.refresh();
     if (!probed) {
       probed = true;

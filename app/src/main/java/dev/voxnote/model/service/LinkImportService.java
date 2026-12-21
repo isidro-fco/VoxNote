@@ -100,6 +100,42 @@ public final class LinkImportService implements JobRunner {
     return downloader.update();
   }
 
+  /** Shows the downloader's version in {@code state}, off the UI thread. */
+  public void refreshTool(dev.voxnote.model.state.LinkToolState state) {
+    state.setBusy(true);
+    Thread.ofVirtual()
+        .name("voxnote-ytdlp-version")
+        .start(() -> {
+          try {
+            state.setVersion(downloader.version().orElse(""));
+          } finally {
+            state.setBusy(false);
+          }
+        });
+  }
+
+  /**
+   * Updates the downloader off the UI thread ("Actualizar descargador"); {@code notice} gets the
+   * outcome, ready to show.
+   */
+  public void updateTool(
+      dev.voxnote.model.state.LinkToolState state, java.util.function.Consumer<String> notice) {
+    state.setBusy(true);
+    Thread.ofVirtual()
+        .name("voxnote-ytdlp-update")
+        .start(() -> {
+          try {
+            String v = downloader.update();
+            state.setVersion(v);
+            notice.accept("Descargador de enlaces actualizado (versión " + v + ").");
+          } catch (LinkException e) {
+            notice.accept(e.getMessage());
+          } finally {
+            state.setBusy(false);
+          }
+        });
+  }
+
   @Override
   public void run(Job job, JobContext context) throws Exception {
     long lessonId = Objects.requireNonNull(job.lessonId(), "lessonId");

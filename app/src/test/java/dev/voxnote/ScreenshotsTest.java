@@ -130,7 +130,10 @@ class ScreenshotsTest {
           try {
             o.layout();
             o.layout();
-            return write(o.scene().snapshot(null), "settings-" + width + ".png");
+            write(o.scene().snapshot(null), "settings-" + width + ".png");
+            // The link downloader panel alone (ADR-020); it sits below the first screen.
+            javafx.scene.Node panel = o.scene().lookup("#linkToolVersion").getParent();
+            return write(panel.snapshot(null, null), "settings-links-" + width + ".png");
           } catch (IOException e) {
             throw new UncheckedIOException(e);
           }

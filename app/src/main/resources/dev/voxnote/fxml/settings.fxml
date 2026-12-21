@@ -68,6 +68,22 @@
       </BsCol>
     </BsRow>
 
+    <Label styleClass="eyebrow" text="ENLACES"/>
+    <BsRow gutter="20">
+      <BsCol xs="12" lg="8">
+        <VBox styleClass="panel, settings-panel">
+          <Label styleClass="card-title" text="Descargador de enlaces (yt-dlp)"/>
+          <Label fx:id="linkToolVersion" styleClass="tier-details" wrapText="true"/>
+          <Label styleClass="card-text" wrapText="true"
+                 text="Baja el audio de YouTube y otros sitios cuando pegas un enlace en Inicio. Los sitios cambian seguido: si un enlace deja de funcionar, actualízalo."/>
+          <FlowPane hgap="8" vgap="8">
+            <Button fx:id="linkToolUpdate" styleClass="btn, btn-default, btn-sm"
+                    text="Actualizar descargador" onAction="#onUpdateLinkTool"/>
+          </FlowPane>
+        </VBox>
+      </BsCol>
+    </BsRow>
+
     <Label styleClass="eyebrow" text="DISPOSITIVO"/>
     <BsRow gutter="20">
       <BsCol xs="12" lg="6">
@@ -134,7 +150,7 @@
         <VBox styleClass="panel, settings-panel">
           <Label fx:id="aboutTitle" styleClass="card-title"/>
           <Label styleClass="card-text" wrapText="true"
-                 text="Software libre con licencia MIT. Todo se procesa en tu computadora: VoxNote solo usa internet para descargar modelos cuando tú lo pides."/>
+                 text="Software libre con licencia MIT. Todo se procesa en tu computadora: VoxNote solo usa internet para descargar modelos y los enlaces que pegas, cuando tú lo pides."/>
           <VBox fx:id="licenseList" spacing="4"/>
         </VBox>
       </BsCol>
