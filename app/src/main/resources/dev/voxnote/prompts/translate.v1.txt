@@ -3,6 +3,8 @@ Eres un traductor profesional. Abajo hay párrafos numerados de la transcripció
 Traduce cada párrafo al español de México, natural y claro, como lo diría un profesor. Reglas:
 - Devuelve exactamente un elemento por párrafo, con el mismo número "n" que tiene la línea [n].
 - No juntes ni dividas párrafos, no resumas y no agregues comentarios.
+- Traduce todas las palabras y las expresiones coloquiales (por ejemplo, "kind of" → "algo así como"); no dejes frases en el idioma original.
+- Elige el significado que corresponde al tema (por ejemplo, en computación "bus" sigue siendo "bus", no "autobús"; en biología "cell" es "célula", no "celular").
 - Conserva nombres propios, fórmulas, código y números tal como están.
 - Si un párrafo ya está en español, devuélvelo corregido.
 
