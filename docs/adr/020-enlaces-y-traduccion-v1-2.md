@@ -55,4 +55,6 @@ Hasta la v1.1, la única red en tiempo de ejecución era la descarga de modelos 
   - La traducción fue de unos 1.2 tokens/s: con tan poca memoria libre, el sistema mueve el modelo entre memoria y disco. Con ese ritmo, una clase de una hora tardaría horas en este equipo. Hay que medirlo en el Ultra 5 con la gráfica y 16 GB.
   - Calidad: 4 de 4 párrafos traducidos y en su lugar, español natural. Hubo dos errores del modelo de 4B: "trunks" quedó como "troncos" (era "trompas") y "pretty much" quedó sin traducir. Mejorar el prompt con reglas generales no los corrigió. Un modelo más grande para "Máxima" queda pendiente.
 - Descargar de un sitio puede ir contra sus términos de uso, y el contenido puede tener derechos de autor. El manual dice que cada quien responde por lo que baja. VoxNote no evade protecciones: no descarga videos privados ni con inicio de sesión, ni usa cookies del navegador.
-- La búsqueda global todavía no busca en las traducciones (pendiente).
+- **Búsqueda en las traducciones** (migración `V003`): índice FTS5 `segment_translation_fts`, con el mismo tokenizador sin tildes que `segment_fts`, sincronizado con triggers. La migración indexa las traducciones que ya existían.
+  - La búsqueda global suma los resultados de tipo `TRANSLATION`, con la etiqueta «Traducción» y el minuto del párrafo. Si el original y la traducción coinciden, el párrafo sale una sola vez, con la mejor coincidencia.
+  - El buscador de una clase también encuentra los párrafos por su traducción.

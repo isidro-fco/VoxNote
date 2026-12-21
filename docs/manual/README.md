@@ -132,7 +132,8 @@ En una computadora sin tarjeta gráfica el resumen de una clase de una hora pued
 
 ![Buscar](../design/screens/search-1300.png)
 
-- **Buscar** (menú o **Ctrl+Shift+F**): busca en todas tus transcripciones y notas, sin importar tildes ni mayúsculas. Los resultados se agrupan por clase; un clic te lleva al minuto exacto.
+- **Buscar** (menú o **Ctrl+Shift+F**): busca en todas tus transcripciones, sus traducciones al español y tus notas, sin importar tildes ni mayúsculas. Los resultados se agrupan por clase y los que vienen de una traducción llevan la etiqueta «Traducción»; un clic te lleva al minuto exacto.
+- El buscador de una clase también encuentra los párrafos por su traducción.
 - **Marcadores**: todos tus marcadores juntos, por materia y clase. Con **Solo examen** ves solo lo que viene en el examen.
 - **Materias**: en la barra lateral, haz clic en una materia para ver todas sus clases.
 

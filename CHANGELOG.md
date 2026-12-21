@@ -12,17 +12,17 @@ Clases desde un enlace y traducción al español, sin que el texto salga de tu e
 - **Traducir al español** con la IA de estudio que ya tienes, sin internet: botón «Traducir al español» en la clase, o la casilla «Traducir al español al terminar» al importar. La transcripción se ve en «Original», «Español» o «Ambos».
 - Si un párrafo no se pudo traducir o lo corriges, «Traducir lo que falta» traduce solo esos.
 - **Exportar** el texto y los subtítulos en español (TXT y SRT).
+- **Buscar** también encuentra los párrafos por su traducción, con la etiqueta «Traducción», tanto en todas las clases como dentro de una clase.
 - **Más idiomas al importar:** francés, portugués, alemán, italiano, japonés, chino, coreano y ruso, además de español, inglés y la detección automática.
 - **Configuración → Enlaces:** versión del descargador y botón «Actualizar descargador», porque los sitios cambian seguido.
 
 ### Cambiado
 
-- La base de datos pasa a la versión 2 al abrir VoxNote; tus clases se conservan.
+- La base de datos pasa a la versión 3 al abrir VoxNote; tus clases se conservan.
 - VoxNote usa internet para descargar modelos y, ahora, los enlaces que pegas, siempre que tú lo pidas.
 
 ### Limitaciones conocidas
 
-- La búsqueda global todavía no busca en las traducciones.
 - Solo se traduce al español.
 - No baja videos privados ni que piden iniciar sesión.
 
