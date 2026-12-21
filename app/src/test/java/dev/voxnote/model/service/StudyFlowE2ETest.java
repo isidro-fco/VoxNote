@@ -247,10 +247,13 @@ class StudyFlowE2ETest {
           });
       assertThat(new SearchService(segments).searchAll("normalizacion")).hasSize(1);
 
-      // §9.6: every format.
+      // §9.6: every format (the Spanish ones need a translation: ExportScreenTest covers them).
       ExportService exports =
           new ExportService(lessons, subjects, segments, notes, bookmarks, study, ZoneId.of("UTC"));
       for (ExportFormat f : ExportFormat.values()) {
+        if (f.translated()) {
+          continue;
+        }
         Path out = dir.resolve(exports.suggestedName(id, f));
         exports.export(id, f, out);
         assertThat(out).exists();
